@@ -64,7 +64,13 @@ def split(messages: list[dict]) -> tuple[str, str]:
 
 
 def json_lines(text: str) -> list[dict]:
-    """Los objetos JSON de una salida JSONL (las demás líneas se ignoran)."""
+    """Los objetos JSON de una salida JSONL (las demás líneas se ignoran), o el único objeto si viene indentado."""
+    try:
+        whole = json.loads(text)
+    except ValueError:
+        whole = None
+    if isinstance(whole, dict):
+        return [whole]
     found = []
     for line in text.splitlines():
         line = line.strip()

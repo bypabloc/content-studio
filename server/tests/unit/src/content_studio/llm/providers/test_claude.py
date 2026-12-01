@@ -85,3 +85,12 @@ def test_ac3_status_hides_email(fake_cli):
     assert status['logged_in'] is True and status['plan'] == 'max'
     assert 'someone@example.com' not in json.dumps(status)
     assert status['models'] == ['haiku', 'sonnet', 'opus']
+
+
+def test_ac3_status_reads_pretty_json(fake_cli):
+    """`claude auth status` imprime JSON en varias líneas: igual se lee la sesión (regresión de la verificación)."""
+    fake_cli.reply(json.dumps({'loggedIn': True, 'subscriptionType': 'max'}, indent=2))
+
+    status = ClaudeProvider(fake_cli.cmd).describe()
+
+    assert status['logged_in'] is True and status['plan'] == 'max'
