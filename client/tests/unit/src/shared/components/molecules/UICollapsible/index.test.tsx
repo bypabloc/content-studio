@@ -23,7 +23,7 @@ describe('UICollapsible', () => {
 
     const trigger = screen.getByRole('button', { name: 'How to read it' })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(trigger.className).toContain('min-h-11')
+    expect(trigger.className).toContain('min-h-9')
     // Junto a otra acción (p. ej. «Ver datos») el disparador no se parte en dos líneas.
     expect(trigger.className).toContain('whitespace-nowrap')
     expect(screen.queryByText('Taller bars, more sales.')).toBeNull()

@@ -16,7 +16,7 @@ export function UIAvatar({ name }: { name: string }): React.JSX.Element {
     .join('')
   return (
     <Avatar aria-hidden="true" className="size-10 ring-2 ring-card after:hidden">
-      <AvatarFallback className="ui-typography-caption bg-accent font-bold text-accent-foreground">{initials}</AvatarFallback>
+      <AvatarFallback className="ui-typography-caption bg-accent font-semibold text-accent-foreground">{initials}</AvatarFallback>
     </Avatar>
   )
 }

@@ -22,7 +22,7 @@ type Props = { label: string; items: UIRowAction[] }
 
 /**
  * Menú de acciones por fila: disparador de solo ícono con nombre accesible
- * propio de la fila (p. ej. "Acciones de Ana Ruiz"), ítems de 44px y el
+ * propio de la fila (p. ej. "Acciones de Ana Ruiz"), ítems de 36 px y el
  * motivo visible cuando una acción no está disponible.
  *
  * @author Pablo Contreras
@@ -33,7 +33,7 @@ export function UIRowActions({ label, items }: Props): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" aria-label={label} className="size-11 cursor-pointer rounded-xl text-foreground-secondary hover:text-foreground focus-visible:ui-focus" />}
+        render={<Button variant="ghost" aria-label={label} className="size-9 cursor-pointer rounded-xl text-foreground-secondary hover:text-foreground focus-visible:ui-focus" />}
       >
         <UIIcon name="ellipsis" />
       </DropdownMenuTrigger>
@@ -45,7 +45,7 @@ export function UIRowActions({ label, items }: Props): React.JSX.Element {
             variant={item.destructive ? 'destructive' : 'default'}
             onClick={item.onSelect}
             data-analytics={item.analyticsId}
-            className={cn('ui-typography-body min-h-11 cursor-pointer gap-2 px-2', item.disabled && 'items-start py-2')}
+            className={cn('ui-typography-body min-h-9 cursor-pointer gap-2 px-2', item.disabled && 'items-start py-2')}
           >
             <UIIcon name={item.icon} className="mt-0.5" />
             <UIBox as="span" className="flex flex-col">

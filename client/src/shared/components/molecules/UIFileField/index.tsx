@@ -32,7 +32,7 @@ type Props = Omit<ComponentProps<'input'>, 'type' | 'onChange' | 'value'> & {
 /**
  * Campo de selección de archivo: label visible asociado, tipo file oculto
  * tras un disparador propio en español («Elegir archivo» y el nombre elegido),
- * validación de tamaño en cliente antes de emitir evento, área táctil de 44px
+ * validación de tamaño en cliente antes de emitir evento, área táctil de 36 px
  * y accesibilidad mediante `aria-invalid` y `aria-describedby`.
  *
  * @author Pablo Contreras
@@ -93,7 +93,7 @@ export function UIFileField({
       <Label
         htmlFor={inputId}
         className={cn(
-          'ui-typography-body relative flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card px-1.5 py-1.5 text-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground-secondary',
+          'ui-typography-body relative flex min-h-9 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card px-1.5 py-1.5 text-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground-secondary',
           'has-[:focus-visible]:border-ring has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/20 motion-reduce:transition-none',
           activeError ? 'border-destructive has-[:focus-visible]:border-destructive has-[:focus-visible]:ring-destructive/20' : 'border-input',
           disabled && 'cursor-not-allowed opacity-50',
@@ -111,7 +111,7 @@ export function UIFileField({
           className="sr-only"
           {...props}
         />
-        <UIBox as="span" aria-hidden="true" className="inline-flex min-h-8 shrink-0 items-center gap-2 rounded-lg bg-muted px-3 font-bold text-foreground">
+        <UIBox as="span" aria-hidden="true" className="inline-flex min-h-8 shrink-0 items-center gap-2 rounded-lg bg-muted px-3 font-semibold text-foreground">
           <UIIcon name="upload" className="size-4" />
           {chooseLabel}
         </UIBox>

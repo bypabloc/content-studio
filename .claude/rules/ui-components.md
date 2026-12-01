@@ -59,7 +59,11 @@ Los componentes viven en `client/src/shared/components/` en cinco carpetas: `sha
 ## Tema
 
 * `ui.theme` (claro, oscuro o sistema) vive en `settings`. `shared/theme/useTheme.ts` pone la clase `dark` en `<html>`, y `public/theme-init.js` lo hace antes de montar React para que no parpadee.
-* Los colores son tokens de `client/src/styles/tokens.css` (claro y oscuro); no se escriben valores sueltos en las pantallas.
+* Los colores son tokens de `client/src/styles/tokens.css` (claro y oscuro); no se escriben valores sueltos en las pantallas. `raw-colors.test.ts` lo comprueba, con excepciones razonadas para los colores del contenido del usuario.
+* **Identidad «Señal»** (spec 040, [investigación](../../docs/research/identidad-visual/README.md)): grafito cálido y un solo acento (latón en claro, ámbar en oscuro).
+* El acento marca la acción principal, la selección, el foco y lo activo; el rojo de `destructive`, borrar y grabar.
+* Instrument Sans y JetBrains Mono (`ui-numeric` para tiempos y medidas), controles de 36 px y `--radius` de 0,3 rem.
+* Lo que wavesurfer pinta en canvas sale de `waveColors()` (`shared/theme/`); el video va sobre `bg-stage` (negro puro).
 
 ## Atajos
 

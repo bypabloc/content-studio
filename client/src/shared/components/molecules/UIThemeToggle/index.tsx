@@ -47,7 +47,7 @@ export function UIThemeToggle({ theme, onThemeChange, labels, visibleLabel }: Pr
         variant="outline"
         aria-label={labels.toggle}
         onClick={onClick}
-        className="min-h-11 cursor-pointer rounded-xl bg-card px-4 font-bold focus-visible:ui-focus"
+        className="min-h-9 cursor-pointer rounded-xl bg-card px-4 font-semibold focus-visible:ui-focus"
       >
         <UIIcon name={THEME_ICONS[theme]} className="size-5" />
         {visibleLabel}

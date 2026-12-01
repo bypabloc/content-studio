@@ -17,7 +17,7 @@ type Props = {
 }
 
 /**
- * Plegable: botón con chevron (`aria-expanded`, área táctil de 44px) que
+ * Plegable: botón con chevron (`aria-expanded`, área táctil de 36 px) que
  * muestra u oculta su contenido. Cerrado por defecto.
  *
  * @author Pablo Contreras
@@ -29,8 +29,8 @@ export function UICollapsible({ trigger, children, defaultOpen = false, open, on
     <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} className="flex w-full flex-col gap-2">
       <CollapsibleTrigger
         className={cn(
-          'group ui-typography-body inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-2',
-          'font-bold text-accent-foreground transition-colors duration-200 hover:bg-accent focus-visible:ui-focus active:bg-accent motion-reduce:transition-none',
+          'group ui-typography-body inline-flex min-h-9 w-fit cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-2',
+          'font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent focus-visible:ui-focus active:bg-accent motion-reduce:transition-none',
         )}
       >
         <UIIcon name="chevron-down" className="size-5 transition-transform duration-200 group-data-[panel-open]:rotate-180 motion-reduce:transition-none" />

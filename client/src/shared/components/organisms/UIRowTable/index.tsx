@@ -24,7 +24,7 @@ type Props<T extends Row> = {
 /** Móvil: cada fila es una ficha con la superficie de `UICard` y cada campo muestra su columna encima; desde `@3xl` vuelve a ser una fila de tabla, porque antes los campos editables se cortan. */
 const CARD_ROW = `${CARD_SURFACE} border-input hover:bg-card @3xl:hover:bg-transparent flex flex-col gap-2 p-3 border-b-0 @3xl:table-row @3xl:rounded-none @3xl:bg-transparent @3xl:p-0 @3xl:border-b @3xl:shadow-none @3xl:ring-0`
 const FIELD_CELL =
-  'block whitespace-normal p-0 before:mb-1 before:block before:font-bold before:text-foreground-secondary before:ui-typography-caption before:content-[attr(data-label)] @3xl:table-cell @3xl:p-2 @3xl:before:content-none'
+  'block whitespace-normal p-0 before:mb-1 before:block before:font-semibold before:text-foreground-secondary before:ui-typography-caption before:content-[attr(data-label)] @3xl:table-cell @3xl:p-2 @3xl:before:content-none'
 const ACTION_CELL = 'block whitespace-normal p-0 text-right @3xl:table-cell @3xl:p-2'
 
 /**
@@ -56,7 +56,7 @@ export function UIRowTable<T extends Row>({
   return (
     <UIBox className="@container flex flex-col gap-3">
       <Table containerLabel={caption} className="block @3xl:table">
-        <TableCaption className="block caption-top mb-2 mt-0 text-left font-bold text-foreground-secondary ui-typography-caption @3xl:table-caption">
+        <TableCaption className="block caption-top mb-2 mt-0 text-left font-semibold text-foreground-secondary ui-typography-caption @3xl:table-caption">
           {caption}
         </TableCaption>
         <TableHeader className="sr-only @3xl:not-sr-only">
@@ -65,7 +65,7 @@ export function UIRowTable<T extends Row>({
               <TableHead
                 key={column}
                 scope="col"
-                className="h-auto px-2 pb-2 text-left font-bold text-foreground-secondary ui-typography-caption"
+                className="h-auto px-2 pb-2 text-left font-semibold text-foreground-secondary ui-typography-caption"
               >
                 {column}
               </TableHead>

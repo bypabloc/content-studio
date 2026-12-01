@@ -46,7 +46,7 @@ describe('UIField', () => {
 
     expect(screen.getByText('Nombre de cabecera 1').className).toContain('sr-only')
     const input = screen.getByLabelText('Nombre de cabecera 1')
-    expect(input.className).toContain('min-h-11')
+    expect(input.className).toContain('min-h-9')
     expect(input.className).not.toContain('min-h-12')
   })
 

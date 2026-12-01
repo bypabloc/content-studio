@@ -6,12 +6,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { UIBottomSheet } from '@/shared/components/organisms/UIBottomSheet'
 
 describe('UIBottomSheet [AC-1, AC-21]', () => {
-  it('WHEN open THEN renders a named modal with a 44 px close button', () => {
+  it('WHEN open THEN renders a named modal with a 36 px close button', () => {
     render(<UIBottomSheet open onOpenChange={vi.fn()} title="More options" closeLabel="Close" sections={[<p key="one">First section</p>]} />)
 
     expect(screen.getByRole('dialog', { name: 'More options' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'More options' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('class')).toContain('size-11')
+    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('class')).toContain('size-9')
   })
 
   it('WHEN Escape is pressed THEN requests closing and restores focus to the trigger', async () => {

@@ -29,8 +29,8 @@ export function UITextarea({ label, error, hint, hideLabel = false, id, classNam
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'ui-typography-body min-h-24 resize-none rounded-xl bg-card px-3.5 py-3 text-base text-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground-secondary',
-          'focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 motion-reduce:transition-none md:text-base dark:bg-card',
+          'ui-typography-body min-h-24 resize-none rounded-xl bg-card px-3.5 py-3 text-sm text-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground-secondary',
+          'focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 motion-reduce:transition-none md:text-sm dark:bg-card',
           error ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : 'border-input',
           className,
         )}

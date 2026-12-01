@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 // y `UITextDiff` de la 021). Cambiar esta lista es decidir que entra o sale un componente.
 const INVENTORY = {
   atoms: [
-    'UIAvatar', 'UIBadge', 'UIBox', 'UIButton', 'UICanvas', 'UICard', 'UIChartMarker', 'UIChartPlaceholder', 'UICheckbox', 'UIClip',
+    'UIAvatar', 'UIBadge', 'UIBox', 'UIBrand', 'UIButton', 'UICanvas', 'UICard', 'UIChartMarker', 'UIChartPlaceholder', 'UICheckbox', 'UIClip',
     'UIDetailText', 'UIDiffText', 'UIEmphasis', 'UIFieldError', 'UIFieldFrame', 'UIFixedValue', 'UIForm', 'UIGrid', 'UIHiddenInput',
     'UIIcon', 'UIImage', 'UILevelMeter', 'UILane', 'UILink', 'UIMarkedText', 'UIMedia', 'UIPage', 'UIProgress', 'UIQrCode', 'UIQrImage', 'UIRangeInput', 'UIRouteTransition',
     'UISkeleton', 'UIStack', 'UIStatus', 'UIStatusBadge', 'UISwitch', 'UITime', 'UIText', 'UITooltip',

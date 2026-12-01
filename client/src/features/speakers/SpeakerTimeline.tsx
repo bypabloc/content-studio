@@ -7,6 +7,7 @@ import ZoomPlugin from 'wavesurfer.js/dist/plugins/zoom.js'
 import { UIStack } from '@/shared/components/atoms/UIStack'
 import type { SpeakerMap } from '@/shared/components/molecules/UISpeakerLegend'
 import { t } from '@/shared/i18n/t'
+import { waveColors } from '@/shared/theme/waveColors'
 
 /** Un turno exclusivo: en cada instante suena un solo hablante (spec 035, AC-3). */
 export interface Turn {
@@ -94,8 +95,7 @@ export function SpeakerTimeline({
       peaks: [peaks],
       duration,
       height: 96,
-      waveColor: 'oklch(0.705 0.015 286)',
-      progressColor: 'oklch(0.541 0.281 293)',
+      ...waveColors(),
       normalize: true,
       plugins: [plugin, TimelinePlugin.create(), ZoomPlugin.create()],
     })

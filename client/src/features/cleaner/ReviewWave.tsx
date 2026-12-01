@@ -6,9 +6,8 @@ import TimelinePlugin from 'wavesurfer.js/dist/plugins/timeline.js';
 import ZoomPlugin from 'wavesurfer.js/dist/plugins/zoom.js';
 
 import { type Cut, editCut, toggleCut } from './cuts';
+import { waveColors } from '@/shared/theme/waveColors';
 
-const ON_COLOR = 'rgba(220, 38, 38, 0.35)';
-const OFF_COLOR = 'rgba(120, 120, 120, 0.25)';
 
 // Reemplaza las regiones por las de la lista: un corte activo es rojo y un corte desactivado, gris.
 function drawCuts(plugin: ReturnType<typeof RegionsPlugin.create>, cuts: Cut[]): void {
@@ -18,7 +17,7 @@ function drawCuts(plugin: ReturnType<typeof RegionsPlugin.create>, cuts: Cut[]):
       id: String(index),
       start: cut.start,
       end: cut.end,
-      color: cut.enabled ? ON_COLOR : OFF_COLOR,
+      color: cut.enabled ? waveColors().cutColor : waveColors().skipColor,
       drag: true,
       resize: true,
     });
@@ -60,8 +59,7 @@ export function ReviewWave({ media, peaks, duration, cuts, selected, onCutsChang
       peaks: [peaks],
       duration,
       height: 96,
-      waveColor: 'oklch(0.705 0.015 286)',
-      progressColor: 'oklch(0.541 0.281 293)',
+      ...waveColors(),
       normalize: true,
       plugins: [plugin, TimelinePlugin.create(), ZoomPlugin.create()],
     });

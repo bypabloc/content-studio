@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReviewWave } from '@/features/cleaner/ReviewWave';
 import type { Cut } from '@/features/cleaner/cuts';
 import WaveSurfer from 'wavesurfer.js';
+import { waveColors } from '@/shared/theme/waveColors';
 
 // Los plugins y la onda se simulan: jsdom no dibuja la forma de onda. Se prueba la conexión con las regiones.
 const { regions, instance } = vi.hoisted(() => {
@@ -136,6 +137,6 @@ describe('ReviewWave (spec 013, D-6)', () => {
     );
 
     expect(regions.clearRegions).toHaveBeenCalledOnce();
-    expect(regions.addRegion).toHaveBeenCalledWith(expect.objectContaining({ id: '0', color: 'rgba(120, 120, 120, 0.25)' }));
+    expect(regions.addRegion).toHaveBeenCalledWith(expect.objectContaining({ id: '0', color: waveColors().skipColor }));
   });
 });

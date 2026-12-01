@@ -14,7 +14,7 @@ type Props = {
 }
 
 /**
- * Casilla única como tarjeta de 44 px nombrada por su label, con
+ * Casilla única como tarjeta de 36 px nombrada por su label, con
  * descripción opcional (p. ej. el motivo cuando está deshabilitada), foco
  * visible y estado deshabilitado. Con `error`, la casilla queda `aria-invalid`
  * (el formulario la enfoca al enviar) y el texto la describe. Al pulsar la
@@ -32,7 +32,7 @@ export function UICheckbox({ label, description, checked, onChange, disabled, na
     <label
       htmlFor={id}
       className={cn(
-        'flex min-h-11 items-start gap-2.5 rounded-xl border bg-card px-3.5 py-3 has-[:focus-visible]:ui-focus',
+        'flex min-h-9 items-start gap-2.5 rounded-xl border bg-card px-3.5 py-3 has-[:focus-visible]:ui-focus',
         disabled ? 'cursor-not-allowed border-border opacity-70' : 'cursor-pointer border-input hover:border-foreground-secondary',
         checked && !disabled && 'border-primary bg-accent',
         error && 'border-destructive',
@@ -58,7 +58,7 @@ export function UICheckbox({ label, description, checked, onChange, disabled, na
         )}
       />
       <span className="flex flex-col gap-0.5">
-        <span id={`${id}-label`} className="ui-typography-body font-bold text-foreground">
+        <span id={`${id}-label`} className="ui-typography-body font-semibold text-foreground">
           {label}
         </span>
         {description ? (

@@ -41,7 +41,7 @@ export function UIDialog({
         closeLabel={closeLabel}
         finalFocus={finalFocus}
         showOverlay={modal}
-        className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto rounded-2xl bg-card p-6 text-foreground shadow-ui-lg sm:max-w-lg [&>[data-slot=dialog-close]]:size-11"
+        className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto rounded-2xl bg-card p-6 text-foreground shadow-ui-lg sm:max-w-lg [&>[data-slot=dialog-close]]:size-9"
       >
         <DialogHeader className="pr-10">
           <DialogTitle className="ui-typography-subtitle-2 text-foreground">{title}</DialogTitle>

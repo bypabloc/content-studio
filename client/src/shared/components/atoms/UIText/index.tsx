@@ -5,7 +5,7 @@ const VARIANTS = {
   display: { tag: 'p', className: 'ui-typography-display text-foreground' },
   title: { tag: 'h1', className: 'ui-typography-title-3 text-foreground' },
   subtitle: { tag: 'h2', className: 'ui-typography-subtitle-2 text-foreground' },
-  heading: { tag: 'h3', className: 'ui-typography-body font-bold text-foreground' },
+  heading: { tag: 'h3', className: 'ui-typography-body font-semibold text-foreground' },
   body: { tag: 'p', className: 'ui-typography-body text-foreground-secondary' },
   caption: { tag: 'p', className: 'ui-typography-caption text-muted-foreground' },
   overline: { tag: 'p', className: 'ui-typography-overline text-accent-foreground' },

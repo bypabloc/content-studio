@@ -3,6 +3,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { UIIconButton } from '@/shared/components/molecules/UIIconButton';
 import { UIStack } from '@/shared/components/atoms/UIStack';
 import { t } from '@/shared/i18n/t';
+import { waveColors } from '@/shared/theme/waveColors';
 
 // En un campo de texto el espacio es una letra: ahí no reproduce.
 function isTyping(target: EventTarget | null): boolean {
@@ -33,8 +34,7 @@ export function Player({ src, peaks }: { src: string; peaks: number[] }) {
       url: src,
       peaks: [peaks],
       height: 64,
-      waveColor: 'oklch(0.705 0.015 286)',
-      progressColor: 'oklch(0.541 0.281 293)',
+      ...waveColors(),
       normalize: true,
     });
     tracks.add(instance);
@@ -73,7 +73,7 @@ export function Player({ src, peaks }: { src: string; peaks: number[] }) {
         icon={playing ? 'pause' : 'play'}
         label={playing ? t('action.pause') : t('action.play')}
         onClick={() => void wave.current?.playPause()}
-        className="size-11 shrink-0 rounded-full px-0"
+        className="size-9 shrink-0 rounded-full px-0"
       />
       <UIStack ref={container} className="min-w-0 flex-1" />
     </UIStack>

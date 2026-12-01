@@ -3,9 +3,9 @@ import WaveSurfer from 'wavesurfer.js';
 import { useEffect, useRef } from 'react';
 import { UIStack } from '@/shared/components/atoms/UIStack';
 import { clampSpan } from './span';
+import { waveColors } from '@/shared/theme/waveColors';
 
 // La región del tramo: violeta suave, para que la onda se lea debajo.
-const REGION_COLOR = 'oklch(0.541 0.281 293 / 0.25)';
 
 /**
  * El tramo de origen sobre su onda (spec 010, D-4): una región de 8 a 12 s que se puede arrastrar. La onda sale de los picos del
@@ -43,8 +43,7 @@ export function SpanPicker({
       peaks: [peaks],
       duration,
       height: 64,
-      waveColor: 'oklch(0.705 0.015 286)',
-      progressColor: 'oklch(0.541 0.281 293)',
+      ...waveColors(),
       normalize: true,
       plugins: [regions],
     });
@@ -53,7 +52,7 @@ export function SpanPicker({
       end: latest.current.end,
       drag: true,
       resize: true,
-      color: REGION_COLOR,
+      color: waveColors().regionColor,
     });
     regions.on('region-updated', (updated) => {
       const next = clampSpan(updated.start, updated.end, duration);

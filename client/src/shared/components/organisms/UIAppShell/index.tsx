@@ -22,6 +22,9 @@ import {
 import { TooltipProvider } from '../../shadcn/tooltip'
 
 const MAIN_ID = 'content'
+/** La sección activa (spec 040): el ícono en el acento y una barra fina a la izquierda, como la luz piloto de un canal. */
+const ACTIVE_MARK =
+  'relative data-active:font-semibold data-active:[&_svg]:text-primary data-active:before:absolute data-active:before:inset-y-1.5 data-active:before:left-0 data-active:before:w-0.5 data-active:before:rounded-full data-active:before:bg-primary'
 /** Oculta un bloque cuando la barra está en íconos: la raíz de la barra lleva `data-collapsible="icon"`. */
 const HIDDEN_WHEN_COLLAPSED = 'group-data-[collapsible=icon]:hidden'
 
@@ -68,7 +71,7 @@ export function UIAppShell({ brand, nav, aside, footer, collapsed, onCollapsedCh
       >
         <UILink
           href={`#${MAIN_ID}`}
-          className="sr-only rounded-lg bg-card font-bold text-foreground shadow-ui-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus-visible:ui-focus"
+          className="sr-only rounded-lg bg-card font-semibold text-foreground shadow-ui-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus-visible:ui-focus"
         >
           {labels.skip}
         </UILink>
@@ -80,7 +83,7 @@ export function UIAppShell({ brand, nav, aside, footer, collapsed, onCollapsedCh
                 <UIBox className={HIDDEN_WHEN_COLLAPSED}>{brand}</UIBox>
                 {/* Solo ícono con su texto de ayuda (spec 009, D-4): el trigger de shadcn no lo trae, y no se edita shadcn/. */}
                 <UITooltip content={labels.toggle}>
-                  <SidebarTrigger label={labels.toggle} className="size-11 rounded-xl focus-visible:ui-focus" />
+                  <SidebarTrigger label={labels.toggle} className="size-9 rounded-xl focus-visible:ui-focus" />
                 </UITooltip>
               </UIBox>
             </SidebarHeader>
@@ -88,13 +91,14 @@ export function UIAppShell({ brand, nav, aside, footer, collapsed, onCollapsedCh
               <UIBox as="nav" aria-label={labels.title} className="flex flex-col gap-4">
                 {groups.map((group) => (
                   <SidebarGroup key={group}>
-                    <SidebarGroupLabel>{group}</SidebarGroupLabel>
+                    <SidebarGroupLabel className="ui-typography-overline text-muted-foreground">{group}</SidebarGroupLabel>
                     <SidebarMenu>
                       {nav
                         .filter((entry) => entry.group === group)
                         .map((entry) => (
                           <SidebarMenuItem key={entry.id}>
                             <SidebarMenuButton
+                              className={ACTIVE_MARK}
                               isActive={entry.id === active}
                               tooltip={{ children: entry.label, role: 'tooltip' }}
                               render={<UILink href={`#/${entry.id}`} aria-current={entry.id === active ? 'page' : undefined} />}

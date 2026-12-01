@@ -44,7 +44,7 @@ export function UIBottomSheet({ open, onOpenChange, onOpenChangeComplete, title,
           {description ? <SheetDescription className="ui-typography-body text-foreground-secondary">{description}</SheetDescription> : null}
           <SheetClose
             render={
-              <UIButton variant="ghost" icon="x" aria-label={closeLabel} className="absolute top-2 right-2 size-11 rounded-xl px-0 text-foreground focus-visible:ui-focus hover:bg-muted" />
+              <UIButton variant="ghost" icon="x" aria-label={closeLabel} className="absolute top-2 right-2 size-9 rounded-xl px-0 text-foreground focus-visible:ui-focus hover:bg-muted" />
             }
           />
         </SheetHeader>
