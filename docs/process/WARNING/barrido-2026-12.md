@@ -8,6 +8,7 @@
   - *040, interruptor «Cortar el silencio…»*: pasa a su propia línea, debajo de los campos (formulario y revisión del limpiador).
   - *040, «undefined B» en Motores*: sin cambio. `size_bytes` es obligatorio en la API (`schema.d.ts`) y está en todos los mocks versionados; lo producía el script ad hoc de capturas.
   - *040, regresión visual con `toHaveScreenshot`*: descartada. Las referencias dependen del sistema y la CI de PR ajenos corre en Linux; cada cambio visual a propósito obligaría a regenerarlas y el pre-push fallaría por diferencias de antialiasing. La identidad ya la cuidan `raw-colors.test.ts`, los tokens y `app-check` con capturas.
-- **Descartadas**: las alternativas de cada punto, arriba.
-- **Cómo revertir**: `git revert` del merge de cada rama (`fix/040-detalles`).
+  - *016, LUFS de la mezcla*: opción 1 de la ficha (limitador iterado), sin cambiar AC-3. `normalize.limited` sube la ganancia y limita los picos a 192 kHz, midiendo hasta cuatro vueltas; `mix/render` lo usa solo si la normalización lineal deja la mezcla fuera de ±0,5 LU o sobre el techo. Una mezcla real (voz VoxCPM2 + ACE-Step lofi) pasó de -14,6/-14,8 a -14,1/-14,2 LUFS con TP -1,5, y el espectrograma no muestra cortes ni saturación. Para escuchar: `out/mix/2026-12-01-lufs-limitador/`.
+- **Descartadas**: las alternativas de cada punto, arriba; en la 016, aceptar ±1,5 LU (deja el objetivo sin cumplir) y dejarlo igual.
+- **Cómo revertir**: `git revert` del merge de cada rama (`fix/040-detalles`, `fix/lufs-mezcla`).
 - **Cómo comprobarla**: cambiar el tema con una onda abierta en la app (`python -m devtools app-check run`) y ver que se repinta; el resto, en el diff.

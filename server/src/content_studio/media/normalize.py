@@ -25,6 +25,10 @@ TRUE_PEAK = -1.0  # dBTP: el techo de una salida sin pérdida (WAV, FLAC)
 LOSSY_TRUE_PEAK = -2.0  # dBTP
 LOSSY_SUFFIXES = ('.mp4', '.mov', '.mkv', '.m4a', '.webm', '.mp3')
 RANGE = 11.0  # LRA que pide loudnorm
+# limited: alimiter mira picos de muestra, no el pico real; a 192 kHz se acerca, y este margen cubre el resto.
+LIMIT_MARGIN = 0.5  # dB bajo el techo
+LIMIT_TOLERANCE = 0.2  # LU alrededor del objetivo con los que se deja de iterar
+LIMIT_ROUNDS = 4  # medido: dos vueltas bastan en una mezcla real y en clics densos
 
 
 def target_lufs(preset: str, custom: float | None = None) -> float:
@@ -139,6 +143,39 @@ def normalize(source: Path | str, out: Path | str, *, target: float, enhance: bo
         'mode': mode[1].lower() if mode else 'unknown',
         'target': target,
     }
+
+
+def limit_chain(gain: float, true_peak: float) -> str:
+    """Sube `gain` dB y limita los picos bajo `true_peak` (con su margen), sobremuestreado a 192 kHz.
+
+    >>> limit_chain(2.0, -1.0)
+    'volume=2.000dB,aresample=192000,alimiter=limit=0.84140:level=0:attack=1:release=50:latency=1,aresample=48000'
+    """
+    limit = 10 ** ((true_peak - LIMIT_MARGIN) / 20)
+    return (
+        f'volume={gain:.3f}dB,aresample=192000,'
+        f'alimiter=limit={limit:.5f}:level=0:attack=1:release=50:latency=1,aresample=48000'
+    )
+
+
+def limited(source: Path | str, out: Path | str, *, target: float) -> dict:
+    """Lleva `source` a `target` LUFS subiendo la ganancia y limitando los picos, y escribe `out`.
+
+    Para lo que `normalize` no alcanza: con picos, loudnorm baja la ganancia para respetar el techo y queda corto
+    (una mezcla real, -14,6 LUFS). Limitar baja un poco la sonoridad, así que mide y corrige la ganancia hasta
+    `LIMIT_ROUNDS` veces. Devuelve lo mismo que `normalize`, con el modo `limited`.
+    """
+    source = Path(source)
+    before = measure(source)
+    peak = true_peak_for(out)
+    gain = target - before['I']
+    for _ in range(LIMIT_ROUNDS):
+        ff.ffmpeg('-y', '-i', str(source), '-map', '0:a:0', '-af', limit_chain(gain, peak), *audio_args(out), str(out))
+        after = measure(out)
+        if abs(after['I'] - target) <= LIMIT_TOLERANCE:
+            break
+        gain += target - after['I']
+    return {'before': before, 'after': after, 'mode': 'limited', 'target': target}
 
 
 def build_parser() -> argparse.ArgumentParser:
