@@ -9,6 +9,8 @@ export default defineConfig({
   outputDir: '../../tmp/e2e/results',
   reporter: [['list']],
   fullyParallel: true,
+  // Los workers caben en el tope de RAM de `python -m devtools test-runner` (spec 041, devtools/mem_cap.py).
+  workers: process.env.CS_TEST_WORKERS ? Number(process.env.CS_TEST_WORKERS) : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   // Las pruebas esperan la UI en español: con el idioma del navegador en inglés, «Sistema» abriría en inglés (spec 007).
