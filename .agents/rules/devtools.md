@@ -26,6 +26,7 @@ python -m devtools <comando> [args]
 | `version <x.y.z>` · `version --check [--expect x.y.z]` | Escribe la versión de la app en los manifiestos y los locks, o falla si alguno difiere (el pre-commit lo corre en `validators`) |
 | `bundle` | Arma los recursos del instalador en `client/src-tauri/bundle/`: `uv.exe` verificado, el server versionado con el lock y los datos que se siembran |
 | `release --installer <exe> [--dry-run]` | Deja en `tmp/release/` el instalador, su firma, `latest.json` y las notas del Release; falla si pesa 60 MB o más (`docs/operations/release.md`) |
+| `test-runner` y `app-check` con `--mem-cap=<GB>` | Corren con un **tope de RAM de 8 GB** para el comando y todos sus hijos (Job Object de Windows, `devtools/mem_cap.py`, spec 041). `--mem-cap` solo lo baja: **subirlo lo autoriza el usuario**. Exportan `CS_TEST_WORKERS` (1 GB por worker tras 2 GB de reserva, máx. 6) para vitest y Playwright. Si el job llega al tope, avisan y salen con 1 |
 | `rules [--sync]` | Comprueba que cada regla y skill de `.claude/` tenga el mismo cuerpo que su fuente en `.agents/`; `--sync` reescribe las copias conservando el frontmatter de Claude (`agent-config-testing.md`) |
 
 ## 2. Estándar de un comando

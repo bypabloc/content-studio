@@ -17,7 +17,8 @@ export default defineConfig({
     environment: 'jsdom',
     // Con un worker por núcleo, jsdom y los `lazy()` de los selectores pasan del margen de espera en equipos cargados:
     // con 6 workers, molecules y features pasan completos; con 23, falla un test. Ver WARNING 008-workers-vitest.
-    maxWorkers: 6,
+    // `python -m devtools test-runner` exporta CS_TEST_WORKERS según el tope de RAM (spec 041, devtools/mem_cap.py).
+    maxWorkers: Number(process.env.CS_TEST_WORKERS ?? 6),
     setupFiles: ['tests/unit/setup.ts'],
     include: ['tests/unit/src/**/*.test.{ts,tsx}'],
     coverage: {

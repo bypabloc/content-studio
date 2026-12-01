@@ -9,6 +9,8 @@ from __future__ import annotations
 import importlib
 import sys
 
+from devtools import mem_cap
+
 COMMANDS = {
     'worktree': ('devtools.worktree', 'prepare | close: worktrees en ../content-studio-worktrees/'),
     'gpu-turn': ('devtools.gpu_turn', 'status | run: one model at a time on the GPU, across sessions'),
@@ -27,6 +29,9 @@ COMMANDS = {
     'version': ('devtools.version', '<x.y.z> | --check [--expect x.y.z]: the app version in every manifest'),
 }
 
+# Las pruebas corren con el tope de RAM de mem_cap (spec 041): 8 GB para el comando y todos sus hijos.
+CAPPED = {'test-runner', 'app-check'}
+
 
 def help() -> str:
     """Texto de ayuda con los comandos disponibles."""
@@ -43,6 +48,8 @@ def main(argv: list[str]) -> int:
         sys.stderr.write(f'unknown command: {argv[0]}\n{help()}')
         return 2
     modulo = importlib.import_module(COMMANDS[argv[0]][0])
+    if argv[0] in CAPPED:
+        return mem_cap.run(modulo.main, argv[1:])
     return modulo.main(argv[1:])
 
 

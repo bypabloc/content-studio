@@ -21,3 +21,15 @@ def test_ac3_help_list_commands():
     r = subprocess.run([sys.executable, '-m', 'devtools', '--help'], cwd=paths.ROOT, capture_output=True, text=True)
     assert r.returncode == 0
     assert all(c in r.stderr for c in ('worktree', 'gpu-turn', 'agent-context', 'rules', 'move-data', 'app-check'))
+
+
+def test_ac6_test_commands_run_under_the_ram_cap(monkeypatch):
+    """AC-6 (spec 041): test-runner y app-check pasan por el tope de RAM; los demás comandos no."""
+    from devtools import __main__ as entry
+    from devtools import mem_cap
+
+    calls = []
+    monkeypatch.setattr(mem_cap, 'run', lambda command, argv: calls.append(argv) or 0)
+    assert entry.main(['test-runner', '--type=lint']) == 0
+    assert calls == [['--type=lint']]
+    assert {'test-runner', 'app-check'} == entry.CAPPED
