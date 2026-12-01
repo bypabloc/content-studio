@@ -10,6 +10,7 @@ from content_studio.db import settings
 from content_studio.llm import models
 from content_studio.llm.providers.agy import AgyProvider
 from content_studio.llm.providers.base import Provider
+from content_studio.llm.providers.chatgpt import ChatgptProvider
 from content_studio.llm.providers.claude import ClaudeProvider
 from content_studio.llm.providers.codex import CodexProvider
 from content_studio.llm.providers.local import LocalProvider
@@ -20,6 +21,7 @@ PROVIDERS: dict[str, type[Provider]] = {
     'claude': ClaudeProvider,
     'codex': CodexProvider,
     'agy': AgyProvider,
+    'chatgpt': ChatgptProvider,
 }
 GROUPS = {
     'script_review': 'script',
@@ -61,7 +63,12 @@ def status_all(conn: sqlite3.Connection, root: Path, refresh: bool = False) -> l
         return _cache[1]
     found = []
     for name, kind in PROVIDERS.items():
-        provider = LocalProvider(root, models.selected(conn)) if name == LOCAL else kind()  # type: ignore[call-arg]
+        if name == LOCAL:
+            provider: Provider = LocalProvider(root, models.selected(conn))
+        elif kind is ChatgptProvider:
+            provider = ChatgptProvider(conn)  # su estado es el registro de esta base, no un CLI
+        else:
+            provider = kind()  # type: ignore[call-arg]
         found.append(provider.describe())
     _cache = (time.monotonic(), found)
     return found

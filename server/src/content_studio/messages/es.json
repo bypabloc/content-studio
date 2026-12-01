@@ -487,6 +487,7 @@
   "error.lan_port_busy": "El puerto {port} está ocupado. Elige otro en Ajustes > Integraciones > Red local.",
   "error.llm_invalid_output": "El asistente no devolvió una respuesta válida en dos intentos. Prueba de nuevo o con el otro modelo.",
   "error.llm_not_applicable": "Esa propuesta no se aplica a un proyecto de subtítulos.",
+  "error.llm_not_eligible": "Tu cuenta de ChatGPT no puede compartir el uso de su plan con esta app.",
   "error.llm_not_installed": "Instala el asistente y un modelo en Motores.",
   "error.llm_not_logged_in": "Inicia sesión en el programa del proveedor (por ejemplo, claude y luego /login) y vuelve a intentarlo.",
   "error.llm_provider_failed": "El proveedor no respondió bien. Revisa el log del trabajo.",

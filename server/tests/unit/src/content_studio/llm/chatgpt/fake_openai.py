@@ -1,7 +1,8 @@
 """Servidor OAuth falso de OpenAI para los tests de Sign in with ChatGPT (spec 044, fase 1).
 
 OIDC discovery, authorize (redirige al callback con `client_id=oaiapp_test`), token con PKCE y rotación del refresh,
-JWKS con una clave RSA del test y revocación. `options` cambia el comportamiento de un test.
+JWKS con una clave RSA del test, revocación y la Responses API (`/v1/responses` en SSE y `/v1/models`).
+`options` cambia el comportamiento de un test; `replies` encola las respuestas de `/v1/responses`.
 """
 
 from __future__ import annotations
@@ -43,6 +44,8 @@ class FakeOpenAI:
         self.refreshes = 0
         self.revoked: list[str] = []
         self.authorize_queries: list[dict] = []
+        self.responses: list[dict] = []  # cuerpos recibidos en /v1/responses
+        self.replies: list[dict] = []  # {'events': [...]} o {'status': 4xx, 'error': {...}}
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -69,10 +72,26 @@ class FakeOpenAI:
                     numbers = fake.key.public_key().public_numbers()
                     self._json(200, {'keys': [{'kty': 'RSA', 'kid': 'k1', 'alg': 'RS256', 'n': _int(numbers.n),
                                                'e': _int(numbers.e)}]})  # fmt: skip
+                elif parsed.path == '/v1/models':
+                    self._json(200, {'models': [{'slug': 'gpt-test', 'visibility': 'list'},
+                                                {'slug': 'oculto', 'visibility': 'hide'}]})  # fmt: skip
                 elif parsed.path == '/oauth/authorize':
                     self._authorize(dict(urllib.parse.parse_qsl(parsed.query)))
                 else:
                     self._json(404, {})
+
+            def _responses(self, sent: dict) -> None:
+                fake.responses.append({'body': sent, 'authorization': self.headers.get('Authorization')})
+                reply = fake.replies.pop(0) if fake.replies else {'events': fake.text_events('{"ok": true}')}
+                if 'status' in reply:
+                    self._json(reply['status'], {'error': reply['error']})
+                    return
+                data = ''.join(f'event: {e["type"]}\ndata: {json.dumps(e)}\n\n' for e in reply['events']).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
 
             def _authorize(self, query: dict) -> None:
                 fake.authorize_queries.append(query)
@@ -90,7 +109,11 @@ class FakeOpenAI:
 
             def do_POST(self) -> None:
                 length = int(self.headers.get('Content-Length', 0))
-                form = dict(urllib.parse.parse_qsl(self.rfile.read(length).decode()))
+                raw = self.rfile.read(length).decode()
+                if self.path == '/v1/responses':
+                    self._responses(json.loads(raw))
+                    return
+                form = dict(urllib.parse.parse_qsl(raw))
                 if self.path == '/oauth/revoke':
                     fake.revoked.append(form.get('token', ''))
                     self._json(200, {})
@@ -104,6 +127,17 @@ class FakeOpenAI:
         self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.url = f'http://127.0.0.1:{self.server.server_address[1]}'
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @staticmethod
+    def text_events(text: str) -> list[dict]:
+        """Los eventos SSE de una respuesta que trae `text` en dos deltas."""
+        half = len(text) // 2
+        return [
+            {'type': 'response.created'},
+            {'type': 'response.output_text.delta', 'delta': text[:half]},
+            {'type': 'response.output_text.delta', 'delta': text[half:]},
+            {'type': 'response.completed', 'response': {'usage': {'input_tokens': 3, 'output_tokens': 2}}},
+        ]
 
     def close(self) -> None:
         """Apaga el servidor."""

@@ -43,6 +43,7 @@ EXIT_CODES = {
     'llm_not_logged_in': 35,
     'llm_quota_exceeded': 36,
     'llm_provider_failed': 37,
+    'llm_not_eligible': 38,
 }
 
 

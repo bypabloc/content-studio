@@ -487,6 +487,7 @@
   "error.lan_port_busy": "Port {port} is busy. Choose another one in Settings > Integrations > Local network.",
   "error.llm_invalid_output": "The assistant did not return a valid answer in two attempts. Try again or use the other model.",
   "error.llm_not_applicable": "That suggestion does not apply to a subtitle project.",
+  "error.llm_not_eligible": "Your ChatGPT account cannot share its plan usage with this app.",
   "error.llm_not_installed": "Install the assistant and a model in Engines.",
   "error.llm_not_logged_in": "Sign in to the provider's program (for example, claude and then /login) and try again.",
   "error.llm_provider_failed": "The provider did not answer correctly. Check the job's log.",
