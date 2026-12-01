@@ -5,9 +5,9 @@ import { SpanPicker } from '@/features/recording/SpanPicker';
 // wavesurfer necesita canvas y audio: aquí se simula, y se prueba lo que el componente le pide.
 const h = vi.hoisted(() => {
   const region = { start: 0, end: 0, setOptions: vi.fn() };
-  region.setOptions.mockImplementation((options: { start: number; end: number }) => {
-    region.start = options.start;
-    region.end = options.end;
+  region.setOptions.mockImplementation((options: { start?: number; end?: number }) => {
+    region.start = options.start ?? region.start;
+    region.end = options.end ?? region.end;
   });
   const handlers: Record<string, (updated: unknown) => void> = {};
   const regions = {
@@ -20,7 +20,7 @@ const h = vi.hoisted(() => {
       handlers[event] = handler;
     }),
   };
-  const wave = { destroy: vi.fn() };
+  const wave = { destroy: vi.fn(), setOptions: vi.fn() };
   return { handlers, region, regions, wave, create: vi.fn(() => wave) };
 });
 
@@ -84,5 +84,21 @@ describe('SpanPicker (spec 010, D-4)', () => {
     unmount();
 
     expect(h.wave.destroy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SpanPicker con el tema (PENDING 040-identidad-detalles)', () => {
+  afterEach(() => {
+    document.documentElement.className = '';
+  });
+
+  it('cambiar el tema repinta la onda y la región', async () => {
+    render(<SpanPicker peaks={[0.5]} duration={20} start={0} end={10} onChange={vi.fn()} />);
+
+    document.documentElement.classList.add('dark');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(h.wave.setOptions).toHaveBeenCalledWith(expect.objectContaining({ waveColor: expect.any(String) }));
+    expect(h.region.setOptions).toHaveBeenCalledWith({ color: expect.any(String) });
   });
 });

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { UIStack } from '@/shared/components/atoms/UIStack';
 import { clampSpan } from './span';
 import { waveColors } from '@/shared/theme/waveColors';
+import { useWaveTheme } from '@/shared/theme/useWaveTheme';
 
 // La región del tramo: violeta suave, para que la onda se lea debajo.
 
@@ -25,9 +26,10 @@ export function SpanPicker({
   onChange: (start: number, end: number) => void;
 }): React.JSX.Element {
   const container = useRef<HTMLDivElement>(null);
-  const region = useRef<{ start: number; end: number; setOptions: (options: { start: number; end: number }) => void } | null>(
+  const region = useRef<{ start: number; end: number; setOptions: (options: { start?: number; end?: number; color?: string }) => void } | null>(
     null,
   );
+  const instance = useRef<WaveSurfer | null>(null);
   // Lo último que pintó el padre. Se guarda en un efecto, no al pintar: la onda lo lee al crearse.
   const latest = useRef({ start, end, onChange });
   useEffect(() => {
@@ -59,8 +61,10 @@ export function SpanPicker({
       if (next.start !== updated.start || next.end !== updated.end) updated.setOptions(next);
       latest.current.onChange(next.start, next.end);
     });
+    instance.current = wave;
     return () => {
       region.current = null;
+      instance.current = null;
       wave.destroy();
     };
   }, [peaks, duration]);
@@ -70,6 +74,12 @@ export function SpanPicker({
     const current = region.current;
     if (current && (current.start !== start || current.end !== end)) current.setOptions({ start, end });
   }, [start, end]);
+
+  // Un tema nuevo repinta la onda y la región.
+  useWaveTheme((colors) => {
+    instance.current?.setOptions(colors);
+    region.current?.setOptions({ color: colors.regionColor });
+  });
 
   return <UIStack ref={container} className="min-w-0" />;
 }

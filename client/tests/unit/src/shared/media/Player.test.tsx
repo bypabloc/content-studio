@@ -16,6 +16,7 @@ const { makeWave } = vi.hoisted(() => {
       emit: (event: string) => handlers.get(event)?.(),
       playPause: vi.fn(() => Promise.resolve()),
       pause: vi.fn(),
+      setOptions: vi.fn(),
       destroy: vi.fn(),
     };
   }
@@ -124,5 +125,20 @@ describe('Player', () => {
 
     expect((second as ReturnType<typeof makeWave>).pause).toHaveBeenCalledTimes(1);
     expect((first as ReturnType<typeof makeWave>).pause).not.toHaveBeenCalled();
+  });
+});
+
+describe('Player con el tema (PENDING 040-identidad-detalles)', () => {
+  afterEach(() => {
+    document.documentElement.className = '';
+  });
+
+  it('cambiar el tema repinta la onda abierta con los colores nuevos', async () => {
+    render(<Player src="/files?path=a.wav" peaks={[0.1]} />);
+
+    document.documentElement.classList.add('dark');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(lastWave().setOptions).toHaveBeenCalledWith(expect.objectContaining({ waveColor: expect.any(String) }));
   });
 });
