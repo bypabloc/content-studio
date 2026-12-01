@@ -34,4 +34,30 @@ describe('AssistantButton (spec 021, AC-9)', () => {
     expect(screen.getByRole('button', { name: t('llm.loading') }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByText(t('error.llm_timeout'))).toBeTruthy();
   });
+
+  it('AC-4: con Claude sin sesión en Subtítulos, enlace a Ajustes en vez del botón', async () => {
+    const providers = [{ id: 'claude', installed: true, logged_in: false, plan: null, models: [], personal_use_only: false, experimental: false }];
+    renderWith(
+      <AssistantButton group="subtitles" label="Traducir" busy={false} error={null} onClick={() => {}} />,
+      api({ '/llm/status': STATUS, '/settings/llm.provider.subtitles': { key: 'llm.provider.subtitles', value: 'claude' }, '/llm/providers': providers }),
+    );
+    const link = await screen.findByRole('link', { name: t('llm.provider.login_needed', { provider: t('llm.provider.name.claude') }) });
+    expect(link.getAttribute('href')).toBe('#/settings');
+    expect(screen.queryByRole('button', { name: 'Traducir' })).toBeNull();
+  });
+
+  it('AC-4: con Claude con sesión, el botón funciona aunque falte el modelo local', async () => {
+    const providers = [{ id: 'claude', installed: true, logged_in: true, plan: 'max', models: [], personal_use_only: false, experimental: false }];
+    const onClick = vi.fn();
+    renderWith(
+      <AssistantButton group="script" label="Revisar" busy={false} error={null} onClick={onClick} />,
+      api({
+        '/llm/status': { ...STATUS, runtime_installed: false },
+        '/settings/llm.provider.script': { key: 'llm.provider.script', value: 'claude' },
+        '/llm/providers': providers,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }));
+    expect(onClick).toHaveBeenCalled();
+  });
 });

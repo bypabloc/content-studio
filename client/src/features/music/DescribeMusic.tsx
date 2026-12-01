@@ -35,7 +35,7 @@ export function DescribeMusic({ onApply }: { onApply: (value: FreeText) => void 
         onChange={(event) => setDescription(event.target.value)}
         className="min-h-20"
       />
-      <AssistantButton
+      <AssistantButton group="music"
         label={t('llm.button.describe')}
         busy={task.busy}
         error={task.error}

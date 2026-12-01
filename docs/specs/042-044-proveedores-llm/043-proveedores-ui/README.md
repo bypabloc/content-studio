@@ -32,7 +32,7 @@ Que el usuario elija en Ajustes > Asistente qué proveedor responde cada grupo d
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [API](fases/1-api/plan-tdd.md) | C1 | AC-1 | - | PEN |
+| F1 | [API](fases/1-api/plan-tdd.md) | C1 | AC-1 | 54b1871 | IMP |
 | F2 | [Ajustes y botones](fases/2-ajustes-y-botones/plan-tdd.md) | C2, C3, C4 | AC-2, AC-3, AC-4, AC-5 | - | PEN |
 | FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
 

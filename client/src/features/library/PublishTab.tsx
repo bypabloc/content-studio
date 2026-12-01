@@ -68,7 +68,7 @@ export function PublishTab({ item }: { item: LibraryItem }): React.JSX.Element |
           <UICheckbox key={platform} label={t(`llm.platform.${platform}` as MessageKey)} checked={platforms.includes(platform)} onChange={(on) => toggle(platform, on)} />
         ))}
       </UIStack>
-      <AssistantButton
+      <AssistantButton group="publish"
         label={data ? t('llm.publish.again') : t('llm.button.publish')}
         busy={task.busy}
         error={task.error}

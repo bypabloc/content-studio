@@ -31,7 +31,7 @@ export function ScriptReview({
   const task = useAssistantTask<Review>('llm.script_review');
   return (
     <>
-      <AssistantButton
+      <AssistantButton group="script"
         label={t('llm.button.review')}
         busy={task.busy}
         error={task.error}

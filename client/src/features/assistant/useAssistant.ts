@@ -6,6 +6,12 @@ import type { components } from '@/shared/api/schema';
 
 type Job = components['schemas']['Job'];
 export type LlmStatus = components['schemas']['LlmStatus'];
+export type LlmProvider = components['schemas']['LlmProvider'];
+
+/** Los grupos de tareas que eligen su proveedor (spec 042, D-8). */
+export const TASK_GROUPS = ['script', 'music', 'subtitles', 'publish'] as const;
+export type TaskGroup = (typeof TASK_GROUPS)[number];
+export const LOCAL = 'local';
 
 const FINISHED = ['done', 'error', 'cancelled'];
 
@@ -22,6 +28,33 @@ export function useAssistantStatus() {
 /** ¿Están el runtime y el modelo elegido en disco? Sin ellos, los botones llevan a Motores. */
 export function assistantReady(status: LlmStatus | undefined): boolean {
   return Boolean(status?.runtime_installed && status.models.some((model) => model.model === status.selected && model.installed));
+}
+
+/** El estado de los proveedores (spec 043, D-1): no se refresca solo, porque cada consulta lanza los CLIs. */
+export function useProviders(enabled = true) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['llm', 'providers'],
+    queryFn: () => api.get<LlmProvider[]>('/llm/providers'),
+    select: (found: unknown) => (Array.isArray(found) ? (found as LlmProvider[]) : []),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/** «Volver a comprobar»: pide el estado con `refresh=true` y reemplaza la caché. */
+export function useRefreshProviders() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.get<LlmProvider[]>('/llm/providers?refresh=true'),
+    onSuccess: (found) => queryClient.setQueryData(['llm', 'providers'], found),
+  });
+}
+
+/** Un proveedor de suscripción está listo si su programa está y no dijo que falte la sesión (spec 043, D-4). */
+export function providerReady(provider: LlmProvider | undefined): boolean {
+  return Boolean(provider?.installed && provider.logged_in !== false);
 }
 
 /**
