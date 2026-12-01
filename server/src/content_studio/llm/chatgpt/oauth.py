@@ -231,10 +231,10 @@ def logout(conn: sqlite3.Connection) -> None:
 
 
 class Listener:
-    """El callback en `127.0.0.1`: un solo pedido a `/auth/callback`, en un hilo, con la página de «listo»."""
+    """El callback en `127.0.0.1`: un solo pedido a `/auth/callback`, en un hilo, con la página que dé `respond`."""
 
-    def __init__(self, port: int, page: str, on_query: Callable[[dict], None]) -> None:
-        """`port` 0 elige uno libre; `on_query` recibe los parámetros del callback."""
+    def __init__(self, port: int, respond: Callable[[dict], str]) -> None:
+        """`port` 0 elige uno libre; `respond` recibe los parámetros del callback, canjea y devuelve el HTML."""
         listener = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -244,9 +244,9 @@ class Listener:
                     self.send_error(404)
                     return
                 query = dict(urllib.parse.parse_qsl(parsed.query))
-                on_query(query)  # canjea antes de responder: el navegador ve «listo» con la sesión ya guardada
+                html = respond(query)  # canjea antes de responder: la página dice cómo terminó
                 listener.query = query
-                body = page.encode('utf-8')
+                body = html.encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Content-Length', str(len(body)))

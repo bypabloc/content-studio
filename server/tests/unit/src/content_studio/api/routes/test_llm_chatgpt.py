@@ -44,7 +44,7 @@ def test_ac6_login_returns_auth_url_and_listens(api, fake):
     assert started.status_code == 200
     assert _status(api)['state'] == 'pending'
     with urllib.request.urlopen(started.json()['auth_url'], timeout=30) as page:  # el navegador sigue el redirect
-        assert 'close this tab' in page.read().decode()
+        assert 'Signed in with ChatGPT' in page.read().decode()
     found = _status(api)
     assert found == {'state': 'signed_in', 'email': 'persona@example.com', 'plan': 'plus', 'plan_usage': True,
                      'error': None}  # fmt: skip

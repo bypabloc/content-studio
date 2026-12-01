@@ -72,7 +72,11 @@ export function ChatgptCard(): React.JSX.Element {
         {state === 'expired' ? <UIAlert>{t('llm.chatgpt.expired')}</UIAlert> : null}
         {state === 'pending' ? <UIText>{t('llm.chatgpt.pending')}</UIText> : null}
         {state === 'signed_in' ? (
-          <UIText>{t('llm.chatgpt.signed_in', { email: account?.email ?? '', plan: account?.plan ?? '' })}</UIText>
+          <UIText>
+            {account?.plan
+              ? t('llm.chatgpt.signed_in', { email: account.email ?? '', plan: account.plan })
+              : t('llm.chatgpt.signed_in_no_plan', { email: account?.email ?? '' })}
+          </UIText>
         ) : null}
         {state === 'signed_in' && !account?.plan_usage ? <UIAlert tone="info">{t('llm.chatgpt.no_plan_usage')}</UIAlert> : null}
         <UIStack direction="row" gap="sm" className="flex-wrap">

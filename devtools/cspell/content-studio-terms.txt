@@ -250,3 +250,5 @@ CLAUDECODE
 oaiapp
 ephemeral
 dpapi
+linecap
+linejoin

@@ -6,5 +6,6 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 
 | Spec | Tipo | Escala | Rama | Estado |
 | :--- | :--- | :--- | :--- | :--- |
+| [045-chatgpt-callback](045-chatgpt-callback/README.md) | feature | Small | `feature/045-chatgpt-callback` | PEN |
 
-El próximo número libre es **045**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
+El próximo número libre es **046**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.

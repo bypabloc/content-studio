@@ -51,6 +51,12 @@ describe('ChatgptCard (spec 044, AC-7)', () => {
     expect(screen.getByText(t('llm.chatgpt.experimental'))).toBeTruthy();
   });
 
+  it('spec 045, AC-3: sin plan muestra solo la cuenta', async () => {
+    renderWith(<ChatgptCard />, api({ '/llm/chatgpt/status': { ...signedIn, plan: null } }));
+
+    expect(await screen.findByText(t('llm.chatgpt.signed_in_no_plan', { email: 'persona@example.com' }))).toBeTruthy();
+  });
+
   it('AC-7: sin el uso del plan avisa y ofrece volver a iniciar sesión; vencida lo dice', async () => {
     renderWith(<ChatgptCard />, api({ '/llm/chatgpt/status': { ...signedIn, plan_usage: false } }));
     expect(await screen.findByText(t('llm.chatgpt.no_plan_usage'))).toBeTruthy();
