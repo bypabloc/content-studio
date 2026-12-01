@@ -58,7 +58,7 @@ export function ScriptEditor({
             ? t('narration.editor.issues_one')
             : t('narration.editor.issues_other', { count: issues.length })}
         </UIText>
-        <UIIconButton variant="secondary" icon="import-file" label={t('action.import')} className="ml-auto size-11 px-0" onClick={() => void pick()} />
+        <UIIconButton variant="secondary" icon="import-file" label={t('action.import')} className="ml-auto size-9 px-0" onClick={() => void pick()} />
       </UIStack>
     </UIStack>
   );

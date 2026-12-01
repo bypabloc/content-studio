@@ -56,7 +56,7 @@ export function UIField({ label, error, hint, icon, endSlot, hideLabel = false, 
   const describedBy = [error ? errorId : null, error && range ? rangeId : null, unit ? unitId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
   return (
     <Field className="gap-1.5">
-      <FieldLabel htmlFor={inputId} className={cn('ui-typography-caption font-bold text-foreground-secondary', hideLabel && 'sr-only')}>
+      <FieldLabel htmlFor={inputId} className={cn('ui-typography-caption font-semibold text-foreground-secondary', hideLabel && 'sr-only')}>
         {label}
       </FieldLabel>
       <UIBox className="relative">
@@ -70,9 +70,9 @@ export function UIField({ label, error, hint, icon, endSlot, hideLabel = false, 
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'ui-typography-body h-auto rounded-xl bg-card px-3.5 text-base text-foreground transition-[border-color,box-shadow] duration-200',
-            'hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 motion-reduce:transition-none md:text-base dark:bg-card',
-            hideLabel ? 'min-h-11' : 'min-h-12',
+            'ui-typography-body h-auto rounded-xl bg-card px-3.5 text-sm text-foreground transition-[border-color,box-shadow] duration-200',
+            'hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 motion-reduce:transition-none md:text-sm dark:bg-card',
+            hideLabel ? 'min-h-9' : 'min-h-10',
             icon && 'pl-11',
             endSlot && 'pr-12',
             unit && 'pr-16',

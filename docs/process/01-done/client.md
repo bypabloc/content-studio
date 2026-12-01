@@ -1,6 +1,6 @@
 ---
 modulo: cliente
-actualizada: 2026-11-25
+actualizada: 2026-12-01
 ---
 
 # Cliente de escritorio (Tauri)
@@ -20,6 +20,7 @@ La ventana de escritorio Content Studio: levanta el server, muestra la barra lat
 - Idioma: Español, English y Português, elegido en Ajustes (Sistema lleva la ★; el valor se guarda en `ui.language` y el primer cuadro ya sale en ese idioma). Cambia sin recargar.
 - Los textos visibles salen del catálogo único con `t()`. La etapa `i18n` bloquea los textos sueltos en el código, y el lint no deja literales en JSX.
 - La UI se arma con componentes en tres niveles (átomos, moléculas y organismos; `features/` y `app/` solo los usan). La etapa `ui-structure` bloquea una etiqueta HTML nativa fuera de un átomo, y oxlint bloquea los imports que saltan la jerarquía (D-4).
+- Identidad visual «Señal» (spec 040, [investigación](../../research/identidad-visual/README.md)): grafito cálido, acento latón (claro) y ámbar (oscuro), Instrument Sans y JetBrains Mono, controles de 36 px y radio de 0,3 rem. La marca `UIBrand` y la sección activa con barra en el acento. `tokens.test.ts` mide el contraste de cada par y `raw-colors.test.ts` prohíbe colores sueltos.
 - La barra (`UIAppShell`) muestra las secciones, la cola bajo ellas y el tema y la versión al pie. Se colapsa a iconos con el botón o con `Ctrl+B`, y el estado se recuerda.
 - Iconos: la cola, el tema, la barra, la paleta, Narración y Ajustes usan `UIIcon`. Cada botón de solo ícono (`UIIconButton`, o el trigger de la barra dentro de `UITooltip`) muestra su texto de ayuda, y sus nombres están en `action.*`. El criterio de cuándo va solo con ícono está en `.agents/rules/ui-components.md`.
 
@@ -39,3 +40,4 @@ La ventana de escritorio Content Studio: levanta el server, muestra la barra lat
 - 2026-11-25: spec 027 (dependencias): JavaScript y crates en su última versión estable, exactas; `getrandom` 0.4; TypeScript se queda en 5.9.3; edición 2024; la CSP permite el IPC de Tauri.
 - 2026-11-25: spec 028 (server compartido): la ventana se adjunta y no lo posee; Ajustes > Integraciones; reconexión tras la inactividad.
 - 2026-11-25: spec 036 (sección Transcripción): «Identificar hablantes» con leyenda editable, texto por bloques, exportar TXT y crear subtítulos. Ficha: `transcription.md`.
+- 2026-12-01: spec 040 (identidad visual «Señal»): paleta, fuentes, densidad, radios, marca y tokens de onda en toda la UI; pruebas de contraste y de colores sueltos.

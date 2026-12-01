@@ -88,7 +88,7 @@ export function UICheckboxGroup({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               className={cn(
-                'ui-typography-body min-h-12 w-full justify-between rounded-xl px-3.5 text-base font-normal text-foreground hover:border-foreground-secondary focus-visible:ui-focus',
+                'ui-typography-body min-h-10 w-full justify-between rounded-xl px-3.5 text-sm font-normal text-foreground hover:border-foreground-secondary focus-visible:ui-focus',
                 error ? 'border-destructive text-destructive' : 'border-input',
                 className,
               )}
@@ -113,7 +113,7 @@ export function UICheckboxGroup({
                   }
                 }}
                 closeOnClick={false}
-                className="ui-typography-body min-h-11 cursor-pointer px-3 text-foreground"
+                className="ui-typography-body min-h-9 cursor-pointer px-3 text-foreground"
               >
                 {o.label}
               </DropdownMenuCheckboxItem>

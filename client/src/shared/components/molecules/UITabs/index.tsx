@@ -13,7 +13,7 @@ type Props = {
 }
 
 /**
- * Pestañas controladas: lista etiquetada (`aria-label`) con pestañas de 44px
+ * Pestañas controladas: lista etiquetada (`aria-label`) con pestañas de 36 px
  * que en mobile envuelven en filas (todas visibles, sin scroll oculto) y en
  * desktop se desplazan en horizontal si no caben, y un único
  * panel con el contenido de la pestaña activa.
@@ -33,7 +33,7 @@ export function UITabs({ value, onValueChange, label, items, analyticsId, childr
               <TabsTrigger
                 key={item.value}
                 value={item.value}
-                className="ui-typography-body h-auto min-h-11 flex-none cursor-pointer rounded-lg px-4 font-bold text-foreground-secondary focus-visible:ui-focus data-active:bg-card data-active:text-foreground data-active:shadow-ui dark:text-foreground-secondary dark:data-active:bg-card"
+                className="ui-typography-body h-auto min-h-9 flex-none cursor-pointer rounded-lg px-4 font-semibold text-foreground-secondary focus-visible:ui-focus data-active:bg-card data-active:text-foreground data-active:shadow-ui dark:text-foreground-secondary dark:data-active:bg-card"
                 data-analytics={analyticsId}
                 data-analytics-detail={id}
               >

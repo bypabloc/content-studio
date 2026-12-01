@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * Opciones excluyentes como tarjetas seleccionables: grupo nombrado por su
- * label visible, cada opción con área táctil de 44 px, descripción
+ * label visible, cada opción con área táctil de 36 px, descripción
  * opcional, foco visible y flechas del teclado (Base UI). Envía `name` con
  * el formulario. Con exactamente 1 opción, autoselecciona y muestra UIFixedValue.
  * Cada tarjeta se reduce al pulsar (`motion-safe`).
@@ -47,7 +47,7 @@ export function UIRadioGroup({ label, name, options, value, onChange, className 
 
   return (
     <UIBox className="@container/radio flex flex-col gap-1.5">
-      <UIBox as="span" id={labelId} className="ui-typography-caption font-bold text-foreground-secondary">
+      <UIBox as="span" id={labelId} className="ui-typography-caption font-semibold text-foreground-secondary">
         {label}
       </UIBox>
       <RadioGroup aria-labelledby={labelId} name={name} value={value} onValueChange={(v) => onChange(String(v))} className={cn('grid-cols-1 gap-2 @xs/radio:grid-cols-2 @2xl/radio:grid-cols-4', className)}>
@@ -59,13 +59,13 @@ export function UIRadioGroup({ label, name, options, value, onChange, className 
               key={o.value}
               htmlFor={id}
               className={cn(
-                'flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border bg-card px-3.5 py-3 hover:border-foreground-secondary has-[:focus-visible]:ui-focus ui-press',
+                'flex min-h-9 cursor-pointer items-start gap-2.5 rounded-xl border bg-card px-3.5 py-3 hover:border-foreground-secondary has-[:focus-visible]:ui-focus ui-press',
                 checked ? 'border-primary bg-accent' : 'border-input',
               )}
             >
               <RadioGroupItem id={id} value={o.value} aria-labelledby={`${id}-label`} aria-describedby={o.description ? `${id}-desc` : undefined} className="mt-0.5 cursor-pointer" />
               <UIBox as="span" className="flex flex-col gap-0.5">
-                <UIBox as="span" id={`${id}-label`} className="ui-typography-body font-bold text-foreground">
+                <UIBox as="span" id={`${id}-label`} className="ui-typography-body font-semibold text-foreground">
                   {o.label}
                 </UIBox>
                 {o.description ? (

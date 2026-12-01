@@ -36,10 +36,10 @@ export function UIAlert({ tone = 'danger', children, ref, tabIndex, className: e
       tabIndex={tabIndex}
       role={role}
       variant={variant}
-      className={cn('ui-typography-body items-start gap-x-3 rounded-xl border px-4 py-3 text-base font-bold motion-safe:animate-ui-enter', className, extra)}
+      className={cn('ui-typography-body items-start gap-x-3 rounded-xl border px-4 py-3 text-sm font-semibold motion-safe:animate-ui-enter', className, extra)}
     >
       <UIIcon name={icon} className="mt-0.5 size-5" />
-      <AlertDescription className="text-base font-bold text-current">{children}</AlertDescription>
+      <AlertDescription className="text-sm font-semibold text-current">{children}</AlertDescription>
     </Alert>
   )
 }

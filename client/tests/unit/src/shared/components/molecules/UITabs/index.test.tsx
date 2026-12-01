@@ -31,7 +31,7 @@ describe('UITabs', () => {
     expect(screen.getByRole('tablist', { name: 'Report groups' })).toBeTruthy()
     const active = screen.getByRole('tab', { name: 'Patients' })
     expect(active.getAttribute('aria-selected')).toBe('true')
-    expect(active.className).toContain('min-h-11')
+    expect(active.className).toContain('min-h-9')
     expect(screen.getByRole('tabpanel').textContent).toBe('patients content')
   })
 

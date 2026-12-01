@@ -30,12 +30,12 @@ type Props = {
 export function UIFieldFrame({ label, htmlFor, hideLabel = false, error, errorId, hint, hintId, className, children }: Props): React.JSX.Element {
   return (
     <Field className={cn('gap-1.5', className)}>
-      <FieldLabel htmlFor={htmlFor} className={cn('ui-typography-caption font-bold text-foreground-secondary', hideLabel && 'sr-only')}>
+      <FieldLabel htmlFor={htmlFor} className={cn('ui-typography-caption font-semibold text-foreground-secondary', hideLabel && 'sr-only')}>
         {label}
       </FieldLabel>
       {children}
       {error ? (
-        <FieldError id={errorId} className="ui-typography-caption flex items-center gap-1.5 font-bold motion-safe:animate-ui-enter">
+        <FieldError id={errorId} className="ui-typography-caption flex items-center gap-1.5 font-semibold motion-safe:animate-ui-enter">
           <UIIcon name="circle-alert" className="size-4" />
           {error}
         </FieldError>

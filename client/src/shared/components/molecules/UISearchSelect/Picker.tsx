@@ -119,7 +119,7 @@ export function SearchSelectPicker({
           aria-describedby={error ? errorId : undefined}
           aria-required={required ? true : undefined}
           className={cn(
-            'ui-typography-body h-auto min-h-12 cursor-pointer rounded-xl bg-card pr-11 text-base text-foreground hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:text-base dark:bg-card',
+            'ui-typography-body h-auto min-h-10 cursor-pointer rounded-xl bg-card pr-11 text-sm text-foreground hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:text-sm dark:bg-card',
             filterable ? 'pl-11' : 'px-3.5',
             chosen?.value === '' && 'text-muted-foreground',
             error ? 'border-destructive' : 'border-input',
@@ -132,7 +132,7 @@ export function SearchSelectPicker({
       </UIBox>
       <ComboboxContent className="bg-card text-foreground shadow-ui-lg">
         {empty ? (
-          <ComboboxEmpty className="ui-typography-body min-h-11 items-center px-3 text-muted-foreground">
+          <ComboboxEmpty className="ui-typography-body min-h-9 items-center px-3 text-muted-foreground">
             {empty}
           </ComboboxEmpty>
         ) : null}
@@ -144,7 +144,7 @@ export function SearchSelectPicker({
               disabled={option.disabled}
               data-value={option.value}
               className={cn(
-                'ui-typography-body min-h-11 cursor-pointer gap-3 px-3 py-2 text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:font-bold',
+                'ui-typography-body min-h-9 cursor-pointer gap-3 px-3 py-2 text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:font-semibold',
                 option.value === '' && 'text-muted-foreground',
               )}
             >

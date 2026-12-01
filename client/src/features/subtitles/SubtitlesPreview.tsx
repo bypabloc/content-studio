@@ -63,7 +63,7 @@ export function SubtitlesPreview({
   }, [media]);
 
   return (
-    <UIStack className="relative overflow-hidden rounded-xl bg-black">
+    <UIStack className="relative overflow-hidden rounded-xl bg-stage">
       <UIMedia kind="video" src={src} className="block w-full" mediaRef={setMedia} />
       <SafeZones zone={zone} />
     </UIStack>

@@ -6,5 +6,6 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 
 | Spec | Tipo | Escala | Rama | Estado |
 | :--- | :--- | :--- | :--- | :--- |
+| [040-identidad-visual](040-identidad-visual/README.md) | feature | Large | `feature/040-identidad-visual` | Implementada, sin commit (pruebas pendientes) |
 
-El próximo número libre es **040**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
+El próximo número libre es **041**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.

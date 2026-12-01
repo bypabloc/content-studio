@@ -56,7 +56,7 @@ type Entry<T> = T | LoadMore
 type Section<T> = { value: string; label?: string; items: Entry<T>[] }
 
 const OPTION_CLASS =
-  'ui-typography-body min-h-11 cursor-pointer px-3 text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground'
+  'ui-typography-body min-h-9 cursor-pointer px-3 text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground'
 
 function isLoadMore<T>(entry: Entry<T>): entry is LoadMore {
   return entry === LOAD_MORE
@@ -145,7 +145,7 @@ export function UICombobox<T>({
   function renderEntry(entry: Entry<T>): React.JSX.Element {
     if (isLoadMore(entry)) {
       return (
-        <ComboboxItem key={LOAD_MORE_VALUE} value={LOAD_MORE} className={cn(OPTION_CLASS, 'font-bold text-primary')}>
+        <ComboboxItem key={LOAD_MORE_VALUE} value={LOAD_MORE} className={cn(OPTION_CLASS, 'font-semibold text-primary')}>
           {loadMoreLabel}
         </ComboboxItem>
       )
@@ -205,7 +205,7 @@ export function UICombobox<T>({
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             className={cn(
-              'ui-typography-body h-auto min-h-12 rounded-xl bg-card pl-11 text-base text-foreground hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:text-base dark:bg-card',
+              'ui-typography-body h-auto min-h-10 rounded-xl bg-card pl-11 text-sm text-foreground hover:border-foreground-secondary focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 md:text-sm dark:bg-card',
               error ? 'border-destructive' : 'border-input',
             )}
           />

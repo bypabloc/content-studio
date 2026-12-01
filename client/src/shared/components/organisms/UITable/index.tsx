@@ -32,11 +32,11 @@ const STACK_CELL = [
   '@max-2xl/table:flex @max-2xl/table:min-h-0 @max-2xl/table:flex-wrap @max-2xl/table:items-center @max-2xl/table:justify-between',
   '@max-2xl/table:gap-x-4 @max-2xl/table:gap-y-1 @max-2xl/table:py-1 @max-2xl/table:text-right @max-2xl/table:[&>*]:ml-auto',
   '@max-2xl/table:[&>*]:max-w-full @max-2xl/table:[&>*]:min-w-0 @max-2xl/table:before:shrink-0 @max-2xl/table:before:text-left',
-  '@max-2xl/table:before:font-bold @max-2xl/table:before:text-foreground-secondary @max-2xl/table:before:content-[attr(data-label)_/_""]',
+  '@max-2xl/table:before:font-semibold @max-2xl/table:before:text-foreground-secondary @max-2xl/table:before:content-[attr(data-label)_/_""]',
 ].join(' ')
 const STACK_FULL = '@max-2xl/table:block'
 // La primera columna es el título de la tarjeta: sin etiqueta y alineada al inicio.
-const STACK_TITLE = '@max-2xl/table:justify-start @max-2xl/table:text-left @max-2xl/table:font-bold @max-2xl/table:before:content-none @max-2xl/table:[&>*]:ml-0'
+const STACK_TITLE = '@max-2xl/table:justify-start @max-2xl/table:text-left @max-2xl/table:font-semibold @max-2xl/table:before:content-none @max-2xl/table:[&>*]:ml-0'
 // Un texto largo apilado va debajo de su etiqueta y al inicio, no a la derecha.
 const STACK_WIDE = '@max-2xl/table:block @max-2xl/table:text-left @max-2xl/table:before:block @max-2xl/table:[&>*]:ml-0'
 
@@ -46,10 +46,10 @@ const STACK_CELL_5XL = [
   '@max-5xl/table:flex @max-5xl/table:min-h-0 @max-5xl/table:flex-wrap @max-5xl/table:items-center @max-5xl/table:justify-between',
   '@max-5xl/table:gap-x-4 @max-5xl/table:gap-y-1 @max-5xl/table:py-1 @max-5xl/table:text-right @max-5xl/table:[&>*]:ml-auto',
   '@max-5xl/table:[&>*]:max-w-full @max-5xl/table:[&>*]:min-w-0 @max-5xl/table:before:shrink-0 @max-5xl/table:before:text-left',
-  '@max-5xl/table:before:font-bold @max-5xl/table:before:text-foreground-secondary @max-5xl/table:before:content-[attr(data-label)_/_""]',
+  '@max-5xl/table:before:font-semibold @max-5xl/table:before:text-foreground-secondary @max-5xl/table:before:content-[attr(data-label)_/_""]',
 ].join(' ')
 const STACK_FULL_5XL = '@max-5xl/table:block'
-const STACK_TITLE_5XL = '@max-5xl/table:justify-start @max-5xl/table:text-left @max-5xl/table:font-bold @max-5xl/table:before:content-none @max-5xl/table:[&>*]:ml-0'
+const STACK_TITLE_5XL = '@max-5xl/table:justify-start @max-5xl/table:text-left @max-5xl/table:font-semibold @max-5xl/table:before:content-none @max-5xl/table:[&>*]:ml-0'
 const STACK_WIDE_5XL = '@max-5xl/table:block @max-5xl/table:text-left @max-5xl/table:before:block @max-5xl/table:[&>*]:ml-0'
 
 /**
@@ -79,7 +79,7 @@ export function UITable<T>({ caption, columns, rows, rowKey, stackAt = '2xl', lo
         <TableHeader className={cn('bg-muted', stackHeader)}>
           <TableRow role="row" className="hover:bg-muted">
             {columns.map((c) => (
-              <TableHead key={c.key} role="columnheader" scope="col" className={cn('ui-typography-caption h-11 px-4 font-bold text-foreground-secondary', align(c.align))}>
+              <TableHead key={c.key} role="columnheader" scope="col" className={cn('ui-typography-caption h-11 px-4 font-semibold text-foreground-secondary', align(c.align))}>
                 {c.header}
               </TableHead>
             ))}

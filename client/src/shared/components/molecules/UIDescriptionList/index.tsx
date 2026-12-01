@@ -30,7 +30,7 @@ export function UIDescriptionList({ items }: { items: Item[] }): React.JSX.Eleme
               </UIBox>
               {term}
             </UIBox>
-            <UIBox className={`ui-typography-body font-bold text-pretty text-foreground ${wrapClass(detail)}`}>
+            <UIBox className={`ui-typography-body font-semibold text-pretty text-foreground ${wrapClass(detail)}`}>
               {typeof detail === 'string'
                 ? detail
                 : detail.map((line, index) => (

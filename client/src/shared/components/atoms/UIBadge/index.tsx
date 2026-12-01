@@ -22,7 +22,7 @@ type Props = { tone?: keyof typeof TONES; icon?: IconName; children: ReactNode }
  */
 export function UIBadge({ tone = 'neutral', icon, children }: Props): React.JSX.Element {
   return (
-    <Badge variant="secondary" className={cn('ui-typography-caption h-auto rounded-full px-2.5 py-0.5 font-bold ring-1 ring-inset', TONES[tone])}>
+    <Badge variant="secondary" className={cn('ui-typography-caption h-auto rounded-sm px-2 py-0.5 font-semibold ring-1 ring-inset', TONES[tone])}>
       {icon && <UIIcon name={icon} className="size-3.5" />}
       {children}
     </Badge>

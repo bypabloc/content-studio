@@ -35,9 +35,9 @@ export function UISearchSelect(props: SearchSelectProps): React.JSX.Element {
 
   if (single) return <UIFixedValue label={label} value={single.label} />
 
-  // Alto del esqueleto = etiqueta (caption 1,45) + separación (0,375 rem) + campo (min-h-12).
+  // Alto del esqueleto = etiqueta (caption, 1,125 rem) + separación (0,375 rem) + campo (min-h-10, 2,5 rem).
   return (
-    <Suspense fallback={<UISkeleton className="h-[4.64rem] w-full rounded-xl" />}>
+    <Suspense fallback={<UISkeleton className="h-16 w-full rounded-xl" />}>
       <Picker {...props} />
     </Suspense>
   )

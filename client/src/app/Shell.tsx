@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { NarrationPage } from '@/features/narration/NarrationPage';
 import { QueuePanel } from '@/features/queue/QueuePanel';
+import { UIBrand } from '@/shared/components/atoms/UIBrand';
 import { UISkeleton } from '@/shared/components/atoms/UISkeleton';
 import { UIText } from '@/shared/components/atoms/UIText';
 import { nextTheme, UIThemeToggle } from '@/shared/components/molecules/UIThemeToggle';
@@ -48,7 +49,7 @@ export function Shell({ version }: { version: string }) {
   return (
     <>
       <UIAppShell
-        brand={<UIText variant="title">{t('app.name')}</UIText>}
+        brand={<UIBrand name={t('app.name')} />}
         nav={nav}
         aside={<QueuePanel />}
         footer={
