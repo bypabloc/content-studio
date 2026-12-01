@@ -24,6 +24,7 @@ FADE_OUT_S = 2.0  # y sale con 2 s, o un tercio de la mezcla si es más corta (c
 TOLERANCE_S = 0.05  # una música más corta que esto del total ya es corta
 SIDECHAIN = 'sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300:makeup=1'
 DUCK = 'duck'  # el nombre del filtro de volumen de la música: `sendcmd` le manda los pasos
+LUFS_TOLERANCE = 0.5  # AC-3: ± LU alrededor del objetivo
 
 
 class MixError(Exception):
@@ -95,11 +96,11 @@ def render(
         str(raw),
     )
     if video is None:
-        report = normalize.normalize(raw, out, target=lufs)
+        report = _loudness(raw, out, lufs)
     else:
         # Audio AAC (con pérdida): normalize usa el techo de −2 dBTP, porque el pico sube al codificar.
         audio = out.with_name('mix-audio.m4a')
-        report = normalize.normalize(raw, audio, target=lufs)
+        report = _loudness(raw, audio, lufs)
         ff.ffmpeg(
             '-y',
             '-i',
@@ -126,6 +127,15 @@ def render(
         'after': report['after'],
         'target': lufs,
     }
+
+
+def _loudness(raw: Path, out: Path, lufs: float) -> dict:
+    """Normaliza en lineal y, si los picos dejan la mezcla fuera de AC-3, sube y limita (`normalize.limited`)."""
+    report = normalize.normalize(raw, out, target=lufs)
+    after = report['after']
+    if abs(after['I'] - lufs) <= LUFS_TOLERANCE and after['TP'] <= normalize.true_peak_for(out):
+        return report
+    return normalize.limited(raw, out, target=lufs)
 
 
 def _graph(mode: str, intro: float, total: float, fade: float, music_db: float, voice_db: float, commands: Path) -> str:

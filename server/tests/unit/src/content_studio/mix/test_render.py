@@ -119,6 +119,19 @@ def test_sidechain_mode_renders_the_mix_length_at_the_target_loudness(tmp_path):
     assert report['after']['I'] == pytest.approx(-14, abs=0.5)
 
 
+@needs_ffmpeg
+def test_ac3_a_mix_with_peaks_reaches_minus_14_lufs_with_the_true_peak_under_minus_one(tmp_path):
+    """AC-3 con picos (PENDING lufs-de-la-mezcla): una voz con clics densos ya no deja la mezcla bajo -14,5 LUFS."""
+    expr = '0.2*sin(2*PI*1000*t)*lt(mod(t,2),1)+0.9*lt(mod(t,0.1),0.001)'
+    voice = _make(tmp_path / 'voice.wav', '-f', 'lavfi', '-i', f"aevalsrc=exprs='{expr}':s=48000:d=6")
+    out = tmp_path / 'mix.wav'
+
+    report = render.render(voice, _music(tmp_path, seconds=6), out, regions=VOICE_REGIONS)
+
+    assert report['after']['I'] == pytest.approx(-14, abs=0.5)
+    assert report['after']['TP'] <= -1.0
+
+
 VIDEO_TONES = [(1.0, 2.0), (3.0, 4.0), (5.0, 6.0)]  # los tonos del audio del video, en su tiempo
 
 
