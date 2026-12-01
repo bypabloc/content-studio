@@ -17,4 +17,5 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | Ficha | Qué | Cuándo | Quién |
 | :--- | :--- | :--- | :--- |
 | [hooks-en-codex](hooks-en-codex.md) | Aprobar en `/hooks` de Codex los guards del proyecto y comprobar que bloquean (también en Antigravity) | Al usar Codex | Usuario |
+| [suscripciones-siwc-login](suscripciones-siwc-login.md) | Iniciar sesión con ChatGPT en la PoC de Sign in with ChatGPT y correr sus escenarios con token | Antes de implementar ese proveedor | Usuario |
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
