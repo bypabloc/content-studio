@@ -60,3 +60,16 @@ def test_pattern():
     rule = {'type': 'string', 'pattern': '^[0-9]+:[0-5][0-9]$'}
     assert schema.validate('1:39', rule) == []
     assert schema.validate('0.51', rule) == ['$: does not match ^[0-9]+:[0-5][0-9]$']
+
+
+def test_ac4_strict_closes_objects():
+    """El schema de los cues queda cerrado, con todo required y sin minLength (spec 042, D-6)."""
+    from content_studio.llm.tasks import cues
+
+    found = schema.strict(cues.SCHEMA)
+    item = found['properties']['cues']['items']
+
+    assert found['additionalProperties'] is False and found['required'] == ['cues']
+    assert item['additionalProperties'] is False and item['required'] == ['id', 'text']
+    assert 'minLength' not in item['properties']['text']
+    assert 'minLength' in cues.SCHEMA['properties']['cues']['items']['properties']['text']

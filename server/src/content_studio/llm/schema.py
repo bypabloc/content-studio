@@ -62,3 +62,25 @@ def validate(value: Any, rule: dict, path: str = '$') -> list[str]:
             elif rule.get('additionalProperties') is False:
                 errors.append(f'{path}.{name}: not allowed')
     return errors
+
+
+LOOSE = ('minLength', 'maxLength', 'pattern', 'minimum', 'maximum', 'minItems', 'maxItems')
+
+
+def strict(rule: dict) -> dict:
+    """La forma que exigen los Structured Outputs de OpenAI (spec 042, D-6): objetos cerrados y todo `required`.
+
+    Quita las palabras que OpenAI no admite; la validación propia sigue usando el `rule` original.
+
+    >>> strict({'type': 'object', 'properties': {'t': {'type': 'string', 'minLength': 1}}})
+    {'type': 'object', 'properties': {'t': {'type': 'string'}}, 'additionalProperties': False, 'required': ['t']}
+    """
+    found = {key: value for key, value in rule.items() if key not in LOOSE}
+    if 'properties' in found:
+        found['properties'] = {name: strict(item) for name, item in found['properties'].items()}
+    if 'items' in found and isinstance(found['items'], dict):
+        found['items'] = strict(found['items'])
+    if found.get('type') == 'object':
+        found['additionalProperties'] = False
+        found['required'] = list(found.get('properties', {}))
+    return found

@@ -12,8 +12,21 @@ import time
 from pathlib import Path
 
 
+def rpc():
+    """Un app-server falso: responde cada petición JSON-RPC con el resultado de FAKE_CLI_RPC para su método."""
+    results = json.loads(os.environ['FAKE_CLI_RPC'])
+    for line in sys.stdin:
+        message = json.loads(line)
+        if 'id' in message:
+            sys.stdout.write(json.dumps({'id': message['id'], 'result': results.get(message['method'], {})}) + '\n')
+            sys.stdout.flush()
+
+
 def main():
     """Registra el pedido y responde."""
+    if sys.argv[1:2] == ['app-server'] and os.environ.get('FAKE_CLI_RPC'):
+        rpc()
+        return
     stdin = sys.stdin.read()
     record = os.environ.get('FAKE_CLI_RECORD')
     if record:

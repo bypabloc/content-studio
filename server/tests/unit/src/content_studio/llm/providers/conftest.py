@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from content_studio.db import connection, schema
+
 FAKE = Path(__file__).with_name('fake_cli.py')
 
 
@@ -40,3 +42,20 @@ class Fake:
 def fake_cli(tmp_path, monkeypatch):
     """Un CLI falso con su registro."""
     return Fake(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def conn(tmp_path):
+    """Una base nueva con el esquema."""
+    db = connection.connect(tmp_path / 'base.db')
+    schema.migrate(db)
+    yield db
+    db.close()
+
+
+@pytest.fixture(autouse=True)
+def no_status_cache(monkeypatch):
+    """Cada prueba empieza sin el estado cacheado de los proveedores."""
+    from content_studio.llm.providers import registry
+
+    monkeypatch.setattr(registry, '_cache', None)
