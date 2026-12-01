@@ -24,9 +24,10 @@ def test_ac6_every_provider_reports_status(fake_cli, monkeypatch, conn, tmp_path
 
     found = {item['id']: item for item in registry.status_all(conn, tmp_path, refresh=True)}
 
-    assert list(found) == ['local', 'claude', 'codex', 'agy']
+    assert list(found) == ['local', 'claude', 'codex', 'agy', 'chatgpt']
     for item in found.values():
-        assert set(item) == {'id', 'installed', 'logged_in', 'plan', 'models', 'personal_use_only', 'experimental'}
+        fixed = {'id', 'installed', 'logged_in', 'plan', 'models', 'personal_use_only', 'experimental'}
+        assert set(item) == fixed | ({'state', 'plan_usage'} if item['id'] == 'chatgpt' else set())
     assert found['codex']['personal_use_only'] is True
     assert found['claude']['plan'] == 'max'
 

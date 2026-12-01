@@ -22,4 +22,5 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [licencias-indextts-omnivoice](licencias-indextts-omnivoice.md) | IndexTTS y OmniVoice sin verificar hasta que se acepte su licencia no comercial | `main` |
 | [heartmula-canta](heartmula-canta.md) | HeartMuLa canta con todo prompt probado (voz de -1 a -11 dB): ahora se avisa «puede cantar»; quitarlo pide una spec y el permiso del usuario. Su venv local (3.10) no arranca | `main` |
 | [042-proveedores-suscripcion](042-proveedores-suscripcion.md) | El asistente usa Claude, Codex y Antigravity con la suscripción del usuario por sus CLIs: releer los términos antes de publicar | `main` |
+| [044-sign-in-chatgpt-experimental](044-sign-in-chatgpt-experimental.md) | Sign in with ChatGPT sin un login real probado; decisiones de la implementación | Quitarle «Experimental» |
 | [barrido-2026-12](barrido-2026-12.md) | Decisiones del agente al cerrar PENDING y WARNING: ondas con el tema, Mica y regresión visual descartadas, `geist` fuera, limitador en la mezcla | Revisar al publicar |

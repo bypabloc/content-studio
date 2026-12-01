@@ -6,6 +6,7 @@ import { UISelect } from '@/shared/components/molecules/UISelect';
 import { useSetting } from '@/shared/hooks/useSetting';
 import { t } from '@/shared/i18n/t';
 
+import { ChatgptCard } from './ChatgptCard';
 import { ProviderCard } from './ProviderCard';
 import { ProviderTasks } from './ProviderTasks';
 import { LOCAL, useProviders } from './useAssistant';
@@ -15,7 +16,7 @@ const IDLE_MINUTES = [1, 2, 5, 10];
 /**
  * Ajustes > Asistente (spec 021, D-5): mostrar u ocultar los botones de IA, el modelo ★ y cuánto espera el modelo
  * caliente antes de liberar la GPU. Debajo, el proveedor de cada grupo de tareas y una tarjeta por cada CLI de
- * suscripción (spec 043).
+ * suscripción (spec 043); ChatGPT con tu cuenta tiene la suya, con su inicio de sesión (spec 044).
  */
 export function AssistantSettings(): React.JSX.Element {
   const [enabled, setEnabled] = useSetting('llm.enabled', true);
@@ -35,9 +36,9 @@ export function AssistantSettings(): React.JSX.Element {
       <ProviderTasks />
       {(providers.data ?? [])
         .filter((provider) => provider.id !== LOCAL)
-        .map((provider) => (
-          <ProviderCard key={provider.id} provider={provider} />
-        ))}
+        .map((provider) =>
+          provider.id === 'chatgpt' ? <ChatgptCard key={provider.id} /> : <ProviderCard key={provider.id} provider={provider} />,
+        )}
     </UIStack>
   );
 }

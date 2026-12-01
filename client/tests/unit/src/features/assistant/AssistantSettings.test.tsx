@@ -58,4 +58,19 @@ describe('AssistantSettings (spec 021, D-5)', () => {
     const bodies = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => String(init?.body));
     expect(bodies).toContain('{"value":"claude"}');
   });
+
+  it('spec 044, AC-7: ChatGPT con tu cuenta tiene su propia tarjeta, con Continue with ChatGPT', async () => {
+    const chatgpt = { id: 'chatgpt', installed: true, logged_in: false, plan: null, models: [], personal_use_only: false, experimental: true, plan_usage: false };
+    renderWith(
+      <AssistantSettings />,
+      api({
+        '/llm/status': STATUS,
+        '/llm/providers': [...PROVIDERS, chatgpt],
+        '/llm/chatgpt/status': { state: 'signed_out', email: null, plan: null, plan_usage: false, error: null },
+      }),
+    );
+
+    expect(await screen.findByRole('button', { name: t('llm.chatgpt.continue') })).toBeTruthy();
+    expect(screen.getByText(t('llm.chatgpt.title'))).toBeTruthy();
+  });
 });

@@ -11,6 +11,7 @@ const NAMES: Record<string, () => string> = {
   claude: () => t('llm.provider.name.claude'),
   codex: () => t('llm.provider.name.codex'),
   agy: () => t('llm.provider.name.agy'),
+  chatgpt: () => t('llm.chatgpt.title'),
 };
 const GROUP_LABELS: Record<TaskGroup, () => string> = {
   script: () => t('llm.provider.group.script'),
@@ -24,9 +25,15 @@ export function providerName(id: string): string {
   return NAMES[id]?.() ?? id;
 }
 
+/** ChatGPT con tu cuenta solo se ofrece con la sesión iniciada y el uso del plan aprobado (spec 044, AC-7). */
+function offerable(provider: LlmProvider): boolean {
+  if (provider.id === 'chatgpt') return provider.logged_in === true && provider.plan_usage === true;
+  return provider.installed;
+}
+
 function GroupSelect({ group, providers }: { group: TaskGroup; providers: LlmProvider[] }): React.JSX.Element {
   const [chosen, setChosen] = useSetting<string>(`llm.provider.${group}`, LOCAL);
-  const offered = providers.filter((provider) => provider.id !== LOCAL && (provider.installed || provider.id === chosen));
+  const offered = providers.filter((provider) => provider.id !== LOCAL && (offerable(provider) || provider.id === chosen));
   const options = [LOCAL, ...offered.map((provider) => provider.id)].map((id) => ({ value: id, label: providerName(id) }));
   return (
     <UISelect label={GROUP_LABELS[group]()} value={chosen} options={options} onChange={setChosen} />

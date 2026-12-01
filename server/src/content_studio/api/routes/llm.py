@@ -64,6 +64,7 @@ class LlmProvider(BaseModel):
     models: list[str]
     personal_use_only: bool
     experimental: bool
+    plan_usage: bool | None = None  # solo chatgpt: si aprobó usar su plan (spec 044)
 
 
 class Language(BaseModel):

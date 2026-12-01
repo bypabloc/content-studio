@@ -37,3 +37,8 @@ def test_delete_refuses_a_prefix_outside_the_selectors(api):
 
     assert response.status_code == 422
     assert response.json()['code'] == 'invalid_prefix'
+
+
+def test_ac3_settings_route_refuses_the_chatgpt_secret(api):
+    """Spec 044, AC-3: el registro cifrado de ChatGPT no sale por la API genérica de ajustes."""
+    assert api.client.get('/settings/secret.chatgpt.account', headers=api.headers).status_code == 403
