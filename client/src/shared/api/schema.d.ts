@@ -1472,6 +1472,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Providers
+         * @description El estado de cada proveedor; `refresh` vuelve a preguntar a los CLIs en vez de la caché de 60 s.
+         */
+        get: operations["providers_llm_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/llm/languages": {
         parameters: {
             query?: never;
@@ -2469,6 +2489,26 @@ export interface components {
             recommended: boolean;
             /** Installed */
             installed: boolean;
+        };
+        /**
+         * LlmProvider
+         * @description Un proveedor del asistente (spec 043, D-1): instalado, sesión, plan y modelos; nunca el correo.
+         */
+        LlmProvider: {
+            /** Id */
+            id: string;
+            /** Installed */
+            installed: boolean;
+            /** Logged In */
+            logged_in: boolean | null;
+            /** Plan */
+            plan: string | null;
+            /** Models */
+            models: string[];
+            /** Personal Use Only */
+            personal_use_only: boolean;
+            /** Experimental */
+            experimental: boolean;
         };
         /**
          * LlmStatus
@@ -5453,6 +5493,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LlmStatus"];
+                };
+            };
+        };
+    };
+    providers_llm_providers_get: {
+        parameters: {
+            query?: {
+                refresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmProvider"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

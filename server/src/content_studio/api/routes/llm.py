@@ -19,6 +19,7 @@ from content_studio.api.deps import get_conn
 from content_studio.api.errors import ApiError
 from content_studio.db import jobs, settings, subtitle_projects
 from content_studio.llm import models
+from content_studio.llm.providers import registry
 from content_studio.llm.tasks import subtitles_correct, subtitles_keywords, subtitles_translate
 from content_studio.subtitles import languages
 from content_studio.subtitles.document import load, save
@@ -53,6 +54,18 @@ class LlmStatus(BaseModel):
     release_in: float | None
 
 
+class LlmProvider(BaseModel):
+    """Un proveedor del asistente (spec 043, D-1): instalado, sesión, plan y modelos; nunca el correo."""
+
+    id: str
+    installed: bool
+    logged_in: bool | None
+    plan: str | None
+    models: list[str]
+    personal_use_only: bool
+    experimental: bool
+
+
 class Language(BaseModel):
     """Un idioma de traducción, con su nombre en su idioma."""
 
@@ -82,6 +95,12 @@ def status(request: Request, conn: Conn) -> dict:
         'loaded': loaded,
         'release_in': warm.release_in() if warm is not None and loaded else None,
     }
+
+
+@router.get('/llm/providers', response_model=list[LlmProvider])
+def providers(request: Request, conn: Conn, refresh: bool = False) -> list[dict]:
+    """El estado de cada proveedor; `refresh` vuelve a preguntar a los CLIs en vez de la caché de 60 s."""
+    return registry.status_all(conn, paths.engines_dir(request.app.state.db_path), refresh=refresh)
 
 
 @router.get('/llm/languages', response_model=list[Language])
