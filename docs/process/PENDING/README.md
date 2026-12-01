@@ -19,5 +19,3 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | [lufs-de-la-mezcla](lufs-de-la-mezcla.md) | Las mezclas con picos quedan en -14,7 LUFS (AC-3 pide -14 ± 0,5): iterar un limitador, aceptar ±1,5 LU o dejarlo | Al escuchar una mezcla | Usuario |
 | [hooks-en-codex](hooks-en-codex.md) | Aprobar en `/hooks` de Codex los guards del proyecto y comprobar que bloquean (también en Antigravity) | Al usar Codex | Usuario |
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
-| [040-regresion-visual](040-regresion-visual.md) | Capturas de referencia con `toHaveScreenshot` en claro y oscuro | Después de publicar | Agente |
-| [040-identidad-detalles](040-identidad-detalles.md) | Ondas que no se repintan al cambiar el tema, Mica, `geist` sin uso y dos detalles de pantalla | Al tocar cada pantalla | Agente |

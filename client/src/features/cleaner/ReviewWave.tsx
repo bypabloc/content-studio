@@ -7,6 +7,7 @@ import ZoomPlugin from 'wavesurfer.js/dist/plugins/zoom.js';
 
 import { type Cut, editCut, toggleCut } from './cuts';
 import { waveColors } from '@/shared/theme/waveColors';
+import { useWaveTheme } from '@/shared/theme/useWaveTheme';
 
 
 // Reemplaza las regiones por las de la lista: un corte activo es rojo y un corte desactivado, gris.
@@ -42,6 +43,7 @@ export interface ReviewWaveProps {
 export function ReviewWave({ media, peaks, duration, cuts, selected, onCutsChange, onSelect }: ReviewWaveProps): React.JSX.Element {
   const container = useRef<HTMLDivElement>(null);
   const regions = useRef<ReturnType<typeof RegionsPlugin.create> | null>(null);
+  const wave = useRef<WaveSurfer | null>(null);
   const ready = useRef(false);
   // Los oyentes de las regiones leen siempre la lista actual, sin reengancharse en cada cambio.
   const latest = useRef({ cuts, onCutsChange, onSelect });
@@ -79,8 +81,10 @@ export function ReviewWave({ media, peaks, duration, cuts, selected, onCutsChang
       drawCuts(plugin, latest.current.cuts);
     });
     regions.current = plugin;
+    wave.current = instance;
     return () => {
       regions.current = null;
+      wave.current = null;
       ready.current = false;
       instance.destroy();
     };
@@ -89,6 +93,12 @@ export function ReviewWave({ media, peaks, duration, cuts, selected, onCutsChang
   useEffect(() => {
     if (regions.current && ready.current) drawCuts(regions.current, cuts);
   }, [cuts]);
+
+  // Un tema nuevo repinta la onda y los cortes, que leen sus colores de los tokens.
+  useWaveTheme((colors) => {
+    wave.current?.setOptions(colors);
+    if (regions.current && ready.current) drawCuts(regions.current, latest.current.cuts);
+  });
 
   return <UIStack ref={container} data-selected={selected} className="w-full" />;
 }

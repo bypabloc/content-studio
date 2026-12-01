@@ -250,15 +250,15 @@ export function CleanReview({ jobId, onBack }: { jobId: number; onBack?: () => v
             replanWith({ min_gap: minGap / 1000, padding: number(event.target.value) / 1000, edges });
           }}
         />
-        <UISwitch
-          label={t('cleaner.options.edges')}
-          checked={edges}
-          onChange={(value) => {
-            setEdges(value);
-            replanWith({ min_gap: minGap / 1000, padding: padding / 1000, edges: value });
-          }}
-        />
       </UIStack>
+      <UISwitch
+        label={t('cleaner.options.edges')}
+        checked={edges}
+        onChange={(value) => {
+          setEdges(value);
+          replanWith({ min_gap: minGap / 1000, padding: padding / 1000, edges: value });
+        }}
+      />
       <UIText variant="caption">{t('cleaner.review.shortcuts')}</UIText>
       <UIStack gap="xs">
         {cuts.map((cut, index) => (
