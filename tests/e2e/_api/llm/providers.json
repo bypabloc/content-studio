@@ -1,0 +1,49 @@
+[
+  {
+    "id": "local",
+    "installed": true,
+    "logged_in": null,
+    "plan": null,
+    "models": [
+      "gemma-4-e4b",
+      "qwen3.5-9b"
+    ],
+    "personal_use_only": false,
+    "experimental": false
+  },
+  {
+    "id": "claude",
+    "installed": true,
+    "logged_in": true,
+    "plan": "max",
+    "models": [
+      "haiku",
+      "sonnet",
+      "opus"
+    ],
+    "personal_use_only": false,
+    "experimental": false
+  },
+  {
+    "id": "codex",
+    "installed": true,
+    "logged_in": true,
+    "plan": "plus",
+    "models": [
+      "gpt-6.2-sol"
+    ],
+    "personal_use_only": true,
+    "experimental": false
+  },
+  {
+    "id": "agy",
+    "installed": true,
+    "logged_in": null,
+    "plan": null,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "personal_use_only": false,
+    "experimental": false
+  }
+]

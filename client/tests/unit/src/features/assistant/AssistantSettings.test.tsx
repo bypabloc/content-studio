@@ -13,6 +13,12 @@ afterEach(() => {
 });
 
 const settings = (body: unknown) => body;
+const PROVIDERS = [
+  { id: 'local', installed: true, logged_in: null, plan: null, models: ['qwen3.5-9b'], personal_use_only: false, experimental: false },
+  { id: 'claude', installed: true, logged_in: true, plan: 'max', models: ['haiku', 'sonnet', 'opus'], personal_use_only: false, experimental: false },
+  { id: 'codex', installed: true, logged_in: false, plan: null, models: [], personal_use_only: true, experimental: false },
+  { id: 'agy', installed: false, logged_in: null, plan: null, models: [], personal_use_only: false, experimental: false },
+];
 
 describe('AssistantSettings (spec 021, D-5)', () => {
   it('WHEN se apaga el asistente y se cambia la espera THEN guarda llm.enabled y llm.idle_seconds', async () => {
@@ -34,5 +40,22 @@ describe('AssistantSettings (spec 021, D-5)', () => {
     const bodies = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => String(init?.body));
     expect(bodies).toContain('{"value":false}');
     expect(bodies).toContain('{"value":300}');
+  });
+
+  it('AC-2: elegir Claude en Subtítulos guarda llm.provider.subtitles; un proveedor no instalado no se ofrece', async () => {
+    const fetchMock = api({
+      '/llm/status': STATUS,
+      '/llm/providers': PROVIDERS,
+      'PUT /settings/llm.provider.subtitles': settings,
+    });
+    renderWith(<AssistantSettings />, fetchMock);
+
+    await userEvent.click(await screen.findByRole('combobox', { name: t('llm.provider.group.subtitles') }));
+    expect(screen.queryByRole('option', { name: t('llm.provider.name.agy') })).toBeNull();
+    await userEvent.click(await screen.findByRole('option', { name: t('llm.provider.name.claude') }));
+
+    await waitFor(() => expect(calls(fetchMock)).toContain('PUT /settings/llm.provider.subtitles'));
+    const bodies = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => String(init?.body));
+    expect(bodies).toContain('{"value":"claude"}');
   });
 });

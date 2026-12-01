@@ -72,7 +72,7 @@ export function AssistantTools({ projectId, onBeforeRun, onApplied }: Props): Re
         label={t('llm.subtitles.language')}
         options={options.map((item) => ({ value: item.code, label: item.name, recommended: item.recommended }))}
       />
-      <AssistantButton label={t('llm.button.translate')} busy={translate.busy} error={translate.error} onClick={() => void run(translate, { language })} />
+      <AssistantButton group="subtitles" label={t('llm.button.translate')} busy={translate.busy} error={translate.error} onClick={() => void run(translate, { language })} />
       {translate.result ? (
         <CueSuggestions
           key={translate.jobId}
@@ -98,7 +98,7 @@ export function AssistantTools({ projectId, onBeforeRun, onApplied }: Props): Re
         onChange={(event) => setGlossary(event.target.value.split('\n'))}
         className="min-h-20"
       />
-      <AssistantButton
+      <AssistantButton group="subtitles"
         label={t('llm.button.correct')}
         busy={correct.busy}
         error={correct.error}
@@ -118,7 +118,7 @@ export function AssistantTools({ projectId, onBeforeRun, onApplied }: Props): Re
           onApply={applyFor(correct)}
         />
       ) : null}
-      <AssistantButton label={t('llm.button.keywords')} busy={keywords.busy} error={keywords.error} onClick={() => void run(keywords, {})} />
+      <AssistantButton group="subtitles" label={t('llm.button.keywords')} busy={keywords.busy} error={keywords.error} onClick={() => void run(keywords, {})} />
       {keywords.result ? (
         <CueSuggestions
           key={keywords.jobId}

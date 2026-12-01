@@ -17,7 +17,7 @@
 ## 2. Comprobaciones propias
 
 1. `python -m devtools app-check run --scenario=smoke` → Ajustes en claro y oscuro con la sección nueva; capturas a `image-reader` [AC-5].
-2. Un escenario `tests/e2e/app-check/33-assistant-providers.check.ts` con `--data=temp` sobre el server real: elegir Claude para «Revisar el guion», volver a Narración y correr «Revisar con IA» con un guion corto → aparece el diff [AC-2, AC-4].
+2. Un escenario `tests/e2e/app-check/043-assistant-providers.check.ts` con `--data=temp` sobre el server real: elegir Claude para «Revisar el guion», volver a Narración y correr «Revisar con IA» con un guion corto → aparece el diff [AC-2, AC-4].
 3. `curl -H "Authorization: Bearer <token>" http://127.0.0.1:41830/llm/providers?refresh=true` → estado real, sin correo [AC-1].
 
 ## 3. Escucha

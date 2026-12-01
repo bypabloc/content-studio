@@ -112,3 +112,38 @@ def test_apply_rejects_a_task_that_is_not_for_subtitles_and_a_missing_project(ap
 
     assert (wrong.status_code, wrong.json()['code']) == (422, 'llm_not_applicable')
     assert (missing.status_code, missing.json()['code']) == (404, 'subtitle_project_not_found')
+
+
+def test_ac1_providers_lists_status(api, monkeypatch):
+    """GET /llm/providers devuelve el estado del registro, sin ningún correo (spec 043, AC-1)."""
+    seen = {}
+
+    def status_all(conn, root, refresh=False):
+        seen['refresh'] = refresh
+        return [
+            {'id': name, 'installed': True, 'logged_in': None, 'plan': None, 'models': [], 'personal_use_only': False,
+             'experimental': False}
+            for name in ('local', 'claude', 'codex', 'agy')
+        ]  # fmt: skip
+
+    monkeypatch.setattr('content_studio.api.routes.llm.registry.status_all', status_all)
+
+    response = api.client.get('/llm/providers', headers=api.headers)
+
+    assert response.status_code == 200
+    assert [item['id'] for item in response.json()] == ['local', 'claude', 'codex', 'agy']
+    assert 'email' not in response.text
+    assert seen['refresh'] is False
+
+
+def test_ac1_refresh_passes_through(api, monkeypatch):
+    """?refresh=true relanza los CLIs."""
+    seen = {}
+    monkeypatch.setattr(
+        'content_studio.api.routes.llm.registry.status_all',
+        lambda conn, root, refresh=False: seen.update(r=refresh) or [],
+    )
+
+    api.client.get('/llm/providers?refresh=true', headers=api.headers)
+
+    assert seen['r'] is True
