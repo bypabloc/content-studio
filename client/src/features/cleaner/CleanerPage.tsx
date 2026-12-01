@@ -158,8 +158,8 @@ export function CleanerPage(): React.JSX.Element {
           value={padding}
           onChange={(event) => setPadding(number(event.target.value))}
         />
-        <UISwitch label={t('cleaner.options.edges')} checked={edges} onChange={setEdges} />
       </UIStack>
+      <UISwitch label={t('cleaner.options.edges')} checked={edges} onChange={setEdges} />
       <UIButton variant="secondary" className="self-start" onClick={() => void pick()}>
         {t('cleaner.files.pick')}
       </UIButton>
