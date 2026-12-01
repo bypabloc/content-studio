@@ -34,7 +34,7 @@ Que cada tarea del asistente (revisar guion, describir música, subtítulos y pu
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | F1 | [Núcleo](fases/1-nucleo/plan-tdd.md) | C1, C2 | AC-1, AC-2 | 1c86684 | IMP |
-| F2 | [Proveedores](fases/2-proveedores/plan-tdd.md) | C3, C4, C5, C6 | AC-3, AC-4, AC-5, AC-6 | - | PEN |
+| F2 | [Proveedores](fases/2-proveedores/plan-tdd.md) | C3, C4, C5, C6 | AC-3, AC-4, AC-5, AC-6 | fa45b86 | IMP |
 | F3 | [Cola y CLI](fases/3-cola-y-cli/plan-tdd.md) | C7, C8 | AC-7, AC-8, AC-9 | - | PEN |
 | FV | [Verificación final](03-verificacion-final.md) | - | todos, AC-10 | - | PEN |
 

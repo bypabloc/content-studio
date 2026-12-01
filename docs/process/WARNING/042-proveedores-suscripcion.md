@@ -1,0 +1,8 @@
+# 042: el asistente usa la suscripción del usuario por los CLIs oficiales
+
+- **Contexto**: el usuario pidió usar sus suscripciones de Claude, ChatGPT y Google en vez de la API por token (investigación `docs/research/suscripciones-ia/`). Cada proveedor tiene términos distintos: Anthropic admite el binario `claude` sin modificar con el login del usuario y prohíbe que una app ofrezca el login de Claude.ai; OpenAI dice que la autenticación de Codex «never has been permitted for commercial or hosted services»; Google admite el CLI headless sin modificar y prohíbe usarlo como «raw model proxy».
+- **Elegida**: la app lanza `claude`, `codex` y `agy` oficiales, sin leer ni guardar sus credenciales, con el prompt por stdin y aislados (carpeta vacía, sin herramientas, sin MCP ni hooks del usuario). Codex lleva `personal_use_only` para el aviso de la UI (spec 043). `agy` va sin `--json-schema`: en la PoC sumaba ~12k tokens por pedido; la validación de `client.ask` decide y reintenta una vez.
+- **Descartadas**: leer los tokens de `~/.claude` o `~/.codex` (prohibido y frágil); `claude --bare` (no lee el login); `codex app-server` para inferir (mismo tiempo, un proceso vivo más); Gemini CLI (ya no atiende cuentas de consumidor).
+- **Cómo revertir**: `llm.provider.<grupo> = local` en Ajustes (o borrar la clave) vuelve al modelo local; el código vive en `server/src/content_studio/llm/providers/`.
+- **Cómo comprobarla**: `uv run studio llm providers --refresh` y `uv run studio llm script-review --provider claude --text "Hola."`. Antes de pasar a `main`, releer los términos de los tres (cambiaron varias veces en 2026) y decidir si el instalador público muestra estos proveedores.
+- **Pendiente**: ninguna.

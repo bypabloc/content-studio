@@ -37,7 +37,8 @@ def enqueue(conn: sqlite3.Connection, kind: str, params: dict, services: Mapping
     errors = service.validate(params)
     if errors:
         raise InvalidJob(errors)
-    return jobs.insert(conn, kind, service.RESOURCE, params, group_key=group)
+    resource = service.resource(params) if hasattr(service, 'resource') else service.RESOURCE  # spec 042, D-7
+    return jobs.insert(conn, kind, resource, params, group_key=group)
 
 
 def cancel(conn: sqlite3.Connection, job_id: int) -> bool:

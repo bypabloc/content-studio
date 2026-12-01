@@ -94,7 +94,7 @@ Errores al leer la salida de un CLI:
 
 | Clave en `messages/{es,en,pt}.json` | Texto en es |
 | :--- | :--- |
-| `error.llm_provider_missing` | No encontramos el programa de este proveedor. Instálalo y vuelve a intentarlo. |
+| `error.llm_provider_missing` | No encontramos el programa de este proveedor. Instala el programa y vuelve a intentarlo. |
 | `error.llm_not_logged_in` | Inicia sesión en el programa del proveedor (por ejemplo, `claude` y luego `/login`) y vuelve a intentarlo. |
 | `error.llm_quota_exceeded` | Se acabó el uso incluido en tu suscripción por ahora. Espera a que se renueve o elige otro proveedor. |
 | `error.llm_provider_failed` | El proveedor no respondió bien. Revisa el log del trabajo. |

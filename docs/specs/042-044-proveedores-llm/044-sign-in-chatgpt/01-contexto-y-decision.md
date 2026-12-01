@@ -57,7 +57,7 @@ Cada decisión pasó la escalera de plan-format.md §0:
 - Varias cuentas de ChatGPT a la vez (selector de cuentas): una sola cuenta por instalación; ficha `docs/process/02-next/chatgpt-varias-cuentas.md`.
 - Validar la elegibilidad de una app gratuita con OpenAI (formulario): lo hace el usuario; ficha en `WARNING/`.
 - Imágenes, audio, herramientas y `previous_response_id`: la preview no los admite.
-- Mostrar la cuota restante (`02-next/llm-cuota-visible.md`).
+- Mostrar la cuota restante (`02-next/03-llm-cuota-visible.md`).
 
 ## 5. Criterios de aceptación
 

@@ -16,7 +16,7 @@
 
 ### Crear
 
-- `docs/process/02-next/llm-cuota-visible.md` — mostrar la cuota de Claude y Codex (fuera de alcance).
+- `docs/process/02-next/03-llm-cuota-visible.md` — mostrar la cuota de Claude y Codex (fuera de alcance).
 - `docs/process/WARNING/042-proveedores-suscripcion.md` y su fila — los términos de cada CLI y cómo revertir (apagar el proveedor en Ajustes o `llm.provider.* = local`).
 
 ## server/tests/

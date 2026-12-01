@@ -49,7 +49,7 @@ Cada decisión pasó la escalera de plan-format.md §0:
 ## 4. Fuera de alcance
 
 - Sign in with ChatGPT (botón y estado): spec [044](../044-sign-in-chatgpt/README.md).
-- La cuota restante: `docs/process/02-next/llm-cuota-visible.md` (la deja la 042).
+- La cuota restante: `docs/process/02-next/03-llm-cuota-visible.md` (la deja la 042).
 - Instalar los CLIs desde Motores.
 - Cambiar el proveedor desde el botón de IA de cada pantalla.
 

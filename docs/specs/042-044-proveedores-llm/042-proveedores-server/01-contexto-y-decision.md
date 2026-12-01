@@ -63,7 +63,7 @@ Cada decisión pasó la escalera de plan-format.md §0:
 
 - La UI (Ajustes por tarea, tarjetas de proveedor, botones de IA): spec [043](../043-proveedores-ui/README.md).
 - Sign in with ChatGPT: spec [044](../044-sign-in-chatgpt/README.md).
-- Mostrar la cuota restante (`rate_limit_event` de Claude, `account/rateLimits/read` de Codex): ficha `docs/process/02-next/llm-cuota-visible.md` en esta spec.
+- Mostrar la cuota restante (`rate_limit_event` de Claude, `account/rateLimits/read` de Codex): ficha `docs/process/02-next/03-llm-cuota-visible.md` en esta spec.
 - Iniciar sesión en los CLIs desde la app o instalarlos: el usuario lo hace en su terminal.
 - `llm-eval` con proveedores de suscripción.
 - Gemini CLI: ya no atiende cuentas de consumidor (investigación §4.1).

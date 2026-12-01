@@ -168,3 +168,17 @@ def test_run_now_stops_the_llm_when_the_cli_job_ends(env):
     assert env.worker.run_now(job) == 'done'
     assert env.events[-1] == 'stop'
     assert gpu_lock.read(env.main) is None
+
+
+def test_ac7_cloud_task_does_not_start_server(tmp_path):
+    """Un llm.* con un proveedor de suscripción no arranca llama-server (spec 042, D-7)."""
+    conn = connection.connect(tmp_path / 'base.db')
+    schema.migrate(conn)
+    events = []
+    warm = LlmWarm(FakeRuntime(events))
+
+    params = warm.prepare(conn, {'kind': 'llm.script_review', 'resource': 'cpu', 'params': {'provider': 'claude'}})
+
+    assert params == {'provider': 'claude'}
+    assert not warm.running and events == []
+    conn.close()
