@@ -246,3 +246,6 @@ xmeml
 yesid
 YESNO
 yunet
+CLAUDECODE
+oaiapp
+ephemeral

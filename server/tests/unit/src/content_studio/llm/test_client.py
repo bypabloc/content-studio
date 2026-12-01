@@ -127,3 +127,50 @@ def test_an_unreachable_server_fails_with_llm_unavailable():
         client.chat(f'http://127.0.0.1:{port}', [{'role': 'user', 'content': 'x'}], SCHEMA, {}, timeout=5)
 
     assert error.value.code == 'llm_unavailable'
+
+
+class FakeSend:
+    """Un transporte que responde, en orden, los textos de la lista y guarda cada pedido (spec 042, AC-1)."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def __call__(self, messages, rule, model):
+        self.calls.append({'messages': list(messages), 'rule': rule, 'model': model})
+        return self.replies.pop(0)
+
+
+def test_ac1_ask_retries_once_with_the_error():
+    """Con cualquier transporte, la respuesta que no cumple vuelve con el error y se usa la segunda."""
+    send = FakeSend('{"bpm": 400}', '{"bpm": 120}')
+
+    answer = client.ask(send, [{'role': 'user', 'content': 'x'}], SCHEMA)
+
+    assert answer == {'bpm': 120}
+    retry = send.calls[1]['messages']
+    assert retry[-2] == {'role': 'assistant', 'content': '{"bpm": 400}'}
+    assert retry[-1]['role'] == 'user' and '$.bpm: above 300' in retry[-1]['content']
+
+
+def test_ac1_ask_gives_invalid_output_after_two():
+    """Dos respuestas malas terminan en llm_invalid_output con lo que falló."""
+    send = FakeSend('nada', '{"bpm": "x"}')
+
+    with pytest.raises(client.LlmError) as error:
+        client.ask(send, [{'role': 'user', 'content': 'x'}], SCHEMA)
+
+    assert error.value.code == 'llm_invalid_output'
+    assert error.value.problems
+
+
+def test_ac1_ask_runs_the_task_check_and_passes_the_model():
+    """La validación de la tarea (check) también pide un reintento; el modelo llega al transporte."""
+    send = FakeSend('{"bpm": 90}', '{"bpm": 100}')
+
+    answer = client.ask(
+        send, [{'role': 'user', 'content': 'x'}], SCHEMA, check=lambda a: [] if a['bpm'] == 100 else ['bad'], model='m1'
+    )
+
+    assert answer == {'bpm': 100}
+    assert [call['model'] for call in send.calls] == ['m1', 'm1']
