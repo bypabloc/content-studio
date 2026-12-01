@@ -243,14 +243,15 @@ class Listener:
                 if parsed.path != '/auth/callback':
                     self.send_error(404)
                     return
-                listener.query = dict(urllib.parse.parse_qsl(parsed.query))
+                query = dict(urllib.parse.parse_qsl(parsed.query))
+                on_query(query)  # canjea antes de responder: el navegador ve «listo» con la sesión ya guardada
+                listener.query = query
                 body = page.encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Content-Length', str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
-                on_query(listener.query)
 
             def log_message(self, *args: object) -> None:  # noqa: D102
                 pass

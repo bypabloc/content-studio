@@ -1,0 +1,7 @@
+{
+  "state": "signed_in",
+  "email": "persona@example.com",
+  "plan": "plus",
+  "plan_usage": true,
+  "error": null
+}

@@ -1552,6 +1552,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm/chatgpt/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Login
+         * @description Abre el listener del callback y devuelve la URL de autorización.
+         */
+        post: operations["start_login_llm_chatgpt_login_post"];
+        /**
+         * Logout
+         * @description Cierra la sesión: revoca el refresh si se puede y borra los tokens.
+         */
+        delete: operations["logout_llm_chatgpt_login_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chatgpt/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chatgpt Status
+         * @description `signed_out`, `pending`, `signed_in` o `expired`.
+         */
+        get: operations["chatgpt_status_llm_chatgpt_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/editor/projects": {
         parameters: {
             query?: never;
@@ -2138,6 +2182,25 @@ export interface components {
             version: string;
         };
         /**
+         * ChatgptStatus
+         * @description El estado de la cuenta, sin tokens.
+         */
+        ChatgptStatus: {
+            /** State */
+            state: string;
+            /** Email */
+            email?: string | null;
+            /** Plan */
+            plan?: string | null;
+            /**
+             * Plan Usage
+             * @default false
+             */
+            plan_usage: boolean;
+            /** Error */
+            error?: string | null;
+        };
+        /**
          * ChooseIn
          * @description Cuerpo de `POST /jobs/{id}/choose`: el archivo de la pista elegida.
          */
@@ -2509,6 +2572,8 @@ export interface components {
             personal_use_only: boolean;
             /** Experimental */
             experimental: boolean;
+            /** Plan Usage */
+            plan_usage?: boolean | null;
         };
         /**
          * LlmStatus
@@ -2527,6 +2592,14 @@ export interface components {
             loaded: string | null;
             /** Release In */
             release_in: number | null;
+        };
+        /**
+         * LoginStarted
+         * @description La URL que el client abre en el navegador.
+         */
+        LoginStarted: {
+            /** Auth Url */
+            auth_url: string;
         };
         /**
          * McpConfigOut
@@ -5614,6 +5687,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_login_llm_chatgpt_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginStarted"];
+                };
+            };
+        };
+    };
+    logout_llm_chatgpt_login_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatgptStatus"];
+                };
+            };
+        };
+    };
+    chatgpt_status_llm_chatgpt_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatgptStatus"];
                 };
             };
         };
