@@ -1,6 +1,6 @@
 ---
 modulo: asistente
-actualizada: 2026-11-24
+actualizada: 2026-12-01
 ---
 
 # Asistente (LLM local)
@@ -12,7 +12,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 ## Qué hace hoy
 
 - Runtime: `llama-server` de llama.cpp (`b12676`, CUDA 12.4), con la receta `llama-cpp` y un GGUF Q4_K_M por modelo: `qwen3.5-9b` (★) y `gemma-4-e4b`, los dos Apache 2.0, con el thinking apagado (`enable_thinking: false`; Gemma 4 E4B piensa aunque el sistema no lleve `<|think|>`). Se instalan desde Motores (grupo «Asistente»).
-- Cola: trabajos `llm.<tarea>` con recurso `gpu`. El worker arranca `llama-server` con la primera tarea y lo apaga antes de otro trabajo de GPU. Tras una tarea lo deja caliente, con el turno, hasta `llm.idle_seconds` (2 min).
+- Proveedores (spec 042): cada grupo de tareas (`script`, `music`, `subtitles`, `publish`) usa `llm.provider.<grupo>`: `local` (llama.cpp, por defecto), `claude` (`claude -p` aislado, suscripción Pro/Max), `codex` (`codex exec`, ChatGPT Plus/Pro, solo uso personal) o `agy` (Antigravity CLI, cuenta de Google). La app lanza el CLI oficial que el usuario instaló y con el que inició sesión; nunca lee sus credenciales. El modelo de cada uno va en `llm.model.<proveedor>`; `studio llm providers` da su estado.
+- Cola: trabajos `llm.<tarea>` con recurso `gpu` si el proveedor es `local` y `cpu` si es de suscripción (no toman el candado de la GPU). El worker arranca `llama-server` con la primera tarea y lo apaga antes de otro trabajo de GPU. Tras una tarea lo deja caliente, con el turno, hasta `llm.idle_seconds` (2 min).
 - Cliente HTTP con JSON schema y validación en código: un reintento con el error, y si no, `llm_invalid_output`, con lo que falló en el log del trabajo.
 - Tareas:
   - `script_review`: descarta lo que empeora el lint, deja cifras o cambia la idea.
@@ -24,7 +25,7 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 
 ## Dónde vive
 
-- `server/src/content_studio/llm/` (`models`, `client`, `schema`, `runtime`, `prompts/`, `tasks/`, `task_main`), `jobs/llm_warm.py`, `api/routes/llm.py` y `services/llm_task.py`.
+- `server/src/content_studio/llm/` (`models`, `client`, `schema`, `runtime`, `prompts/`, `tasks/`, `task_main`, `providers/`), `jobs/llm_warm.py`, `api/routes/llm.py` y `services/llm_task.py`.
 - `client/src/features/assistant/` y los componentes de cada sección; `devtools/llm_eval.py` y `tests/llm_eval/cases.jsonl`.
 
 ## Rendimiento medido (24/11/2026, RTX 4060 Laptop de 8 GB, ★ Qwen3.5 9B)
@@ -41,6 +42,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tras 2 min sin uso el server se apaga y suelta el turno. Antes de un trabajo de GPU (narración o música), el worker lo apaga: nunca hay dos modelos a la vez.
 
 ## Historial
+
+- 2026-12-01: proveedores de suscripción (spec 042). Medido con la tarea real: guion 12/18/52 s, música 6/9/16 s, corregir subtítulos 4/8/17 s y publicar 21/21/117 s con Claude, Codex y Antigravity.
 
 - 2026-11-24: asistente local con cuatro funciones y prueba de modelos; ★ Qwen3.5 9B tras apagar el thinking de Gemma (spec 021).
 - 2026-11-24: verificación integral (023): «Revisar con IA» descarta los párrafos que quitan tildes.

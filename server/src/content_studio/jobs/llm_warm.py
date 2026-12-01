@@ -46,6 +46,8 @@ class LlmWarm:
             if job.get('resource') == 'gpu':
                 self.stop()
             return job['params']
+        if job['params'].get('provider', 'local') != 'local':  # suscripción (spec 042, D-7): nada en la GPU
+            return job['params']
         model = job['params'].get('model') or models.selected(conn)
         return {**job['params'], 'llm_url': self.runtime.ensure_running(model), 'llm_model': model}
 

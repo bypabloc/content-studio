@@ -61,3 +61,33 @@ def test_a_done_job_prints_the_result(tmp_path, monkeypatch, capsys):
 
     assert llm.run(build_parser().parse_args(['llm', 'music-caption', 'piano'])) == 0
     assert 'no vocals' in capsys.readouterr().out
+
+
+def test_ac9_provider_flag():
+    """--provider pasa a los params; uno desconocido es un error de argparse (2)."""
+    args = build_parser().parse_args(['llm', 'script-review', '--text', 'Hola.', '--provider', 'claude'])
+    assert llm.params(args) == ('llm.script_review', {'text': 'Hola.', 'all': False, 'provider': 'claude'})
+    with pytest.raises(SystemExit) as error:
+        build_parser().parse_args(['llm', 'music-caption', 'x', '--provider', 'nope'])
+    assert error.value.code == 2
+
+
+def test_ac9_providers_subcommand(tmp_path, monkeypatch, capsys):
+    """studio llm providers imprime el estado en JSON en una línea y sale con 0."""
+    import json
+
+    fake = [{'id': name} for name in ('local', 'claude', 'codex', 'agy')]
+    seen = {}
+
+    def status_all(conn, root, refresh=False):
+        seen['refresh'] = refresh
+        return fake
+
+    monkeypatch.setattr(llm.registry, 'status_all', status_all)
+
+    code = llm.run(build_parser().parse_args(['--db', str(tmp_path / 'b.db'), 'llm', 'providers', '--refresh']))
+
+    out = capsys.readouterr().out.strip()
+    assert code == 0 and len(out.splitlines()) == 1
+    assert [item['id'] for item in json.loads(out)] == ['local', 'claude', 'codex', 'agy']
+    assert seen['refresh'] is True

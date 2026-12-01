@@ -1,7 +1,8 @@
-"""Cliente de llama-server (spec 021, D-3): /v1/chat/completions con JSON schema, validación y un reintento.
+"""Pedir JSON al asistente (spec 021, D-3; spec 042, D-1): validación y un reintento sobre cualquier transporte.
 
 Solo stdlib (urllib). La regla no se le confía al modelo: lo que no valida se devuelve con el error para que lo
-corrija una vez; si vuelve a fallar, el trabajo termina con `llm_invalid_output`.
+corrija una vez; si vuelve a fallar, el trabajo termina con `llm_invalid_output`. `ask` hace eso sobre un
+transporte `send(messages, rule, model) -> str` (el de cada proveedor); `chat` es el de llama-server.
 """
 
 from __future__ import annotations
@@ -54,6 +55,35 @@ def _errors(content: str, rule: dict, check: Callable[[dict], list[str]] | None)
     return answer, problems
 
 
+Send = Callable[[list[dict], dict, str | None], str]
+
+
+def ask(
+    send: Send,
+    messages: list[dict],
+    rule: dict,
+    check: Callable[[dict], list[str]] | None = None,
+    model: str | None = None,
+) -> dict:
+    """Pide por `send` una respuesta JSON que cumpla `rule` y `check`; si no, reintenta una vez con el error."""
+    history = list(messages)
+    problems: list[str] = []
+    for _ in range(ATTEMPTS):
+        content = send(history, rule, model)
+        answer, problems = _errors(content, rule, check)
+        if not problems:
+            return answer
+        history = [
+            *history,
+            {'role': 'assistant', 'content': content},
+            {
+                'role': 'user',
+                'content': 'The answer is invalid: ' + '; '.join(problems) + '. Reply again with JSON that fixes it.',
+            },
+        ]
+    raise LlmError('llm_invalid_output', problems)
+
+
 def chat(
     url: str,
     messages: list[dict],
@@ -64,34 +94,28 @@ def chat(
     timeout: float = 120.0,
     stats: dict | None = None,
 ) -> dict:
-    """Pide una respuesta JSON que cumpla `rule` (y `check`, la validación de la tarea), con un reintento.
+    """Pide a llama-server una respuesta JSON que cumpla `rule` (y `check`, la validación de la tarea).
 
     `stats` recibe los tokens generados, los tok/s del último intento y cuántos intentos hicieron falta.
     """
-    body = {
-        'messages': list(messages),
-        'response_format': {'type': 'json_schema', 'json_schema': {'name': 'answer', 'schema': rule}},
-        **sampling,
-        **(extra or {}),
-    }
-    for attempt in range(1, ATTEMPTS + 1):
+    attempts = 0
+
+    def send(history: list[dict], _rule: dict, _model: str | None) -> str:
+        nonlocal attempts
+        attempts += 1
+        body = {
+            'messages': history,
+            'response_format': {'type': 'json_schema', 'json_schema': {'name': 'answer', 'schema': rule}},
+            **sampling,
+            **(extra or {}),
+        }
         reply = _post(url, body, timeout)
-        content = reply['choices'][0]['message']['content']
         if stats is not None:
             stats.update(
                 completion_tokens=reply.get('usage', {}).get('completion_tokens', 0),
                 tokens_per_second=reply.get('timings', {}).get('predicted_per_second', 0.0),
-                attempts=attempt,
+                attempts=attempts,
             )
-        answer, problems = _errors(content, rule, check)
-        if not problems:
-            return answer
-        body['messages'] = [
-            *body['messages'],
-            {'role': 'assistant', 'content': content},
-            {
-                'role': 'user',
-                'content': 'The answer is invalid: ' + '; '.join(problems) + '. Reply again with JSON that fixes it.',
-            },
-        ]
-    raise LlmError('llm_invalid_output', problems)
+        return reply['choices'][0]['message']['content']
+
+    return ask(send, messages, rule, check)

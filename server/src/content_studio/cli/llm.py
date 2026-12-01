@@ -12,19 +12,18 @@ from typing import Any
 from content_studio import paths
 from content_studio.cli import submit
 from content_studio.common.checkout import main_checkout
-from content_studio.db import connection, jobs
-from content_studio.llm import models
+from content_studio.db import connection, jobs, schema
+from content_studio.llm.providers import registry
 from content_studio.messages import t
 
 
 def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentParser) -> None:
-    """`llm script-review|music-caption`."""
-    parser = sub.add_parser('llm', help='local assistant (llama.cpp): suggestions as JSON, never applied')
+    """`llm script-review|music-caption|providers`."""
+    parser = sub.add_parser('llm', help='assistant (local llama.cpp or your subscription CLI): JSON suggestions')
     cmds = parser.add_subparsers(dest='llm_action', required=True, metavar='action')
     model = argparse.ArgumentParser(add_help=False)
-    model.add_argument(
-        '--model', choices=sorted(models.MODELS), help='LLM model; default: the chosen one or the recommended one'
-    )
+    model.add_argument('--provider', choices=sorted(registry.PROVIDERS), help='default: the one chosen in Settings')
+    model.add_argument('--model', help='model of the provider; default: the chosen one (local) or the CLI default')
     review = cmds.add_parser('script-review', parents=[db_flag, model], help='review a narration script (runs here)')
     source = review.add_mutually_exclusive_group(required=True)
     source.add_argument('--text', help='script text')
@@ -34,6 +33,8 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
         'music-caption', parents=[db_flag, model], help='Spanish description to an ACE-Step caption (runs here)'
     )
     caption.add_argument('description', help='what the music should sound like, in Spanish')
+    status = cmds.add_parser('providers', parents=[db_flag], help='installed, signed in, plan and models of each one')
+    status.add_argument('--refresh', action='store_true', help='ask the CLIs again instead of the 60 s cache')
 
 
 def params(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
@@ -44,13 +45,25 @@ def params(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         kind = 'llm.script_review'
     else:
         found, kind = {'description': args.description}, 'llm.music_caption'
-    if args.model:
-        found['model'] = args.model
+    for name in ('provider', 'model'):
+        if getattr(args, name, None):
+            found[name] = getattr(args, name)
     return kind, found
+
+
+def providers(args: argparse.Namespace) -> int:
+    """El estado de cada proveedor en JSON, en una línea."""
+    with closing(connection.connect(args.db)) as conn:
+        schema.migrate(conn)
+        found = registry.status_all(conn, paths.engines_dir(args.db), refresh=args.refresh)
+    print(json.dumps(found, ensure_ascii=False))
+    return 0
 
 
 def run(args: argparse.Namespace) -> int:
     """0 con el resultado JSON; 1 si el trabajo falló (el código y su texto a stderr); 2 si el pedido no es válido."""
+    if args.llm_action == 'providers':
+        return providers(args)
     kind, values = params(args)
     result = submit.execute(kind, values, args.db, main_checkout(paths.ROOT))
     if result is None:
