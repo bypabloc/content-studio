@@ -6,7 +6,7 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 
 | Spec | Tipo | Escala | Rama | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| [042-proveedores-server](042-044-proveedores-llm/042-proveedores-server/README.md) | feature | Large | `feature/042-proveedores-llm` | PEN |
+| [042-proveedores-server](042-044-proveedores-llm/042-proveedores-server/README.md) | feature | Large | `feature/042-proveedores-llm` | IMP |
 | [043-proveedores-ui](042-044-proveedores-llm/043-proveedores-ui/README.md) | feature | Medium | `feature/043-proveedores-ui` | PEN |
 | [044-sign-in-chatgpt](042-044-proveedores-llm/044-sign-in-chatgpt/README.md) | feature | Large | `feature/044-sign-in-chatgpt` | PEN |
 
