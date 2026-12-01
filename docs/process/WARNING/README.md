@@ -21,4 +21,4 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [verificacion-app-instalada](verificacion-app-instalada.md) | Instalar encima, actualizar desde una versión anterior, UAC y red local desde otro equipo, inicio con Windows y hablantes con un clip real | `main` |
 | [licencias-indextts-omnivoice](licencias-indextts-omnivoice.md) | IndexTTS y OmniVoice sin verificar hasta que se acepte su licencia no comercial | `main` |
 | [heartmula-canta](heartmula-canta.md) | HeartMuLa genera voz con el prompt instrumental: quitarlo, seguir probando o avisar | `main` |
-| [barrido-2026-12](barrido-2026-12.md) | Decisiones del agente al cerrar PENDING y WARNING: ondas con el tema, Mica y regresión visual descartadas, `geist` fuera | Revisar al publicar |
+| [barrido-2026-12](barrido-2026-12.md) | Decisiones del agente al cerrar PENDING y WARNING: ondas con el tema, Mica y regresión visual descartadas, `geist` fuera, limitador en la mezcla | Revisar al publicar |
