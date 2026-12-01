@@ -25,7 +25,7 @@ export function FloatingToolbarHandle({ label, className, vertical, onReveal }: 
     <UIButton
       variant="ghost"
       aria-label={label}
-      className={cn('absolute z-50 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-card px-0 shadow-ui-lg hover:bg-card focus-visible:ui-focus', className)}
+      className={cn('absolute z-50 flex min-h-9 min-w-9 items-center justify-center rounded-full bg-card px-0 shadow-ui-lg hover:bg-card focus-visible:ui-focus', className)}
       onPointerEnter={() => onReveal()}
       onFocus={() => onReveal(true)}
       onClick={() => onReveal(true)}

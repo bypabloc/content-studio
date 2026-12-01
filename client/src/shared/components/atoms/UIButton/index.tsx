@@ -26,7 +26,7 @@ type Props = Omit<ComponentProps<typeof Button>, 'variant' | 'size'> & {
 /**
  * Botón base: variantes primaria, secundaria, ghost y `danger` (confirmar una
  * acción destructiva); el texto envuelve dentro del botón si no cabe; ícono opcional,
- * spinner y `aria-busy` al cargar, foco visible y área táctil de 44px.
+ * spinner y `aria-busy` al cargar, foco visible y área táctil de 36 px.
  * `hideLabelOnMobile` deja solo el ícono en mobile (el texto sigue siendo
  * el nombre accesible). Al pulsar se reduce a 0,98 con `motion-safe`, salvo
  * deshabilitado o en carga.
@@ -44,7 +44,7 @@ export function UIButton({ variant = 'primary', icon, block = false, loading = f
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'ui-typography-body h-auto min-h-11 max-w-full gap-2 rounded-xl px-4 text-center font-bold whitespace-normal focus-visible:ui-focus',
+        'ui-typography-body h-auto min-h-9 max-w-full gap-2 rounded-lg px-3.5 text-center font-semibold whitespace-normal focus-visible:ui-focus',
         TONE[variant],
         block && 'w-full',
         hideLabelOnMobile && 'max-sm:w-11 max-sm:px-0',

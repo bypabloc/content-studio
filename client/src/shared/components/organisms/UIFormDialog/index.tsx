@@ -49,7 +49,7 @@ export function UIFormDialog({ open, onOpenChange, title, description, confirmLa
           </AlertDialogHeader>
           {children}
           <AlertDialogFooter>
-            <AlertDialogCancel type="button" className="ui-typography-body min-h-11 rounded-xl px-4 font-bold">
+            <AlertDialogCancel type="button" className="ui-typography-body min-h-9 rounded-xl px-4 font-semibold">
               {cancelLabel}
             </AlertDialogCancel>
             <UIButton type="submit" variant={destructive ? 'danger' : 'primary'} loading={pending} disabled={confirmDisabled}>

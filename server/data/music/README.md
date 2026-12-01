@@ -262,5 +262,6 @@ El volumen medio sale entre −15 y −21 dB, con picos de −1 dB, porque ACE-S
 ## Problemas conocidos
 
 - **HeartMuLa no guarda el audio** (`TorchCodec is required` o `libnvrtc.so.13`): torchaudio 2.10 guarda mediante torchcodec, que no carga con este CUDA. El script ya lo resuelve guardando con `soundfile`. **No instales torchcodec** en `.venv-heartmula`.
+- **HeartMuLa canta** aunque el prompt sea instrumental: con el prompt de la app, sin letra y con `no vocals` en los tags, demucs midió la voz a -1,2, -2,6 y -11,2 dB de la mezcla (el límite es -25 dB; 2026-12-01). La app lo avisa en el selector de motor. Usa ACE-Step para música instrumental.
 - **HeartMuLa entrega menos duración de la pedida**: el modelo cierra la pista cuando quiere. El script repite secciones `[Instrumental]` (una cada ~20 s) para estirarla, pero no está garantizado.
 - **ACE-Step con OOM**: cierra las apps que estén usando la GPU o usa `--no-lm`.

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReviewWave } from '@/features/cleaner/ReviewWave';
 import type { Cut } from '@/features/cleaner/cuts';
 import WaveSurfer from 'wavesurfer.js';
+import { waveColors } from '@/shared/theme/waveColors';
 
 // Los plugins y la onda se simulan: jsdom no dibuja la forma de onda. Se prueba la conexión con las regiones.
 const { regions, instance } = vi.hoisted(() => {
@@ -21,6 +22,7 @@ const { regions, instance } = vi.hoisted(() => {
     },
     instance: {
       destroy: vi.fn(),
+      setOptions: vi.fn(),
       waveListeners,
       on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
         (waveListeners[event] ??= []).push(handler);
@@ -136,6 +138,25 @@ describe('ReviewWave (spec 013, D-6)', () => {
     );
 
     expect(regions.clearRegions).toHaveBeenCalledOnce();
-    expect(regions.addRegion).toHaveBeenCalledWith(expect.objectContaining({ id: '0', color: 'rgba(120, 120, 120, 0.25)' }));
+    expect(regions.addRegion).toHaveBeenCalledWith(expect.objectContaining({ id: '0', color: waveColors().skipColor }));
+  });
+});
+
+describe('ReviewWave con el tema (PENDING 040-identidad-detalles)', () => {
+  afterEach(() => {
+    cleanup();
+    document.documentElement.className = '';
+  });
+
+  it('cambiar el tema repinta la onda y vuelve a dibujar los cortes', async () => {
+    render(<ReviewWave media={null} peaks={[0.1]} duration={10} cuts={cuts} selected={0} onCutsChange={vi.fn()} onSelect={vi.fn()} />);
+    fireReady();
+    regions.addRegion.mockClear();
+
+    document.documentElement.classList.add('dark');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(instance.setOptions).toHaveBeenCalledWith(expect.objectContaining({ waveColor: waveColors().waveColor }));
+    expect(regions.addRegion).toHaveBeenCalledTimes(cuts.length);
   });
 });

@@ -122,7 +122,7 @@ export function UIFileDrop({
 
   return (
     <UIBox className="flex flex-col gap-1.5">
-      <Label htmlFor={inputId} className="ui-typography-caption font-bold text-foreground-secondary">
+      <Label htmlFor={inputId} className="ui-typography-caption font-semibold text-foreground-secondary">
         {label}
       </Label>
       <Input
@@ -157,7 +157,7 @@ export function UIFileDrop({
           className,
         )}
       >
-        <UIBox as="span" className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-muted px-3 font-bold">
+        <UIBox as="span" className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-muted px-3 font-semibold">
           <UIIcon name="upload" className="size-4" />
           {chooseLabel}
         </UIBox>

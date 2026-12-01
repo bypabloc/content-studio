@@ -199,7 +199,7 @@ export function Viewer({
         ref={stageRef}
         role="group"
         aria-label={t('editor.viewer.stage')}
-        className="relative mx-auto w-full max-w-4xl overflow-hidden bg-black"
+        className="relative mx-auto w-full max-w-4xl overflow-hidden bg-stage"
         style={{ aspectRatio: `${doc.canvas.width} / ${doc.canvas.height}` }}
       >
         <UICanvas

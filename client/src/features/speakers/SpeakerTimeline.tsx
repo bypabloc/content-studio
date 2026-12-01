@@ -7,6 +7,8 @@ import ZoomPlugin from 'wavesurfer.js/dist/plugins/zoom.js'
 import { UIStack } from '@/shared/components/atoms/UIStack'
 import type { SpeakerMap } from '@/shared/components/molecules/UISpeakerLegend'
 import { t } from '@/shared/i18n/t'
+import { waveColors } from '@/shared/theme/waveColors'
+import { useWaveTheme } from '@/shared/theme/useWaveTheme'
 
 /** Un turno exclusivo: en cada instante suena un solo hablante (spec 035, AC-3). */
 export interface Turn {
@@ -78,6 +80,7 @@ export function SpeakerTimeline({
 }: SpeakerTimelineProps): React.JSX.Element {
   const container = useRef<HTMLDivElement>(null)
   const regions = useRef<ReturnType<typeof RegionsPlugin.create> | null>(null)
+  const wave = useRef<WaveSurfer | null>(null)
   const ready = useRef(false)
   // Los oyentes leen siempre los datos actuales, sin reengancharse en cada cambio.
   const latest = useRef({ turns, speakers, focusSpeaker, onSeek })
@@ -94,8 +97,7 @@ export function SpeakerTimeline({
       peaks: [peaks],
       duration,
       height: 96,
-      waveColor: 'oklch(0.705 0.015 286)',
-      progressColor: 'oklch(0.541 0.281 293)',
+      ...waveColors(),
       normalize: true,
       plugins: [plugin, TimelinePlugin.create(), ZoomPlugin.create()],
     })
@@ -110,8 +112,10 @@ export function SpeakerTimeline({
       drawTurns(plugin, latest.current.turns, latest.current.speakers, latest.current.focusSpeaker)
     })
     regions.current = plugin
+    wave.current = instance
     return () => {
       regions.current = null
+      wave.current = null
       ready.current = false
       instance.destroy()
     }
@@ -121,6 +125,9 @@ export function SpeakerTimeline({
   useEffect(() => {
     if (regions.current && ready.current) drawTurns(regions.current, turns, speakers, focusSpeaker)
   }, [turns, speakers, focusSpeaker])
+
+  // Un tema nuevo repinta la onda; las regiones llevan el color de cada hablante, que no cambia con el tema.
+  useWaveTheme((colors) => wave.current?.setOptions(colors))
 
   function onKeyDown(event: React.KeyboardEvent): void {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return

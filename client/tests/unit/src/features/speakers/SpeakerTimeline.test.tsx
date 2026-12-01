@@ -21,6 +21,7 @@ const { regions, instance } = vi.hoisted(() => {
     },
     instance: {
       destroy: vi.fn(),
+      setOptions: vi.fn(),
       waveListeners,
       on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
         ;(waveListeners[event] ??= []).push(handler)
@@ -140,5 +141,21 @@ describe('SpeakerTimeline [AC-2, AC-3]', () => {
     fireReady()
 
     expect(regionOptions('0')).toMatchObject({ content: 'SPEAKER_00' })
+  })
+})
+
+describe('SpeakerTimeline con el tema (PENDING 040-identidad-detalles)', () => {
+  afterEach(() => {
+    cleanup()
+    document.documentElement.className = ''
+  })
+
+  it('cambiar el tema repinta la onda', async () => {
+    renderTimeline()
+
+    document.documentElement.classList.add('dark')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(instance.setOptions).toHaveBeenCalledWith(expect.objectContaining({ waveColor: expect.any(String) }))
   })
 })

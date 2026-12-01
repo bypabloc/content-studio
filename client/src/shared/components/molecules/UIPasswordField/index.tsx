@@ -59,13 +59,13 @@ export function UIPasswordField({ label, error, revealLabel, capsLockLabel, hide
           aria-pressed={visible}
           aria-controls={inputId}
           onClick={() => setVisible((current) => !current)}
-          className="size-11 rounded-lg text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ui-focus motion-reduce:transition-none"
+          className="size-9 rounded-lg text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ui-focus motion-reduce:transition-none"
         >
           <UIIcon key={visible ? 'hide' : 'show'} name={visible ? 'eye-off' : 'eye'} className="size-5 motion-safe:animate-ui-fade" />
         </Button>
       }
       hint={
-        <UIBox role="status" className="flex items-center gap-1.5 font-bold text-foreground-secondary">
+        <UIBox role="status" className="flex items-center gap-1.5 font-semibold text-foreground-secondary">
           {capsLock ? (
             <>
               <UIIcon name="arrow-big-up" className="size-4" />

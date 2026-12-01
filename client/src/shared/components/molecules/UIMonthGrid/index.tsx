@@ -52,7 +52,7 @@ function DayBody({ day, name, todayText, onDaySelect, onItemSelect }: DayProps):
         variant="ghost"
         block
         onClick={() => onDaySelect(day.date)}
-        className="justify-between rounded-lg px-1 text-left text-sm font-bold text-foreground transition-colors duration-200 hover:bg-accent focus-visible:ui-focus motion-reduce:transition-none"
+        className="justify-between rounded-lg px-1 text-left text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-accent focus-visible:ui-focus motion-reduce:transition-none"
       >
         {name}
         {day.today ? <>{' '}<UIBox as="span" className="sr-only">{todayText}</UIBox></> : null}
@@ -95,7 +95,7 @@ export function UIMonthGrid({ caption, weekdays, days, todayText, onDaySelect, o
       <UIBox role="grid" aria-label={caption} className="hidden w-full grid-cols-7 gap-1 @3xl:grid">
         <UIBox role="row" className="contents">
           {weekdays.map((weekday) => (
-            <UIBox role="columnheader" key={weekday} className="pb-1 text-left text-sm font-bold text-foreground-secondary">
+            <UIBox role="columnheader" key={weekday} className="pb-1 text-left text-sm font-semibold text-foreground-secondary">
               {weekday}
             </UIBox>
           ))}

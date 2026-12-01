@@ -5,17 +5,20 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Fuentes propias (SIL OFL 1.1; licencias junto a los archivos en public/fonts/). Instrument Sans tiene ejes de peso
+   (400-700) y ancho (75-100): los títulos usan un ancho de 92 %, más compacto, como las etiquetas de una consola. */
 @font-face {
-  font-family: 'Geist';
-  src: url('/fonts/Geist-Variable.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Instrument Sans';
+  src: url('/fonts/InstrumentSans-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Variable.woff2') format('woff2');
+  font-weight: 100 800;
   font-display: swap;
 }
 
@@ -26,9 +29,19 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
-  /* El acento violeta de la paleta (decisión de la 005) pinta casillas, radios y barras de progreso nativas. */
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 28%, transparent);
+  }
+
+  /* El acento de la identidad (latón en claro, ámbar en oscuro) pinta casillas, radios y barras de progreso nativas. */
   html {
     accent-color: var(--primary);
   }

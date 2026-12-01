@@ -72,10 +72,10 @@ export function JobRow({ job, onCancel, onRetry }: Props) {
           />
         ) : null}
         {job.status === 'queued' || job.status === 'running' ? (
-          <UIIconButton icon="cancel" label={t('action.cancel')} className="ml-auto size-11 px-0" onClick={() => onCancel(job.id)} />
+          <UIIconButton icon="cancel" label={t('action.cancel')} className="ml-auto size-9 px-0" onClick={() => onCancel(job.id)} />
         ) : null}
         {job.status === 'error' || job.status === 'cancelled' ? (
-          <UIIconButton icon="retry" label={t('action.retry')} className="ml-auto size-11 px-0" onClick={() => onRetry(job.id)} />
+          <UIIconButton icon="retry" label={t('action.retry')} className="ml-auto size-9 px-0" onClick={() => onRetry(job.id)} />
         ) : null}
       </UIStack>
     </UIStack>

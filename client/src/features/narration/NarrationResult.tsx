@@ -137,7 +137,7 @@ export function NarrationResult({ job }: { job: Job }) {
                 variant="secondary"
                 icon="regenerate"
                 label={t('action.regenerate')}
-                className="shrink-0 size-11 px-0"
+                className="shrink-0 size-9 px-0"
                 onClick={() => regenerate.mutate(index)}
               />
             </UIStack>

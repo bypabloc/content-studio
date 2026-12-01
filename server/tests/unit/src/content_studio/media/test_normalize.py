@@ -254,3 +254,33 @@ def test_the_custom_preset_without_a_target_is_a_usage_error(tmp_path):
         normalize.main(
             ['--input', 'a.wav', '--out', 'b.wav', '--preset', 'custom', '--report', str(tmp_path / 'r.json')]
         )
+
+
+def _peaky(path: Path) -> Path:
+    """Seis segundos de ruido rosa con un clic de 0,9 cada 0,1 s: normalize queda en -22,6 LUFS con TP +0,4 (medido)."""
+    tone = '0.9*lt(mod(t,0.1),0.001)'
+    subprocess.run(
+        [
+            'ffmpeg', '-y', '-loglevel', 'error',
+            '-f', 'lavfi', '-i', f"aevalsrc=exprs='{tone}':s=48000:d=6",
+            '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.15:d=6:r=48000',
+            '-filter_complex', '[0:a][1:a]amix=inputs=2:normalize=0',
+            '-c:a', 'pcm_s16le', str(path),
+        ],
+        check=True,
+    )  # fmt: skip
+    return path
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize(('suffix', 'ceiling'), [('.wav', -1.0), ('.m4a', -1.0)])
+def test_limited_reaches_the_target_on_a_peaky_source_with_the_peak_under_the_ceiling(tmp_path, suffix, ceiling):
+    """PENDING lufs-de-la-mezcla: con picos, loudnorm lineal queda en -16 LUFS; subir y limitar llega a -14 ± 0,5."""
+    out = tmp_path / f'out{suffix}'
+
+    report = normalize.limited(_peaky(tmp_path / 'peaky.wav'), out, target=-14.0)
+
+    assert report['mode'] == 'limited'
+    assert report['after']['I'] == pytest.approx(-14, abs=0.5)
+    assert report['after']['TP'] <= ceiling
+    assert normalize.measure(out)['I'] == pytest.approx(-14, abs=0.5)

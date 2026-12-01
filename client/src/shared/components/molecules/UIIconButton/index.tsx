@@ -17,7 +17,7 @@ type Props = Omit<ComponentProps<typeof UIButton>, 'children' | 'icon' | 'aria-l
 /**
  * Botón de solo ícono: `label` es su nombre accesible y su texto de ayuda, que
  * aparece al pasar el ratón (tras la demora) o al enfocarlo, con `shortcut` si lo
- * tiene. Con `pressed` es un botón de alternar. Área táctil de 44 px.
+ * tiene. Con `pressed` es un botón de alternar. Área táctil de 36 px.
  *
  * @author Pablo Contreras
  * @since 2026/11/19
@@ -30,7 +30,7 @@ export function UIIconButton({ icon, label, pressed, shortcut, variant = 'ghost'
         icon={icon}
         aria-label={label}
         aria-pressed={pressed}
-        className={className ?? 'size-11 px-0'}
+        className={className ?? 'size-9 px-0'}
         {...props}
       />
     </UITooltip>

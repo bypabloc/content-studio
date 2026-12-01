@@ -195,7 +195,7 @@ export function CleanReview({ jobId, onBack }: { jobId: number; onBack?: () => v
       <UIMedia
         kind={isVideo(input) ? 'video' : 'audio'}
         src={api.fileUrl(input)}
-        className="w-full rounded-xl bg-black"
+        className="w-full rounded-xl bg-stage"
         mediaRef={setMedia}
       />
       {media && peaks.data ? (
@@ -215,7 +215,7 @@ export function CleanReview({ jobId, onBack }: { jobId: number; onBack?: () => v
           icon={playing ? 'pause' : 'play'}
           label={playing ? t('action.pause') : t('action.play')}
           onClick={toggle}
-          className="size-11 shrink-0 rounded-full px-0"
+          className="size-9 shrink-0 rounded-full px-0"
         />
         <UIText variant="caption">{t('cleaner.review.duration', { duration: clock(keep) })}</UIText>
         <UIButton variant={preview ? 'primary' : 'secondary'} aria-pressed={preview} onClick={() => setPreview(!preview)}>
@@ -250,15 +250,15 @@ export function CleanReview({ jobId, onBack }: { jobId: number; onBack?: () => v
             replanWith({ min_gap: minGap / 1000, padding: number(event.target.value) / 1000, edges });
           }}
         />
-        <UISwitch
-          label={t('cleaner.options.edges')}
-          checked={edges}
-          onChange={(value) => {
-            setEdges(value);
-            replanWith({ min_gap: minGap / 1000, padding: padding / 1000, edges: value });
-          }}
-        />
       </UIStack>
+      <UISwitch
+        label={t('cleaner.options.edges')}
+        checked={edges}
+        onChange={(value) => {
+          setEdges(value);
+          replanWith({ min_gap: minGap / 1000, padding: padding / 1000, edges: value });
+        }}
+      />
       <UIText variant="caption">{t('cleaner.review.shortcuts')}</UIText>
       <UIStack gap="xs">
         {cuts.map((cut, index) => (

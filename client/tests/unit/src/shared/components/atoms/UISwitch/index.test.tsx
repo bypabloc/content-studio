@@ -12,7 +12,7 @@ describe('UISwitch', () => {
 
     const control = screen.getByRole('switch', { name: 'Apagar Turnstile' })
     expect(control.getAttribute('aria-checked')).toBe('false')
-    expect(control.className).toContain('min-h-11')
+    expect(control.className).toContain('h-6')
     await user.click(control)
 
     expect(onChange).toHaveBeenCalledOnce()

@@ -19,7 +19,7 @@ export function UIEmpty({ icon, title, description, action, level = 2 }: Props):
   return (
     <Empty className="gap-5 px-6 py-12">
       <EmptyHeader className="gap-3">
-        <EmptyMedia variant="icon" className="size-12 rounded-2xl bg-accent text-accent-foreground">
+        <EmptyMedia variant="icon" className="size-12 rounded-xl bg-muted text-muted-foreground">
           <UIIcon name={icon} className="size-6" />
         </EmptyMedia>
         <Heading className="ui-typography-subtitle-2 text-foreground">{title}</Heading>

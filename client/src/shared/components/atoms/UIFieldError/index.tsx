@@ -23,7 +23,7 @@ export function UIFieldError({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <FieldError id={id} className={cn('ui-typography-caption flex items-center gap-1.5 font-bold motion-safe:animate-ui-enter', className)}>
+    <FieldError id={id} className={cn('ui-typography-caption flex items-center gap-1.5 font-semibold motion-safe:animate-ui-enter', className)}>
       <UIIcon name="circle-alert" className="size-4" />
       {children}
     </FieldError>

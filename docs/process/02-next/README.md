@@ -5,6 +5,7 @@ Una tarea por archivo, `NN-<slug>.md`, con la prioridad en el número (01 es lo 
 | Tarea | Qué |
 | :--- | :--- |
 | [01-pulido-tras-la-auditoria](01-pulido-tras-la-auditoria.md) | Bugs menores, tests intermitentes, contraste y funciones diferidas de las specs 003 a 039 |
+| [02-publicar-en-redes](02-publicar-en-redes.md) | Conectar cuentas con OAuth y publicar, medir, importar y comentar en YouTube, TikTok, Meta, LinkedIn y X |
 
 ## Plantilla
 

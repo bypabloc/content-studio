@@ -19,8 +19,8 @@ type Props = {
 export function UIFixedValue({ label, value, name, hiddenValue, className, hideLabel }: Props): React.JSX.Element {
   return (
     <dl className={cn('flex flex-col gap-1', className)}>
-      <dt className={cn('ui-typography-caption font-bold text-foreground-secondary', hideLabel && 'sr-only')}>{label}</dt>
-      <dd className="ui-typography-body font-bold text-foreground">{value}</dd>
+      <dt className={cn('ui-typography-caption font-semibold text-foreground-secondary', hideLabel && 'sr-only')}>{label}</dt>
+      <dd className="ui-typography-body font-semibold text-foreground">{value}</dd>
       {name ? <input type="hidden" name={name} value={hiddenValue ?? value} /> : null}
     </dl>
   )

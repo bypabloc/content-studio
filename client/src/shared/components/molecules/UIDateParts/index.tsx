@@ -25,7 +25,7 @@ export function UIDateParts({ label, labels, values, onChange }: Props): React.J
   const titleId = useId()
   return (
     <UIBox role="group" aria-labelledby={titleId} className="flex flex-col gap-2">
-      <UIText id={titleId} variant="caption" className="font-bold text-foreground-secondary">
+      <UIText id={titleId} variant="caption" className="font-semibold text-foreground-secondary">
         {label}
       </UIText>
       <UIBox className="grid grid-cols-3 gap-2">

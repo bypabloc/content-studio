@@ -26,7 +26,7 @@ const STYLES: Record<LabOrderStatus, { tone: string; icon: IconName }> = {
 export function UIStatusBadge({ status, label }: { status: LabOrderStatus; label: string }): React.JSX.Element {
   const { tone, icon } = STYLES[status]
   return (
-    <Badge variant="secondary" data-status={status} className={cn('ui-typography-caption h-auto gap-1 rounded-full px-2.5 py-0.5 font-bold ring-1 ring-inset transition-colors duration-200 motion-reduce:transition-none', tone)}>
+    <Badge variant="secondary" data-status={status} className={cn('ui-typography-caption h-auto rounded-sm gap-1 px-2 py-0.5 font-semibold ring-1 ring-inset transition-colors duration-200 motion-reduce:transition-none', tone)}>
       <UIIcon name={icon} className="size-3.5" />
       {label}
     </Badge>

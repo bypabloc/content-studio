@@ -4,11 +4,11 @@ import type { ComponentProps } from 'react'
 import { type IconName, UIIcon } from '../UIIcon'
 
 const BASE = 'focus-visible:ui-focus'
-const ACTION = 'ui-typography-body inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 font-bold shadow-ui ui-press'
+const ACTION = 'ui-typography-body inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 font-semibold shadow-ui ui-press'
 const VARIANTS = {
   primary: `${ACTION} bg-primary text-primary-foreground hover:bg-primary-hover`,
   secondary: `${ACTION} border border-border bg-card text-foreground hover:border-input hover:bg-muted`,
-  inline: 'inline-flex items-center gap-1.5 rounded-sm font-bold text-accent-foreground underline-offset-4 hover:underline',
+  inline: 'inline-flex items-center gap-1.5 rounded-sm font-semibold text-accent-foreground underline-offset-4 hover:underline',
 } as const
 
 type Props = ComponentProps<'a'> & {
@@ -22,7 +22,7 @@ type Props = ComponentProps<'a'> & {
 /**
  * Enlace de navegación interna: una `<a>` con `href` de hash (`#/<sección>`), porque el
  * router de content-studio es por hash (spec 008, D-3). Las páginas y el shell lo usan en vez de escribir `<a>`. Con
- * `variant` luce como acción (`primary`/`secondary`, área táctil de 44px) o
+ * `variant` luce como acción (`primary`/`secondary`, área táctil de 36 px) o
  * enlace destacado (`inline`), con foco visible e ícono decorativo opcional.
  * Las variantes de acción se reducen al pulsar (`motion-safe`); la inline no.
  * `hideLabelOnMobile` (con una variante de acción) deja solo el ícono en

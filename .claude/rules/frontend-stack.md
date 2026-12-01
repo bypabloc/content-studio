@@ -67,7 +67,6 @@ Sin `^` ni `~` en los `package.json`: `bun update` solo mueve un rango, así que
 | `@tauri-apps/plugin-opener` | npm | 2.7.3 |  |
 | `@tauri-apps/plugin-updater` | npm | 2.14.1 |  |
 | `@tauri-apps/plugin-process` | npm | 2.4.0 |  |
-| `geist` | npm | 1.9.2 | declarado sin importar |
 | `@base-ui/react` | npm | 1.9.0 | raíz |
 | `shadcn` | npm | 4.23.0 | raíz, CLI |
 | `tauri` | crate | 2.12.7 |  |

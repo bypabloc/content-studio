@@ -85,7 +85,7 @@ export function UIChartCard({ title, description, howToRead, state, onRetry, tab
           <UICollapsible trigger={labels.howToRead}>{howToRead}</UICollapsible>
         </UIBox>
         {state === 'ready' ? (
-          <UIButton variant="ghost" icon="table" className="min-h-11" aria-expanded={showData} aria-controls={dataVisible ? tableId : undefined} onClick={() => setShowData((v) => !v)}>
+          <UIButton variant="ghost" icon="table" className="min-h-9" aria-expanded={showData} aria-controls={dataVisible ? tableId : undefined} onClick={() => setShowData((v) => !v)}>
             {showData ? labels.hideData : labels.showData}
           </UIButton>
         ) : null}

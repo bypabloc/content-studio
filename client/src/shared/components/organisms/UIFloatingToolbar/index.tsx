@@ -263,7 +263,7 @@ export function UIFloatingToolbar({
                 <UIButton
                   variant="ghost"
                   icon="x"
-                  className="min-h-11 min-w-11 p-0"
+                  className="min-h-9 min-w-9 p-0"
                   aria-label={closeLabel(activeItem.label)}
                   onClick={() => {
                     cancelTooltip()

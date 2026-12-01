@@ -56,14 +56,14 @@ export function UIConfirmDialog({ triggerLabel, triggerIcon, title, description,
           <AlertDialogDescription className="ui-typography-body text-foreground-secondary">{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="ui-typography-body min-h-11 rounded-xl px-4 font-bold">{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel className="ui-typography-body min-h-9 rounded-xl px-4 font-semibold">{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               setOpen(false)
               onConfirm()
             }}
             variant={destructive ? 'destructive' : 'default'}
-            className={cn('ui-typography-body min-h-11 rounded-xl px-4 font-bold', destructive && 'bg-destructive text-card hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90')}
+            className={cn('ui-typography-body min-h-9 rounded-xl px-4 font-semibold', destructive && 'bg-destructive text-card hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90')}
           >
             {confirmLabel}
           </AlertDialogAction>

@@ -24,6 +24,12 @@ const TOKENS = [
   'sidebar-accent',
   'sidebar-border',
   'chart-1',
+  'wave',
+  'wave-progress',
+  'wave-region',
+  'wave-cut',
+  'wave-skip',
+  'stage',
 ];
 
 // Vitest no procesa CSS (devolvería vacío): se lee el archivo tal cual desde la raíz del client.
@@ -79,14 +85,48 @@ it('define --radius en :root', () => {
   expect(() => valueOf(block(':root'), 'radius')).not.toThrow();
 });
 
-describe('contraste AA de foreground-secondary sobre background', () => {
-  it.each([
-    [':root', 'claro'],
-    ['.dark', 'oscuro'],
-  ])('en %s (%s) llega a 4,5:1', (selector) => {
-    const scope = block(selector);
-    const ratio = contrast(valueOf(scope, 'foreground-secondary'), valueOf(scope, 'background'));
+// Identidad «Señal» (spec 040, docs/research/identidad-visual/02-color.md): texto 4,5:1 (WCAG 1.4.3) y bordes de
+// campo y foco 3:1 (WCAG 1.4.11), en claro y en oscuro.
+const PAIRS: [string, string, number][] = [
+  ['foreground', 'background', 4.5],
+  ['foreground', 'card', 4.5],
+  ['foreground', 'muted', 4.5],
+  ['foreground-secondary', 'background', 4.5],
+  ['foreground-secondary', 'card', 4.5],
+  ['muted-foreground', 'background', 4.5],
+  ['muted-foreground', 'card', 4.5],
+  ['muted-foreground', 'muted', 4.5],
+  ['primary-foreground', 'primary', 4.5],
+  ['primary-foreground', 'primary-hover', 4.5],
+  ['primary', 'background', 4.5],
+  ['primary', 'card', 4.5],
+  ['accent-foreground', 'accent', 4.5],
+  ['secondary-foreground', 'secondary', 4.5],
+  ['destructive', 'background', 4.5],
+  ['destructive', 'card', 4.5],
+  ['destructive', 'destructive-soft', 4.5],
+  ['card', 'destructive', 4.5],
+  ['success', 'background', 4.5],
+  ['success', 'success-soft', 4.5],
+  ['sidebar-foreground', 'sidebar', 4.5],
+  ['sidebar-accent-foreground', 'sidebar-accent', 4.5],
+  ['input', 'card', 3],
+  ['input', 'background', 3],
+  ['ring', 'background', 3],
+  ['ring', 'card', 3],
+];
 
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+describe.each([
+  [':root', 'claro'],
+  ['.dark', 'oscuro'],
+])('contraste de la identidad en %s (%s)', (selector) => {
+  it.each(PAIRS)('--%s sobre --%s llega a %s:1', (text, surface, minimum) => {
+    const scope = block(selector);
+
+    expect(contrast(valueOf(scope, text), valueOf(scope, surface))).toBeGreaterThanOrEqual(minimum);
   });
+});
+
+it('la vista previa de video (--stage) no tiene tinte: croma 0 en los dos temas (spec 040, D-11)', () => {
+  for (const selector of [':root', '.dark']) expect(valueOf(block(selector), 'stage')).toMatch(/^oklch\([\d.]+ 0 0\)$/);
 });
