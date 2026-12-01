@@ -86,7 +86,11 @@ Claude Desktop y Claude Code usan servidores MCP locales con la suscripción del
 
 No es la suscripción, pero no cuesta: una API key gratuita con límites por proyecto ([límites](https://aistudio.google.com/docs/rate-limits)). Contra: en el free tier el contenido se usa para mejorar los productos y pueden leerlo revisores humanos ([términos](https://aistudio.google.com/docs/terms), vigentes desde el 2026-03-23), y en la EEA, Suiza y Reino Unido solo se permiten servicios de pago si se ofrece a usuarios.
 
-## 5. Recomendación
+## 5. Pruebas de concepto
+
+Las cinco vías se probaron con la cuota real y la tarea `subtitles_correct`: [02-pruebas-de-concepto.md](02-pruebas-de-concepto.md) (40 escenarios, código en [`poc/`](poc/)).
+
+## 6. Recomendación
 
 1. **ChatGPT con Sign in with ChatGPT (2.1)** es la primera candidata: oficial, pensada para apps open source locales, sin binarios externos y con OAuth propio de la app. Antes de una spec: escribir a OpenAI por el formulario para confirmar que una app gratuita y pública no necesita aprobación, y probar el flujo con una cuenta Plus en una prueba de concepto (`tmp/`).
 2. **Claude y Gemini por su CLI oficial (3.2 y 4.2)** como proveedores opcionales «usa tu CLI instalado»: detectar el binario, pedirle al usuario que inicie sesión ahí y lanzar `claude -p` o `agy -p` por tarea. Más simple de construir, pero depende de políticas que cambiaron dos veces en 2026; se documenta como bajo responsabilidad del usuario.
