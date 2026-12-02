@@ -59,7 +59,7 @@ def prepare_blocks(engine: TTSEngine, secs: list[dict], ref: Path) -> list[dict]
     refs = References(engine, ref)
     pbs = []
     for i, b in enumerate(secs):
-        send, av = translate(b['text'], name)
+        send, av = translate(b.get('spoken', b['text']), name)  # spoken: con el léxico (spec 054)
         if not send:
             sys.exit(f'Paragraph {i + 1} is empty for {name}: check its marks.')
         wav, txt = refs(b['style'])

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sqlite3
 import sys
 from pathlib import Path
 
+from content_studio.db import settings
 from content_studio.narration import profiles
 from content_studio.narration.parser import ENGINES, STYLES, approved_voices
 
@@ -57,6 +59,8 @@ def build_command(params: dict, output_dir: Path) -> list[str]:
             args += [flag, str(params[key])]
     if params.get('evaluate'):
         args.append('--evaluate')
+    if params.get('lexicon'):
+        args += ['--lexicon', json.dumps(params['lexicon'], ensure_ascii=False)]
     args += ['--text', params['text']] if 'text' in params else ['--file', *params['file']]
     return [sys.executable, '-m', 'content_studio.narration.tts', *args]
 
@@ -75,5 +79,9 @@ def group_key(params: dict) -> str | None:
 
 
 def prepare(conn: sqlite3.Connection, params: dict) -> tuple[dict, str | None]:
-    """Antes de encolar: los parámetros tal cual y la clave de grupo del texto (la cola la guarda en el trabajo)."""
+    """Antes de encolar: los parámetros con el léxico de Ajustes (spec 054, D-2: así params.json dice con qué léxico se
+    generó) y la clave de grupo del texto (la cola la guarda en el trabajo)."""
+    lexicon = settings.get(conn, 'narration.lexicon')
+    if isinstance(lexicon, dict) and lexicon and 'lexicon' not in params:
+        params = {**params, 'lexicon': lexicon}
     return params, group_key(params)

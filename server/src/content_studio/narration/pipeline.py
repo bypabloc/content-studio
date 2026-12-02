@@ -16,6 +16,7 @@ from content_studio.narration.blocks import prepare_blocks
 from content_studio.narration.engines.base import TTSEngine
 from content_studio.narration.engines.registry import free_todo
 from content_studio.narration.evaluation.review import review, save_blocks, seed_round, transcribe
+from content_studio.narration.lexicon import speak
 from content_studio.narration.styles import EMOTIONS, STYLES
 from content_studio.narration.text.segments import segments, tags
 from content_studio.transcription import models, transcribe_main
@@ -83,10 +84,11 @@ def narrate(
     language: str = 'es',
     master: str = 'voice',
     lufs: float = -16.0,
+    lexicon: dict[str, str] | None = None,
 ) -> dict:
     """Genera todos los bloques del texto y escribe el .wav. Devuelve lo necesario para evaluar,
-    regenerar bloques sueltos y escribir los metadatos."""
-    secs = segments(text, style)
+    regenerar bloques sueltos y escribir los metadatos. `lexicon` dice cómo se lee cada palabra (spec 054)."""
+    secs = speak(segments(text, style), lexicon)
     if not secs:
         sys.exit('The text is empty.')
     for i, b in enumerate(secs):

@@ -11,5 +11,6 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 | [050-motion-audio](048-052-motion/050-motion-audio/README.md) | feature | Medium | `feature/050-motion-audio` | PEN |
 | [051-motion-ui](048-052-motion/051-motion-ui/README.md) | feature | Large | `feature/051-motion-ui` | PEN |
 | [052-motion-mcp](048-052-motion/052-motion-mcp/README.md) | feature | Small | `feature/052-motion-mcp` | PEN |
+| [054-lexico-pronunciacion](054-lexico-pronunciacion/README.md) | feature | Medium | `feature/054-lexico-pronunciacion` | En curso |
 
-El próximo número libre es **054**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
+El próximo número libre es **055**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.

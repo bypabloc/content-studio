@@ -23,6 +23,7 @@ Un .json trae "texto" (lista de párrafos), "estilo" e "id" (nombre de la salida
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from content_studio.narration import profiles
@@ -87,6 +88,11 @@ def build_parser() -> argparse.ArgumentParser:
         action='store_true',
         help='at the end transcribes each output with whisper and compares it, paragraph by paragraph, '
         'with the requested text',
+    )
+    ap.add_argument(
+        '--lexicon',
+        type=json.loads,
+        help='JSON {word: reading}: how each word is read (the app passes the narration.lexicon setting)',
     )
     ap.add_argument(
         '--retries',

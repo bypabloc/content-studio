@@ -94,3 +94,25 @@ def test_a_single_file_groups_with_the_same_text(tmp_path):
 
 def test_a_job_over_several_files_has_no_group(tmp_path):
     assert narration.group_key({'file': [str(tmp_path / 'a.txt'), str(tmp_path / 'b.txt')]}) is None
+
+
+def test_ac2_the_lexicon_setting_reaches_the_job_and_the_command(tmp_path):
+    """AC-2 (spec 054): el léxico del ajuste va en los parámetros (params.json) y en el comando del motor."""
+    import json
+
+    from content_studio.db import settings
+    from content_studio.db.connection import connect
+    from content_studio.db.schema import migrate
+
+    conn = connect(tmp_path / 'base.db')
+    migrate(conn)
+    params = {'model': 'qwen-1.7b', 'text': 'Usa SQL.'}
+    assert 'lexicon' not in narration.prepare(conn, dict(params))[0]
+    assert '--lexicon' not in narration.build_command(params, tmp_path)
+
+    settings.set_value(conn, 'narration.lexicon', {'SQL': 'ese cu ele'})
+    prepared = narration.prepare(conn, dict(params))[0]
+    command = narration.build_command(prepared, tmp_path)
+
+    assert prepared['lexicon'] == {'SQL': 'ese cu ele'}
+    assert json.loads(command[command.index('--lexicon') + 1]) == {'SQL': 'ese cu ele'}
