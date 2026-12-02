@@ -1,0 +1,8 @@
+# Qwen3-TTS con CUDA graphs (`faster-qwen3-tts`): 13 veces más rápido, pero cambia el stack del motor
+
+- **Contexto**: medido el 2026-12-01 en la RTX 4060, el Qwen3-TTS 1.7B actual (`qwen-tts==0.1.1`, `transformers` 4.57) tarda ~30 s en generar de 2,4 a 3,7 s de audio (RTF de 8 a 12). `faster-qwen3-tts` 0.5.4 (MIT), en un venv aparte, genera 3,9 s en 2,2 s y 5,0 s en 2,8 s (RTF 0,55), con 4,5 GiB de VRAM. Whisper transcribió sin errores y el espectrograma está limpio ([rendimiento-8gb §5](../../research/rendimiento-8gb/README.md)).
+- **Elegida**: no cambiar el motor todavía. Para usarlo hay que cambiar el stack: `faster-qwen3-tts`, `qwen-tts-hf` en lugar de `qwen-tts`, `transformers==5.15.1` (5.24.1 falla al cargar) y `huggingface-hub` 1.x. Eso cambia las recetas `qwen-0.6b` y `qwen-1.7b` y obliga a reinstalar el motor. Además, el venv externo de este equipo (`server/data/narration/.venv-qwen`) no se repara solo.
+- **Descartadas**: instalarlo en el venv actual (subiría `transformers` a 5.24 y `huggingface-hub` a 1.33, y rompería `qwen-tts`); un motor nuevo «qwen-fast» junto al actual (duplica el registro, las recetas, los catálogos y la UI).
+- **Cómo revertir**: no aplica (no se cambió nada en el producto).
+- **Cómo comprobarla**: `tmp/qwen-fast/bench.py` del worktree `medicion-arranque`, o escuchar `out/narration/qwen-fast/fast-*.wav`.
+- **Pendiente**: si el usuario lo aprueba, una spec que cambie `narration/engines/qwen.py` a `FasterQwen3TTS.generate_voice_clone` (un texto por llamada; sin lotes), las dos recetas y `LIBRARIES` de `test_venvs.py`, con la corrida real después de reinstalar el motor.
