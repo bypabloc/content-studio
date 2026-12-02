@@ -23,3 +23,9 @@ def test_build_command_runs_analyze_main(tmp_path):
     assert command[command.index('--scene-threshold') + 1] == '0.25'
     assert command[-1] == str(tmp_path)
     assert motion_analyze.RESOURCE == 'cpu'
+
+
+def test_result_reads_the_analysis_summary(tmp_path):
+    assert motion_analyze.result(tmp_path) is None
+    (tmp_path / 'result.json').write_text('{"cuts": 5}', encoding='utf-8')
+    assert motion_analyze.result(tmp_path) == '{"cuts": 5}'
