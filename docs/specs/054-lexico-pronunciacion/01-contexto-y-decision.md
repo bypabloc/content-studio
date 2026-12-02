@@ -53,7 +53,7 @@ Decisiones:
 - **AC-1**: WHEN se aplica `{'SQL': 'ese cu ele'}` a «Usa SQL y sql.» THEN queda «Usa ese cu ele y ese cu ele.»; «SQLite» no cambia; una marca `[pausa: 1]` no cambia; con dos entradas que se pisan, gana la más larga.
 - **AC-2**: GIVEN el ajuste `narration.lexicon` WHEN se encola una narración THEN sus parámetros llevan `lexicon` y el comando lleva `--lexicon` con ese JSON; sin ajuste, ninguno de los dos.
 - **AC-3**: WHEN se narra con léxico THEN el motor recibe la lectura (`send`) y `script.json` guarda `text` original y `spoken`.
-- **AC-4**: WHEN se evalúa una narración con léxico THEN whisper se compara contra `spoken`.
+- **AC-4**: WHEN se evalúa una narración con léxico THEN lo que oye whisper se compara con `text` y con `spoken`, y vale la que coincide mejor (medido el 2026-12-01: whisper oyó «ese cu ele y cubernetis» y escribió «SQL y Kubernetes»).
 - **AC-5**: GIVEN Ajustes WHEN se agrega «SQL» → «ese cu ele» y se quita otra entrada THEN el ajuste `narration.lexicon` queda con esos pares.
 
 ## 6. Debe sonar / no debe sonar

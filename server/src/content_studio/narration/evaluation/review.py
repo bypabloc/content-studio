@@ -97,9 +97,14 @@ def review(g: dict) -> tuple[list[str], list[int]]:
     folder = g['output'].parent / 'whisper' / g['output'].stem
     problems, failed, speeds = [], set(), []
     for i, (b, voice) in enumerate(zip(g['secs'], g['audios'], strict=False)):
-        text = b.get('spoken', b['text'])  # con léxico, whisper oye la lectura (spec 054, D-3)
+        text = b.get('spoken', b['text'])  # con léxico, el motor lee `spoken` (spec 054, D-3)
         hearing = json.loads((folder / f'{i + 1:02d}.json').read_text(encoding='utf-8'))['text']
-        for kind, expected, said in compare(normalize(text, g['language']), normalize(hearing, g['language'])):
+        # whisper a veces escribe la palabra («SQL») y a veces la lectura («cubernetis»): la que coincida mejor
+        diffs = min(
+            (list(compare(normalize(t, g['language']), normalize(hearing, g['language']))) for t in {b['text'], text}),
+            key=len,
+        )
+        for kind, expected, said in diffs:
             problems.append(f'paragraph {i + 1}: {kind} "{expected}" -> "{said}"')
             failed.add(i)
         for d in spans_silence(voice, g['sr'], SILENCE_MAX):
