@@ -24,6 +24,7 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [042-proveedores-suscripcion](042-proveedores-suscripcion.md) | El asistente usa Claude, Codex y Antigravity con la suscripción del usuario por sus CLIs: releer los términos antes de publicar | `main` |
 | [055-asistente-auditar-diagnosticar](055-asistente-auditar-diagnosticar.md) | Auditar el guion y diagnosticar trabajos: duración por código, contexto del log en `prepare` y grupo `general` | `main` |
 | [056-crear-con-ia](056-crear-con-ia.md) | Guion desde un tema validado con el linter, solo props de texto en motion y etiquetas con la grafía existente | `main` |
+| [057-chat-del-asistente](057-chat-del-asistente.md) | Chat con historial en `chats`, cada turno en la cola y acciones en el JSON validadas con `build_job`; el usuario las ejecuta | `main` |
 | [044-sign-in-chatgpt-experimental](044-sign-in-chatgpt-experimental.md) | Sign in with ChatGPT es una preview de OpenAI; decisiones de la implementación | Quitarle «Experimental» |
 | [barrido-2026-12](barrido-2026-12.md) | Decisiones del agente al cerrar PENDING y WARNING: ondas con el tema, Mica y regresión visual descartadas, `geist` fuera, limitador en la mezcla | Revisar al publicar |
 | [qwen-cuda-graphs](qwen-cuda-graphs.md) | Qwen3-TTS 13 veces más rápido con `faster-qwen3-tts`; cambia el stack del motor y hay que reinstalarlo | Decidir el cambio |

@@ -17,6 +17,7 @@ export function navItems(): NavItem[] {
     { id: 'narration', group: t('nav.group.generate'), label: t('nav.narration'), icon: 'narration' },
     { id: 'music', group: t('nav.group.generate'), label: t('nav.music'), icon: 'music' },
     { id: 'motion', group: t('nav.group.generate'), label: t('nav.motion'), icon: 'motion' },
+    { id: 'assistant', group: t('nav.group.generate'), label: t('nav.assistant'), icon: 'message-circle' },
     { id: 'transcription', group: t('nav.group.edit'), label: t('nav.transcription'), icon: 'transcription' },
     { id: 'speakers', group: t('nav.group.edit'), label: t('nav.speakers'), icon: 'speakers' },
     { id: 'cleaner', group: t('nav.group.edit'), label: t('nav.cleaner'), icon: 'scissors' },

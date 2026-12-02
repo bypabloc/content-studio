@@ -108,3 +108,32 @@ def test_spec056_draft_motion_and_tags():
     args = build_parser().parse_args(['llm', 'motion-props', '--composition', 'demo', '--text', 'Un video'])
     assert llm.params(args) == ('llm.motion_props', {'composition': 'demo', 'text': 'Un video'})
     assert llm.params(build_parser().parse_args(['llm', 'tags', '7'])) == ('llm.library_tags', {'item_id': 7})
+
+
+def test_ac5_chat_creates_the_conversation_and_prints_the_reply(tmp_path, monkeypatch, capsys):
+    """Spec 057, AC-5: sin --chat crea una conversación con el mensaje; imprime chat_id y la respuesta."""
+    import json
+
+    from content_studio.db import chats, connection
+
+    (tmp_path / 'result.json').write_text(json.dumps({'reply': 'Hola.', 'actions': []}), encoding='utf-8')
+    seen = {}
+
+    def execute(kind, values, db, main):
+        seen.update(kind=kind, values=values)
+        return {'job': 1, 'status': 'done', 'output_dir': str(tmp_path)}
+
+    monkeypatch.setattr(llm.submit, 'execute', execute)
+    db = tmp_path / 'b.db'
+
+    code = llm.run(
+        build_parser().parse_args(['--db', str(db), 'llm', 'chat', '--text', 'Hola', '--provider', 'claude'])
+    )
+
+    out = json.loads(capsys.readouterr().out)
+    assert code == 0 and out['reply'] == 'Hola.'
+    assert seen == {'kind': 'llm.chat', 'values': {'chat_id': out['chat_id'], 'provider': 'claude'}}
+    conn = connection.connect(db)
+    assert chats.get(conn, out['chat_id'])['messages'][0]['content'] == 'Hola'
+    conn.close()
+    assert llm.run(build_parser().parse_args(['--db', str(db), 'llm', 'chat', '--text', 'x', '--chat', '99'])) == 2

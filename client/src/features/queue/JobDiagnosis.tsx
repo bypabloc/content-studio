@@ -1,12 +1,16 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { AssistantButton } from '@/features/assistant/AssistantButton';
 import { useAssistantStatus, useAssistantTask } from '@/features/assistant/useAssistant';
+import { useApi } from '@/shared/api/context';
+import { UIButton } from '@/shared/components/atoms/UIButton';
 import { UIStack } from '@/shared/components/atoms/UIStack';
 import { UIText } from '@/shared/components/atoms/UIText';
 import { UIIconButton } from '@/shared/components/molecules/UIIconButton';
 import { UIDialog } from '@/shared/components/organisms/UIDialog';
 import { t } from '@/shared/i18n/t';
+import { openSection } from '@/shared/navigation/hash';
 
 export interface Diagnosis {
   cause: string;
@@ -40,6 +44,14 @@ export function JobDiagnosis({ jobId }: { jobId: number }): React.JSX.Element | 
   const status = useAssistantStatus();
   const [open, setOpen] = useState(false);
   const task = useAssistantTask<Diagnosis>('llm.job_diagnose');
+  const api = useApi();
+  const chat = useMutation({
+    mutationFn: () => api.post<{ id: number }>('/llm/chats', { context: { kind: 'job', job_id: jobId } }),
+    onSuccess: (created) => {
+      setOpen(false);
+      openSection('assistant', { chat: String(created.id) });
+    },
+  });
   if (!status.data?.enabled) return null;
   return (
     <>
@@ -54,6 +66,9 @@ export function JobDiagnosis({ jobId }: { jobId: number }): React.JSX.Element | 
             onClick={() => task.run({ job_id: jobId })}
           />
           {task.result ? <DiagnosisResult diagnosis={task.result} /> : null}
+          <UIButton variant="secondary" icon="message-circle" className="self-start" onClick={() => chat.mutate()}>
+            {t('queue.diagnose.chat')}
+          </UIButton>
         </UIStack>
       </UIDialog>
     </>

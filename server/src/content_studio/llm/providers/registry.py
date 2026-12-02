@@ -35,6 +35,7 @@ GROUPS = {
     'script_draft': 'script',
     'motion_props': 'script',
     'library_tags': 'general',
+    'chat': 'general',
 }
 CACHE_SECONDS = 60.0
 _cache: tuple[float, list[dict]] | None = None
