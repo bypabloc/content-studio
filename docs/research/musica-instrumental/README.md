@@ -38,7 +38,7 @@ Investigación del 2026-12-01. Parte de la WARNING [heartmula-canta](../../proce
 
 | Prioridad | Qué | Dónde | Estado |
 | :--- | :--- | :--- | :--- |
-| 1 | **Red de seguridad de voz siempre activa**: medir con demucs cada pista de los dos motores; si canta, regenerar (ACE-Step) y, si sigue, entregar el stem sin voz con el aviso `music_vocals_removed` | `music/evaluation.py`, `music_main.py`, receta de HeartMuLa (demucs) | Spec |
+| 1 | **Red de seguridad de voz siempre activa**: medir con demucs cada pista de los dos motores; si canta, regenerar (ACE-Step) y, si sigue, entregar el stem sin voz con el aviso `music_vocals_removed` | `music/evaluation.py`, `music_main.py`, receta de HeartMuLa (demucs) | Hecho en la spec 053 |
 | 2 | Loop sin corte: cortar en un compás entero con el BPM del preset y un fundido | `music/duration.py` | [02-next](../../process/02-next/README.md) |
 | 3 | Probar DiffRhythm en modo instrumental (VRAM, tiempo y voz con demucs) | Receta nueva | [02-next](../../process/02-next/README.md), con la duda del Python 3.10 |
 
