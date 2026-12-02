@@ -157,3 +157,41 @@ def test_the_check_runs_on_the_gpu_queue_and_names_the_take(tmp_path):
     assert voice_check.RESOURCE == 'gpu'
     assert command[command.index('-m') + 1] == 'content_studio.services.voice_check'
     assert command[command.index('--take') + 1] == '2'
+
+
+def test_ac2_imported_take_saves_what_whisper_heard(tmp_path):
+    """AC-2 (spec 047): una toma importada no se compara con el guion del kit y su duración va contra 8 a 12 s."""
+    wav = make_take(tmp_path / 'podcast.wav', seconds=11.5)
+
+    result = voice_check.check_take(wav, 'expert', TEXT, heard('hoy hablamos de cine'), imported=True)
+
+    assert 'text' not in result['reasons']
+    assert 'too_long' not in result['reasons'] and 'too_short' not in result['reasons']
+    assert result['transcript'] == 'hoy hablamos de cine'
+
+
+def test_ac2_an_imported_take_of_13_seconds_is_too_long(tmp_path):
+    wav = make_take(tmp_path / 'largo.wav', seconds=13.5)
+
+    result = voice_check.check_take(wav, 'expert', TEXT, heard('texto'), imported=True)
+
+    assert 'too_long' in result['reasons']
+
+
+def test_ac2_main_with_imported_writes_the_transcript_next_to_the_take(refs, monkeypatch):
+    slug = profiles.create('Spec 047')
+    folder = profiles.takes_dir(slug, 'expert')
+    folder.mkdir(parents=True)
+    make_take(folder / '1.wav', seconds=10)
+    monkeypatch.setattr(voice_check, 'transcribe_text', heard(' hoy hablamos de cine '))
+
+    voice_check.main(['--profile', slug, '--style', 'expert', '--take', '1', '--imported'])
+
+    assert (folder / '1.txt').read_text(encoding='utf-8') == 'hoy hablamos de cine'
+    assert 'text' not in json.loads((folder / '1.check.json').read_text(encoding='utf-8'))['reasons']
+
+
+def test_ac2_build_command_passes_imported():
+    command = voice_check.build_command({'profile': 'p', 'style': 'expert', 'take': 1, 'imported': True}, None)
+
+    assert '--imported' in command

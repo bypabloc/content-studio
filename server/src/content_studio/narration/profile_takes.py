@@ -18,6 +18,7 @@ from content_studio.common import ffmpeg
 from content_studio.narration import profiles, recording_kit
 
 RATE = 48000  # la guía pide 48 kHz: lo que llegue de otra frecuencia se remuestrea (spec 010, D-2)
+IMPORT_SPAN = (8.0, 12.0)  # s de un tramo importado: la guía pide tomas de 8 a 12 s (spec 010, D-4)
 
 
 class TakeNotFound(Exception):
@@ -67,22 +68,29 @@ def save_take(profile: str, style: str, data: bytes) -> int:
 
 
 def choose(profile: str, style: str, take: int) -> None:
-    """Hace de la toma la referencia del estilo: la copia a `<estilo>.wav` y escribe el guion como `<estilo>.txt`.
-    La referencia que se reemplaza pasa a `takes/`."""
-    source = profiles.takes_dir(profile, _kit_style(style)) / f'{take}.wav'
+    """Hace de la toma la referencia del estilo: la copia a `<estilo>.wav` y escribe su transcripción como
+    `<estilo>.txt`: la de `<n>.txt` (una toma importada, spec 047) o, si no hay, el guion del kit. La referencia que se
+    reemplaza pasa a `takes/` con su `.txt`."""
+    folder = profiles.takes_dir(profile, _kit_style(style))
+    source = folder / f'{take}.wav'
     if not source.is_file():
         raise TakeNotFound(f'{profile}/{style}/{take}')
     chosen = profiles.reference_for(profile, style)
+    chosen_text = profiles.reference_for(profile, style, '.txt')
     if chosen.is_file():
         number = max(list_takes(profile, style), default=0) + 1
-        shutil.move(str(chosen), str(profiles.takes_dir(profile, style) / f'{number}.wav'))
+        shutil.move(str(chosen), str(folder / f'{number}.wav'))
+        if chosen_text.is_file():
+            shutil.move(str(chosen_text), str(folder / f'{number}.txt'))
     shutil.copy2(source, chosen)
-    profiles.reference_for(profile, style, '.txt').write_text(recording_kit.plain_text(style), encoding='utf-8')
+    transcript = source.with_suffix('.txt')
+    text = transcript.read_text(encoding='utf-8') if transcript.is_file() else recording_kit.plain_text(style)
+    chosen_text.write_text(text, encoding='utf-8')
 
 
 def trash(profile: str, style: str, take: int) -> None:
-    """Mueve la toma y su chequeo a `reference/.trash/<fecha>/<perfil>/takes/<estilo>/`. Nunca borra bytes, igual que
-    borrar un perfil. La referencia elegida no cambia: es una copia de la toma."""
+    """Mueve la toma, su chequeo y su transcripción a `reference/.trash/<fecha>/<perfil>/takes/<estilo>/`. Nunca borra
+    bytes, igual que borrar un perfil. La referencia elegida no cambia: es una copia de la toma."""
     folder = profiles.takes_dir(profile, _kit_style(style))
     wav = folder / f'{take}.wav'
     if not wav.is_file():
@@ -90,6 +98,6 @@ def trash(profile: str, style: str, take: int) -> None:
     stamp = datetime.now().strftime('%Y-%m-%d-%H%M%S-%f')
     target = paths.references_dir() / profiles.TRASH / stamp / profile / 'takes' / style
     target.mkdir(parents=True)
-    for source in (wav, wav.with_suffix('.check.json')):
+    for source in (wav, wav.with_suffix('.check.json'), wav.with_suffix('.txt')):
         if source.is_file():
             shutil.move(str(source), str(target / source.name))
