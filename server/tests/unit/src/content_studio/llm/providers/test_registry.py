@@ -26,7 +26,7 @@ def test_ac6_every_provider_reports_status(fake_cli, monkeypatch, conn, tmp_path
 
     assert list(found) == ['local', 'claude', 'codex', 'agy', 'chatgpt']
     for item in found.values():
-        fixed = {'id', 'installed', 'logged_in', 'plan', 'models', 'personal_use_only', 'experimental'}
+        fixed = {'id', 'installed', 'logged_in', 'plan', 'models', 'personal_use_only', 'experimental', 'quota'}
         assert set(item) == fixed | ({'state', 'plan_usage'} if item['id'] == 'chatgpt' else set())
     assert found['codex']['personal_use_only'] is True
     assert found['claude']['plan'] == 'max'

@@ -54,6 +54,22 @@ class LlmStatus(BaseModel):
     release_in: float | None
 
 
+class QuotaWindow(BaseModel):
+    """Una ventana de uso de la suscripción (spec 058): su tipo, el porcentaje usado, cuándo se renueva y el estado."""
+
+    window: str
+    used_percent: float | None = None
+    resets_at: str | None = None
+    status: str | None = None
+
+
+class Quota(BaseModel):
+    """Lo último que se supo de la cuota y cuándo se supo."""
+
+    windows: list[QuotaWindow]
+    updated_at: str
+
+
 class LlmProvider(BaseModel):
     """Un proveedor del asistente (spec 043, D-1): instalado, sesión, plan y modelos; nunca el correo."""
 
@@ -65,6 +81,7 @@ class LlmProvider(BaseModel):
     personal_use_only: bool
     experimental: bool
     plan_usage: bool | None = None  # solo chatgpt: si aprobó usar su plan (spec 044)
+    quota: Quota | None = None  # spec 058
 
 
 class Language(BaseModel):

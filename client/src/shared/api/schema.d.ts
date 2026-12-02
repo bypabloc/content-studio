@@ -1563,7 +1563,7 @@ export interface paths {
         put?: never;
         /**
          * Start Login
-         * @description Abre el listener del callback y devuelve la URL de autorización.
+         * @description Abre el listener del callback y devuelve la URL de autorización; `new_account` para sumar otra cuenta.
          */
         post: operations["start_login_llm_chatgpt_login_post"];
         /**
@@ -1591,6 +1591,66 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chatgpt/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accounts
+         * @description La cuenta activa y las guardadas (spec 058, AC-4).
+         */
+        get: operations["accounts_llm_chatgpt_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chatgpt/accounts/{subject}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate
+         * @description Usa una cuenta guardada para todas las tareas; la activa queda guardada.
+         */
+        post: operations["activate_llm_chatgpt_accounts__subject__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chatgpt/accounts/{subject}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget
+         * @description Borra una cuenta guardada; la activa se cierra con `DELETE /llm/chatgpt/login`.
+         */
+        delete: operations["forget_llm_chatgpt_accounts__subject__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2384,6 +2444,22 @@ export interface components {
             job: components["schemas"]["Job"];
         };
         /**
+         * ChatgptAccount
+         * @description Una cuenta de ChatGPT guardada (spec 058): sin tokens.
+         */
+        ChatgptAccount: {
+            /** Subject */
+            subject: string;
+            /** Email */
+            email?: string | null;
+            /** Plan */
+            plan?: string | null;
+            /** State */
+            state?: string | null;
+            /** Active */
+            active: boolean;
+        };
+        /**
          * ChatgptStatus
          * @description El estado de la cuenta, sin tokens.
          */
@@ -2781,6 +2857,7 @@ export interface components {
             experimental: boolean;
             /** Plan Usage */
             plan_usage?: boolean | null;
+            quota?: components["schemas"]["Quota"] | null;
         };
         /**
          * LlmStatus
@@ -2981,6 +3058,30 @@ export interface components {
         QueueState: {
             /** Paused */
             paused: boolean;
+        };
+        /**
+         * Quota
+         * @description Lo último que se supo de la cuota y cuándo se supo.
+         */
+        Quota: {
+            /** Windows */
+            windows: components["schemas"]["QuotaWindow"][];
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * QuotaWindow
+         * @description Una ventana de uso de la suscripción (spec 058): su tipo, el porcentaje usado, cuándo se renueva y el estado.
+         */
+        QuotaWindow: {
+            /** Window */
+            window: string;
+            /** Used Percent */
+            used_percent?: number | null;
+            /** Resets At */
+            resets_at?: string | null;
+            /** Status */
+            status?: string | null;
         };
         /**
          * RecordingEvent
@@ -5933,7 +6034,9 @@ export interface operations {
     };
     start_login_llm_chatgpt_login_post: {
         parameters: {
-            query?: never;
+            query?: {
+                new_account?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5947,6 +6050,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoginStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5987,6 +6099,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatgptStatus"];
+                };
+            };
+        };
+    };
+    accounts_llm_chatgpt_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatgptAccount"][];
+                };
+            };
+        };
+    };
+    activate_llm_chatgpt_accounts__subject__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatgptAccount"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_llm_chatgpt_accounts__subject__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatgptAccount"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

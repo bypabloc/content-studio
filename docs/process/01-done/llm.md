@@ -27,6 +27,7 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
   - `publish`: límites por plataforma (la descripción se corta en una oración si se pasa) y capítulos de YouTube en `m:ss`, llevados al inicio de un segmento real.
 - UI: Ajustes > Asistente elige el proveedor de cada grupo de tareas y muestra una tarjeta por CLI (instalado, sesión, plan, modelo, comando para iniciar sesión y, en Codex, el aviso de uso personal); los botones de IA usan el proveedor de su tarea y, sin sesión, llevan a Ajustes (spec 043). La tarjeta «ChatGPT (con tu cuenta)» tiene «Continue with ChatGPT», el estado del login y «Cerrar sesión»; ChatGPT solo se ofrece por tarea con el uso del plan aprobado (spec 044). «Revisar con IA» (diff por párrafo), «Describir en español», herramientas del editor de subtítulos, «Publicar» en el detalle de la Biblioteca, Ajustes > Asistente e indicador en la cola. Con el asistente apagado no aparece ningún botón de IA.
 - Chat (spec 057): la sección «Asistente» guarda conversaciones (`chats`, migración 11) con un trabajo, un ítem o un texto como contexto; cada turno es un trabajo `llm.chat` del grupo `general` que manda los últimos 20 mensajes (24 000 caracteres como máximo). La respuesta puede proponer hasta tres acciones con las herramientas de contenido del MCP (narrar, música, transcribir, limpiar, convertir, motion), validadas con `build_job`; cada una se encola solo con «Ejecutar». «Seguir en el chat» abre una conversación desde el diagnóstico de un trabajo.
+- Cuota (spec 058): cada tarjeta de proveedor muestra lo último que se supo de su ventana de uso (`llm.quota.<proveedor>`): Codex con `account/rateLimits/read`, Claude con el `rate_limit_event` de `stream-json` y ChatGPT cuando se agota. Varias cuentas de ChatGPT: la activa la usan todas las tareas; las demás quedan guardadas (DPAPI) y se activan o quitan desde la tarjeta.
 - CLI: `studio llm script-review|script-audit|script-draft|music-caption|motion-props|tags|diagnose|chat`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
 
 ## Dónde vive
@@ -48,6 +49,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tras 2 min sin uso el server se apaga y suelta el turno. Antes de un trabajo de GPU (narración o música), el worker lo apaga: nunca hay dos modelos a la vez.
 
 ## Historial
+
+- 2026-12-02: cuota visible y varias cuentas de ChatGPT (spec 058); medido: Codex 2 % de la ventana de 5 horas y 1 % de la semanal; Claude informa la ventana semanal sin porcentaje.
 
 - 2026-12-02: chat del asistente con conversaciones, contexto y acciones (spec 057); medido: un turno con Claude que propuso convertir un archivo a MP3, 10 s; un turno con ChatGPT, 9 s; el segundo turno con Codex usó el historial de la conversación.
 

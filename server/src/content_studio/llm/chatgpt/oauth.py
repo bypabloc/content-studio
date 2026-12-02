@@ -176,6 +176,7 @@ def complete(conn: sqlite3.Connection, attempt: Attempt, query: dict) -> dict:
     except id_token.InvalidToken as error:
         raise OAuthError(f'id_token_{error}') from error
     record = _record(tokens, claims, client_id)
+    store.keep_previous(conn, record['subject'])  # spec 058: otra persona deja la anterior guardada
     store.save(conn, record)
     return record
 

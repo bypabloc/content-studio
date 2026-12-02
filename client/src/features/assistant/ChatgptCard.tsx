@@ -12,6 +12,10 @@ import { UIText } from '@/shared/components/atoms/UIText';
 import { UIAlert } from '@/shared/components/molecules/UIAlert';
 import { t } from '@/shared/i18n/t';
 
+import { ChatgptAccounts } from './ChatgptAccounts';
+import { QuotaLine } from './QuotaLine';
+import { useProviders } from './useAssistant';
+
 type ChatgptStatus = components['schemas']['ChatgptStatus'];
 type LoginStarted = components['schemas']['LoginStarted'];
 const POLL_MS = 2000;
@@ -34,6 +38,7 @@ export function ChatgptCard(): React.JSX.Element {
   const api = useApi();
   const queryClient = useQueryClient();
   const status = useChatgptStatus();
+  const providers = useProviders();
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['llm', 'chatgpt'] });
     void queryClient.invalidateQueries({ queryKey: ['llm', 'providers'] });
@@ -78,6 +83,8 @@ export function ChatgptCard(): React.JSX.Element {
               : t('llm.chatgpt.signed_in_no_plan', { email: account?.email ?? '' })}
           </UIText>
         ) : null}
+        {state === 'signed_in' ? <ChatgptAccounts /> : null}
+        {state === 'signed_in' ? <QuotaLine quota={providers.data?.find((item) => item.id === 'chatgpt')?.quota} /> : null}
         {state === 'signed_in' && !account?.plan_usage ? <UIAlert tone="info">{t('llm.chatgpt.no_plan_usage')}</UIAlert> : null}
         <UIStack direction="row" gap="sm" className="flex-wrap">
           {state !== 'pending' && (state !== 'signed_in' || !account?.plan_usage) ? continueButton : null}

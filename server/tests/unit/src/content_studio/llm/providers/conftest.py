@@ -59,3 +59,13 @@ def no_status_cache(monkeypatch):
     from content_studio.llm.providers import registry
 
     monkeypatch.setattr(registry, '_cache', None)
+
+
+@pytest.fixture(autouse=True)
+def quota_calls(monkeypatch):
+    """La cuota (spec 058) se anota aquí en vez de en la base del checkout."""
+    from content_studio.llm import quota
+
+    calls = []
+    monkeypatch.setattr(quota, 'remember', lambda provider, windows: calls.append((provider, windows)))
+    return calls

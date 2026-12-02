@@ -88,3 +88,37 @@ def test_ac6_logout(api, fake):
     assert out.status_code == 200 and out.json()['state'] == 'signed_out'
     assert len(fake.revoked) == 1
     assert _status(api)['state'] == 'signed_out'
+
+
+def test_ac5_accounts_activate_and_forget(api):
+    """Spec 058, AC-5: la lista trae la activa y las guardadas; activar intercambia; quitar borra; sin tokens."""
+    with closing(connection.connect(api.tmp / 'base.db')) as conn:
+        store.save(conn, {'subject': 'a', 'email': 'a@example.com', 'access_token': 'tok-a', 'state': 'signed_in'})
+        store.keep_previous(conn, 'b')
+        store.save(conn, {'subject': 'b', 'email': 'b@example.com', 'access_token': 'tok-b', 'state': 'signed_in'})
+
+    listed = api.client.get('/llm/chatgpt/accounts', headers=api.headers)
+    switched = api.client.post('/llm/chatgpt/accounts/a/activate', headers=api.headers)
+    missing = api.client.post('/llm/chatgpt/accounts/z/activate', headers=api.headers)
+    forgot = api.client.delete('/llm/chatgpt/accounts/b', headers=api.headers)
+
+    assert [(item['subject'], item['active']) for item in listed.json()] == [('b', True), ('a', False)]
+    assert 'tok-' not in listed.text
+    assert [(item['subject'], item['active']) for item in switched.json()] == [('a', True), ('b', False)]
+    assert missing.status_code == 404 and missing.json()['code'] == 'chatgpt_account_not_found'
+    assert [item['subject'] for item in forgot.json()] == ['a']
+    assert api.client.delete('/llm/chatgpt/accounts/b', headers=api.headers).status_code == 404
+
+
+def test_ac5_new_account_login_does_not_reuse_the_active(api, fake, monkeypatch):
+    """new_account=true pide un registro nuevo (sin el client_id ni el id_token de la cuenta activa)."""
+    with closing(connection.connect(api.tmp / 'base.db')) as conn:
+        store.save(
+            conn, {'subject': 'a', 'client_id': 'oaiapp_a', 'id_token': 'x', 'access_token': 't', 'state': 'signed_in'}
+        )
+
+    started = api.client.post('/llm/chatgpt/login?new_account=true', headers=api.headers)
+
+    assert started.status_code == 200
+    assert 'client_id=dynamic_agent_client' in started.json()['auth_url']
+    login.cancel()

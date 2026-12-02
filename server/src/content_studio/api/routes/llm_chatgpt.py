@@ -41,13 +41,24 @@ def _forget_status() -> None:
     registry._cache = None
 
 
+class ChatgptAccount(BaseModel):
+    """Una cuenta de ChatGPT guardada (spec 058): sin tokens."""
+
+    subject: str
+    email: str | None = None
+    plan: str | None = None
+    state: str | None = None
+    active: bool
+
+
 @router.post('/llm/chatgpt/login', response_model=LoginStarted)
-def start_login(request: Request) -> dict:
-    """Abre el listener del callback y devuelve la URL de autorización."""
+def start_login(request: Request, new_account: bool = False) -> dict:
+    """Abre el listener del callback y devuelve la URL de autorización; `new_account` para sumar otra cuenta."""
     if not dpapi.available():
         raise ApiError(503, 'chatgpt_unavailable')
     try:
-        url = login.start(request.app.state.db_path, negotiate(request.headers.get('accept-language')), _forget_status)
+        locale = negotiate(request.headers.get('accept-language'))
+        url = login.start(request.app.state.db_path, locale, _forget_status, new_account=new_account)
     except login.LoginPending as error:
         raise ApiError(409, 'chatgpt_login_pending') from error
     except (urllib.error.URLError, OSError, ValueError) as error:
@@ -71,3 +82,28 @@ def logout(conn: Conn) -> dict:
         store.clear_tokens(conn)  # sin red: se borran igual; el refresh vence solo
     _forget_status()
     return login.status(conn)
+
+
+@router.get('/llm/chatgpt/accounts', response_model=list[ChatgptAccount])
+def accounts(conn: Conn) -> list[dict]:
+    """La cuenta activa y las guardadas (spec 058, AC-4)."""
+    return store.accounts(conn) if dpapi.available() else []
+
+
+@router.post('/llm/chatgpt/accounts/{subject}/activate', response_model=list[ChatgptAccount])
+def activate(subject: str, conn: Conn) -> list[dict]:
+    """Usa una cuenta guardada para todas las tareas; la activa queda guardada."""
+    try:
+        store.switch(conn, subject)
+    except LookupError as error:
+        raise ApiError(404, 'chatgpt_account_not_found') from error
+    _forget_status()
+    return store.accounts(conn)
+
+
+@router.delete('/llm/chatgpt/accounts/{subject}', response_model=list[ChatgptAccount])
+def forget(subject: str, conn: Conn) -> list[dict]:
+    """Borra una cuenta guardada; la activa se cierra con `DELETE /llm/chatgpt/login`."""
+    if not store.forget(conn, subject):
+        raise ApiError(404, 'chatgpt_account_not_found')
+    return store.accounts(conn)

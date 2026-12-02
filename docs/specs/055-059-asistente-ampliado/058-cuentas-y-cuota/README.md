@@ -31,9 +31,9 @@ Ajustes > Asistente dice cuánto queda de la ventana de uso de Claude, Codex y C
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [cuota](fases/1-cuota/plan-tdd.md) | C1–C3 | AC-1, AC-2, AC-3 | - | PEN |
-| F2 | [cuentas](fases/2-cuentas/plan-tdd.md) | C4–C5 | AC-4, AC-5 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
+| F1 | [cuota](fases/1-cuota/plan-tdd.md) | C1–C3 | AC-1, AC-2, AC-3 | 09120cb0 | IMP |
+| F2 | [cuentas](fases/2-cuentas/plan-tdd.md) | C4–C5 | AC-4, AC-5 | 4d0db02a | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos | cierre | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

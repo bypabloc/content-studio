@@ -38,6 +38,7 @@ class Provider:
             'id': self.id,
             'personal_use_only': self.personal_use_only,
             'experimental': self.experimental,
+            'quota': None,
             **self.status(),
         }
 

@@ -11,6 +11,7 @@ import { useSetting } from '@/shared/hooks/useSetting';
 import { t } from '@/shared/i18n/t';
 
 import { providerName } from './ProviderTasks';
+import { QuotaLine } from './QuotaLine';
 import { type LlmProvider, useRefreshProviders } from './useAssistant';
 
 /** El comando que inicia sesión en cada CLI (spec 043, D-5): lo corre el usuario en su terminal. */
@@ -45,6 +46,7 @@ export function ProviderCard({ provider }: { provider: LlmProvider }): React.JSX
           {provider.installed ? <UIStatusBadge status={state.status} label={state.label} /> : null}
         </UIStack>
         {provider.plan ? <UIText variant="caption">{t('llm.provider.plan', { plan: provider.plan })}</UIText> : null}
+        <QuotaLine quota={provider.quota} />
         {provider.personal_use_only ? <UIAlert tone="info">{t('llm.provider.personal_use')}</UIAlert> : null}
         {provider.installed ? (
           <UISelect

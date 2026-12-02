@@ -109,4 +109,30 @@ def test_ac4_status_reads_plan_and_models(fake_cli, monkeypatch):
         'logged_in': True,
         'plan': 'plus',
         'models': ['gpt-a', 'gpt-b'],
+        'quota': None,
     }
+
+
+def test_ac1_status_reads_the_quota(fake_cli, monkeypatch):
+    """Spec 058, AC-1: account/rateLimits/read da la ventana de 5 horas y la semanal con su porcentaje usado."""
+    fake_cli.replies({'login': LOGGED})
+    limits = {
+        'rateLimits': {
+            'primary': {'usedPercent': 42, 'windowDurationMins': 300, 'resetsAt': 1796230800},
+            'secondary': {'usedPercent': 7, 'windowDurationMins': 10080},
+        }
+    }
+    rpc = {
+        'account/read': {'account': {'planType': 'plus'}},
+        'model/list': {'data': []},
+        'account/rateLimits/read': limits,
+    }
+    monkeypatch.setenv('FAKE_CLI_RPC', json.dumps(rpc))
+
+    found = CodexProvider(fake_cli.cmd).describe()['quota']
+
+    assert found['windows'] == [
+        {'window': 'five_hour', 'used_percent': 42.0, 'resets_at': '2026-12-02T17:00:00+00:00', 'status': None},
+        {'window': 'seven_day', 'used_percent': 7.0, 'resets_at': None, 'status': None},
+    ]
+    assert found['updated_at']

@@ -23,7 +23,7 @@ def test_ac3_isolated_command(fake_cli):
 
     seen = fake_cli.seen()[0]
     argv = seen['argv']
-    assert argv[:3] == ['-p', '--output-format', 'json']
+    assert argv[:4] == ['-p', '--output-format', 'stream-json', '--verbose']
     for flag in ['--tools', '--strict-mcp-config', '--setting-sources', '--no-session-persistence']:
         assert flag in argv
     assert argv[argv.index('--system-prompt') + 1] == 'Solo JSON.'
@@ -94,3 +94,34 @@ def test_ac3_status_reads_pretty_json(fake_cli):
     status = ClaudeProvider(fake_cli.cmd).describe()
 
     assert status['logged_in'] is True and status['plan'] == 'max'
+
+
+def test_ac2_stream_json_saves_the_quota(fake_cli, quota_calls):
+    """Spec 058, AC-2: el último rate_limit_event queda como cuota y la respuesta es la línea result."""
+    events = [
+        {'type': 'system', 'subtype': 'init'},
+        {
+            'type': 'rate_limit_event',
+            'rate_limit_info': {'status': 'allowed', 'resetsAt': 1796230800, 'rateLimitType': 'five_hour'},
+        },
+        {'type': 'assistant', 'message': {}},
+        {'type': 'result', 'is_error': False, 'structured_output': {'cues': []}},
+    ]
+    fake_cli.reply('\n'.join(json.dumps(event) for event in events))
+
+    answer = ClaudeProvider(fake_cli.cmd).send(MESSAGES, SCHEMA, None)
+
+    assert json.loads(answer) == {'cues': []}
+    assert quota_calls == [
+        (
+            'claude',
+            [
+                {
+                    'window': 'five_hour',
+                    'used_percent': None,
+                    'resets_at': '2026-12-02T17:00:00+00:00',
+                    'status': 'allowed',
+                }
+            ],
+        )
+    ]
