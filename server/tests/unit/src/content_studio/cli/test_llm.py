@@ -91,3 +91,11 @@ def test_ac9_providers_subcommand(tmp_path, monkeypatch, capsys):
     assert code == 0 and len(out.splitlines()) == 1
     assert [item['id'] for item in json.loads(out)] == ['local', 'claude', 'codex', 'agy']
     assert seen['refresh'] is True
+
+
+def test_ac6_script_audit_and_diagnose():
+    """Spec 055, AC-6: script-audit con --text o --file y --style; diagnose con el id del trabajo."""
+    args = build_parser().parse_args(['llm', 'script-audit', '--text', 'Hola.', '--style', 'friendly'])
+    assert llm.params(args) == ('llm.script_audit', {'text': 'Hola.', 'style': 'friendly'})
+    args = build_parser().parse_args(['llm', 'diagnose', '12', '--provider', 'claude'])
+    assert llm.params(args) == ('llm.job_diagnose', {'job_id': 12, 'provider': 'claude'})

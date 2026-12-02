@@ -488,6 +488,7 @@
   "error.job_not_a_take": "El trabajo {job_id} no es una toma terminada de narración.",
   "error.job_not_clean": "El trabajo {job_id} no es un análisis del limpiador.",
   "error.job_not_done": "El trabajo {job_id} todavía no terminó.",
+  "error.job_not_failed": "El trabajo {job_id} no terminó con error: no hay nada que diagnosticar.",
   "error.job_not_found": "No existe el trabajo {job_id}.",
   "error.job_not_music_tracks": "El trabajo {job_id} no es un trabajo de música terminado con pistas.",
   "error.job_pending": "No se puede repetir el trabajo {job_id} hasta que termine.",

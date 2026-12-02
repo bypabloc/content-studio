@@ -488,6 +488,7 @@
   "error.job_not_a_take": "Job {job_id} is not a finished narration take.",
   "error.job_not_clean": "Job {job_id} is not a cut analysis.",
   "error.job_not_done": "Job {job_id} has not finished yet.",
+  "error.job_not_failed": "Job {job_id} did not fail: there is nothing to diagnose.",
   "error.job_not_found": "Job {job_id} does not exist.",
   "error.job_not_music_tracks": "Job {job_id} is not a finished music job with tracks.",
   "error.job_pending": "Job {job_id} cannot be repeated until it finishes.",
