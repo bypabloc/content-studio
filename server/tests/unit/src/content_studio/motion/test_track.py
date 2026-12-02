@@ -76,3 +76,7 @@ def test_ac2_beat_text_missing():
 
 def test_normal_drops_case_accents_and_punctuation():
     assert track.normal(' Motión,') == 'motion'
+
+
+def test_no_beats_is_an_empty_list():
+    assert track.beats(track.words(PAYLOAD), [], fps=30, end_frame=99) == []

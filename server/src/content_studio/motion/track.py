@@ -93,7 +93,6 @@ def beats(items: list[dict], requested: list[dict], fps: float, end_frame: int) 
         at = round(items[index]['start'] * fps)
         placed.append({'at': at, 'until': 0, 'component': beat['component'], 'props': beat.get('props', {})})
     placed.sort(key=lambda beat: beat['at'])
-    return [
-        {**beat, 'until': following['at'] if following else end_frame}
-        for beat, following in zip(placed, [*placed[1:], None], strict=True)
-    ]
+    for beat, following in zip(placed, [*placed[1:], None], strict=False):
+        beat['until'] = following['at'] if following else end_frame
+    return placed

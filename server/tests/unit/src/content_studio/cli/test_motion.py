@@ -75,3 +75,17 @@ def test_pick_prints_one_json_per_point(monkeypatch, capsys):
 def test_compare_without_analysis_exits_2(tmp_path, capsys):
     assert main(['motion', 'compare', str(tmp_path), str(tmp_path)]) == 2
     assert str(tmp_path) in capsys.readouterr().err
+
+
+def test_render_passes_the_media_flags(sent, tmp_path):
+    args = ['motion', 'render', '--composition', 'violet-night-narrated', '--narration', 'v.wav', '--words', 'w.json']
+
+    assert main([*args, '--music', 'm.wav', '--music-volume', '0.3']) == 0
+
+    assert sent[0][1] == {
+        'composition': 'violet-night-narrated',
+        'narration': 'v.wav',
+        'words': 'w.json',
+        'music': 'm.wav',
+        'music_volume': 0.3,
+    }

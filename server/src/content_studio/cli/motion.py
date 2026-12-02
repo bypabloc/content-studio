@@ -22,6 +22,10 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
     render.add_argument('--composition', required=True, help='composition id from studio motion list')
     render.add_argument('--format', help='output format: 9x16, 4x5, 1x1 or 16x9 (default: the first one)')
     render.add_argument('--props', type=Path, help='JSON file with an object of composition props')
+    render.add_argument('--narration', type=Path, help='narration audio (studio narration tts)')
+    render.add_argument('--words', type=Path, help='word timings JSON of the narration (transcribe job)')
+    render.add_argument('--music', type=Path, help='instrumental music (studio music)')
+    render.add_argument('--music-volume', type=float, help='music volume from 0 to 1 (default 0.18)')
     actions.add_parser('list', help='compositions, theme, formats and duration, one JSON per line')
     analyze = actions.add_parser('analyze', parents=[db_flag], help='measure a reference video into out/motion/')
     analyze.add_argument('input', type=Path, help='reference video (it is only read)')
@@ -74,6 +78,11 @@ def run(args: argparse.Namespace) -> int:
     params: dict = {'composition': args.composition}
     if args.format:
         params['format'] = args.format
+    for key in ('narration', 'words', 'music'):
+        if getattr(args, key):
+            params[key] = str(getattr(args, key))
+    if args.music_volume is not None:
+        params['music_volume'] = args.music_volume
     if args.props:
         try:
             params['props'] = json.loads(args.props.read_text(encoding='utf-8'))
