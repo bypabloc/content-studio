@@ -31,9 +31,9 @@ Tres tareas que crean en vez de corregir: «Escribir con IA» arma un guion que 
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [server](fases/1-server/plan-tdd.md) | C1–C3 | AC-1, AC-2, AC-3 | - | PEN |
-| F2 | [client](fases/2-client/plan-tdd.md) | C4–C6 | AC-4, AC-5, AC-6 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
+| F1 | [server](fases/1-server/plan-tdd.md) | C1–C3 | AC-1, AC-2, AC-3 | 9b48d9fa | IMP |
+| F2 | [client](fases/2-client/plan-tdd.md) | C4–C6 | AC-4, AC-5, AC-6 | bacb2474 | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos | cierre | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

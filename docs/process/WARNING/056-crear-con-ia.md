@@ -1,0 +1,9 @@
+# 056: crear con IA valida el guion con el linter y solo llena textos de motion
+
+- **Contexto**: tres tareas que crean contenido (guion desde un tema, textos de una composición de motion y etiquetas de la biblioteca). Había que decidir cómo validar lo que el modelo inventa.
+- **Elegida**: `script_draft` (grupo `script`) rechaza un guion con cifras o con una duración estimada fuera de ±35 % de la pedida, y reintenta una vez con el motivo y las palabras que caben. `motion_props` (grupo `script`) pide solo las props de texto y las listas de textos del esquema de la composición, con sus límites; las demás quedan como estaban. `library_tags` (grupo `general`) propone de 1 a 6 etiquetas, reusa la grafía de las existentes y quita las que el ítem ya tiene. El guion generado reemplaza el del editor solo con «Usar este guion» (con confirmación si había texto). CLI: `studio llm script-draft`, `motion-props` y `tags`. Código de error nuevo `invalid_draft_duration`.
+- **Descartadas**: aceptar cualquier texto (las cifras rompen la narración); pasar el esquema completo de motion (`schema.strict` no admite objetos libres como `beats[].props`); crear siempre etiquetas nuevas (duplicaría «Tutorial» y «tutorial»).
+- **Cómo revertir**: quitar `script_draft`, `motion_props` y `library_tags` de `TASKS` y `GROUPS`, y los componentes `ScriptDraft`, `MotionFill` y `TagSuggestions`.
+- **Cómo comprobarla**: `uv run studio llm script-draft --provider chatgpt --topic "ordenar el escritorio" --duration 60` y `uv run studio llm motion-props --provider claude --composition violet-night-catalog --text "Un video sobre café"`.
+- **Verificación**: corridas reales con ChatGPT (guion), Claude (motion y etiquetas, estas sobre una base temporal porque la biblioteca del equipo está vacía) y los e2e; el `app-check` va en la spec 059.
+- **Pendiente**: ninguno.

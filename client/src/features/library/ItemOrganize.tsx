@@ -11,6 +11,7 @@ import { UISelect } from '@/shared/components/molecules/UISelect';
 import { toast } from '@/shared/components/molecules/UIToast';
 import { t } from '@/shared/i18n/t';
 
+import { TagSuggestions } from './TagSuggestions';
 import type { LibraryItem } from './types';
 import { useProjects } from './useLibrary';
 
@@ -60,6 +61,7 @@ export function ItemOrganize({ item }: { item: LibraryItem }): React.JSX.Element
           {t('library.tags.add')}
         </UIButton>
       </UIStack>
+      <TagSuggestions itemId={item.id} />
       {list.length > 0 ? (
         <UISelect
           label={t('library.projects.add')}

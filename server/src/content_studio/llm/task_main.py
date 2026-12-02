@@ -19,9 +19,12 @@ from content_studio.llm import client, models
 from content_studio.llm.providers import registry
 from content_studio.llm.tasks import (
     job_diagnose,
+    library_tags,
+    motion_props,
     music_caption,
     publish,
     script_audit,
+    script_draft,
     script_review,
     subtitles_correct,
     subtitles_keywords,
@@ -37,6 +40,9 @@ TASKS = {
     'publish': publish,
     'script_audit': script_audit,
     'job_diagnose': job_diagnose,
+    'script_draft': script_draft,
+    'motion_props': motion_props,
+    'library_tags': library_tags,
 }
 EXIT_CODES = {
     'llm_invalid_output': 30,

@@ -99,3 +99,12 @@ def test_ac6_script_audit_and_diagnose():
     assert llm.params(args) == ('llm.script_audit', {'text': 'Hola.', 'style': 'friendly'})
     args = build_parser().parse_args(['llm', 'diagnose', '12', '--provider', 'claude'])
     assert llm.params(args) == ('llm.job_diagnose', {'job_id': 12, 'provider': 'claude'})
+
+
+def test_spec056_draft_motion_and_tags():
+    """Spec 056: script-draft (tema, duración, notas y estilo), motion-props y tags con el id del ítem."""
+    args = build_parser().parse_args(['llm', 'script-draft', '--topic', 'café', '--duration', '90', '--notes', 'corto'])
+    assert llm.params(args) == ('llm.script_draft', {'topic': 'café', 'duration': 90, 'notes': 'corto'})
+    args = build_parser().parse_args(['llm', 'motion-props', '--composition', 'demo', '--text', 'Un video'])
+    assert llm.params(args) == ('llm.motion_props', {'composition': 'demo', 'text': 'Un video'})
+    assert llm.params(build_parser().parse_args(['llm', 'tags', '7'])) == ('llm.library_tags', {'item_id': 7})

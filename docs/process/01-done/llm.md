@@ -21,9 +21,12 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
   - `subtitles_translate` (la pista se exporta como `<id>-<nombre>.<idioma>.srt` y se elige en el selector «Pista»), `subtitles_correct` (glosario, conserva los tiempos) y `subtitles_keywords` (la palabra manda sobre el índice y debe tener contenido).
   - `script_audit` (spec 055): nota de 1 a 10, gancho y hallazgos por párrafo (gancho, claridad, ritmo, estructura, afirmaciones, duración, tono); la duración la calcula `script_lint`.
   - `job_diagnose` (spec 055, grupo `general`): causa, pasos y si reintentar sirve, con el error y las últimas 200 líneas del log del trabajo.
+  - `script_draft` (spec 056): guion desde un tema y una duración (15–600 s), sin cifras y a ±35 % de la duración pedida, medido con `script_lint`.
+  - `motion_props` (spec 056): los textos de una composición de motion (solo props de texto y listas de textos de su esquema).
+  - `library_tags` (spec 056, grupo `general`): de 1 a 6 etiquetas y un título para un ítem, con la grafía de las etiquetas existentes.
   - `publish`: límites por plataforma (la descripción se corta en una oración si se pasa) y capítulos de YouTube en `m:ss`, llevados al inicio de un segmento real.
 - UI: Ajustes > Asistente elige el proveedor de cada grupo de tareas y muestra una tarjeta por CLI (instalado, sesión, plan, modelo, comando para iniciar sesión y, en Codex, el aviso de uso personal); los botones de IA usan el proveedor de su tarea y, sin sesión, llevan a Ajustes (spec 043). La tarjeta «ChatGPT (con tu cuenta)» tiene «Continue with ChatGPT», el estado del login y «Cerrar sesión»; ChatGPT solo se ofrece por tarea con el uso del plan aprobado (spec 044). «Revisar con IA» (diff por párrafo), «Describir en español», herramientas del editor de subtítulos, «Publicar» en el detalle de la Biblioteca, Ajustes > Asistente e indicador en la cola. Con el asistente apagado no aparece ningún botón de IA.
-- CLI: `studio llm script-review|script-audit|music-caption|diagnose`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
+- CLI: `studio llm script-review|script-audit|script-draft|music-caption|motion-props|tags|diagnose`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
 
 ## Dónde vive
 
@@ -44,6 +47,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tras 2 min sin uso el server se apaga y suelta el turno. Antes de un trabajo de GPU (narración o música), el worker lo apaga: nunca hay dos modelos a la vez.
 
 ## Historial
+
+- 2026-12-02: «Escribir con IA» en Narración, «Llenar con IA» en Motion y «Sugerir etiquetas» en la Biblioteca (spec 056); medido en paralelo con ChatGPT, Claude y Codex: 11 s (un guion de 45 s pedidos salió de 50 s, sin avisos del linter).
 
 - 2026-12-02: «Auditar con IA» en Narración y «Diagnosticar» en los trabajos con error de la cola (spec 055); medido: auditar un guion de tres párrafos con ChatGPT y Claude en paralelo, 26 s; diagnosticar con ChatGPT y Codex, 17 s.
 
