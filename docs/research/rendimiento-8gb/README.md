@@ -37,14 +37,40 @@ Fuente: [README de faster-whisper](https://github.com/SYSTRAN/faster-whisper). E
 
 ROCm en Windows es una preview solo para Radeon RX 7000 y 9000. DirectML y OpenVINO tienen evidencia de la comunidad. No aplican a este equipo, y la lista de motores sigue siendo de CUDA.
 
-## 5. Propuesta para content-studio
+## 5. Medido en este equipo (2026-12-01)
+
+| Trabajo | Total del trabajo | Generación | Arranque y carga |
+| :--- | :--- | :--- | :--- |
+| Qwen3-TTS 1.7B, 2,4 s de audio, disco en frío | 61,7 s | 30,5 s | ~31 s |
+| Qwen3-TTS 1.7B, 3,7 s de audio, disco en caché | 35,8 s | 29,2 s | ~7 s |
+| ACE-Step 1.5, pista de 10 s | 109 s | ~13 s (del log: 22:03:43 a 22:03:56) | ~95 s (Python y torch, el modelo y el tokenizer del LM: 21 s) |
+| faster-whisper large-v3-turbo, 22,9 s de audio (proceso completo) | 8,8 s | — | — |
+| faster-whisper large-v3-turbo, 5,3 min de audio (proceso completo) | 12,6 s | — | — |
+
+**`faster-qwen3-tts` 0.5.4 (CUDA graphs), en un venv aparte** (`tmp/qwen-fast/`, torch 2.11 cu128, `transformers==5.15.1`; con 5.24.1 falla al cargar con `property 'upsample' … has no setter`), con la voz libre `yesid`:
+
+| Texto | Generación | Audio | RTF |
+| :--- | :--- | :--- | :--- |
+| 1.º (captura los grafos) | 5,7 s | 2,48 s | 2,3 |
+| 2.º | 2,2 s | 3,92 s | 0,56 |
+| 3.º | 2,8 s | 5,04 s | 0,55 |
+
+Carga del modelo: 63 s la primera vez. VRAM pico: 4,5 GiB. Whisper transcribió los tres textos sin errores y el espectrograma no muestra cortes, clipping ni artefactos. Para escuchar: `out/narration/qwen-fast/fast-*.wav` en el checkout principal (sin masterizar, de -17 a -19 LUFS).
+
+**Lecturas**:
+
+* **Qwen3-TTS**: lo que pesa es la generación (un RTF de 8 a 12 hoy) y no el arranque. Con CUDA graphs, la generación es unas 13 veces más rápida.
+* **ACE-Step**: lo que pesa es el arranque. Un proceso que conserve el modelo cargado ahorraría ~95 s por trabajo en una cola de pistas.
+* **faster-whisper**: ya es rápido (~25 veces el tiempo real); `BatchedInferencePipeline` no tiene prioridad.
+
+## 6. Propuesta para content-studio
 
 | Prioridad | Qué | Estado |
 | :--- | :--- | :--- |
-| 1 | **Tiempos por fase en el log de cada trabajo** (importar, cargar el modelo, generar, total, VRAM pico) como línea base | Spec |
-| 2 | **faster-whisper con `BatchedInferencePipeline`** en transcripción, limpiador y evaluación, con el mismo texto y tiempos de palabra | Spec |
-| 3 | **Qwen3-TTS con CUDA graphs** (`faster-qwen3-tts`), medido contra el actual: RTF, VRAM, WER y escucha | Spec |
-| 4 | Worker persistente por motor, solo si la medición de la prioridad 1 muestra que el arranque pesa | [02-next](../../process/02-next/README.md) |
+| 1 | Tiempos por fase como línea base | Hecho a mano en §5; el log ya da la generación y la VRAM pico |
+| 2 | faster-whisper con `BatchedInferencePipeline` | Baja prioridad: 5,3 min en 12,6 s (§5) |
+| 3 | **Qwen3-TTS con CUDA graphs** (`faster-qwen3-tts`) | Medido en §5 (13 veces más rápido). Cambiar el motor espera la decisión del usuario: [WARNING](../../process/WARNING/qwen-cuda-graphs.md) |
+| 4 | **Worker persistente por motor**: en ACE-Step el arranque es ~88 % del trabajo | [02-next/10](../../process/02-next/10-worker-persistente.md), con prioridad |
 | 5 | `torch.compile` con `triton-windows` en ACE-Step | [02-next](../../process/02-next/README.md) |
 
 ## Fuentes
