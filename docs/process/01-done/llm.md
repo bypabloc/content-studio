@@ -50,6 +50,8 @@ Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tra
 
 ## Historial
 
+- 2026-12-02: verificación integral del lote 055–058 (spec 059): 17 de 18 combinaciones de tarea y proveedor terminaron con Claude, Codex y ChatGPT (entre 10 y 37 s; falta `library_tags` con ChatGPT porque la biblioteca del equipo está vacía). El modelo local auditó un guion en 26 s con la carga. `app-check` real (escenario `059-asistente`): escribir con IA, auditar y chatear con Claude, y la cuota de Claude y de Codex en Ajustes, en 97 s.
+
 - 2026-12-02: cuota visible y varias cuentas de ChatGPT (spec 058); medido: Codex 2 % de la ventana de 5 horas y 1 % de la semanal; Claude informa la ventana semanal sin porcentaje.
 
 - 2026-12-02: chat del asistente con conversaciones, contexto y acciones (spec 057); medido: un turno con Claude que propuso convertir un archivo a MP3, 10 s; un turno con ChatGPT, 9 s; el segundo turno con Codex usó el historial de la conversación.

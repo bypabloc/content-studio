@@ -17,6 +17,8 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | Ficha | Qué | Cuándo | Quién |
 | :--- | :--- | :--- | :--- |
 | [058-segunda-cuenta-real](058-segunda-cuenta-real.md) | Probar «Agregar otra cuenta» y «Usar …» con una segunda cuenta real de ChatGPT | Cuando haya una segunda cuenta | Usuario |
+| [059-app-check-dialogo-convertir](059-app-check-dialogo-convertir.md) | `pickPaths` no interceptó el diálogo de Convertir en app-check: se abrió el nativo | Antes de otro escenario con archivos | Agente |
+| [059-chat-lista-contraste](059-chat-lista-contraste.md) | Lista del chat con poco contraste en oscuro y títulos largos en tres líneas | Próximo pulido de la UI | Agente |
 | [hooks-en-codex](hooks-en-codex.md) | Aprobar en `/hooks` de Codex los guards del proyecto y comprobar que bloquean (también en Antigravity) | Al usar Codex | Usuario |
 | [043-contraste-y-plural](043-contraste-y-plural.md) | Insignias verdes poco legibles en oscuro y «1 sugerencias» en la revisión del guion | Próximo pulido de la UI | Agente |
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
