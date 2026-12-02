@@ -64,3 +64,28 @@ def test_ac5_documented_function_passes(tmp_path):
     )
 
     assert run([documented])['status'] == 'pass'
+
+
+def test_bug_all_files_fit_the_windows_command_line(monkeypatch):
+    """Regresión: `test-runner --type=all` pasaba todos los .py del repo en una línea y Windows respondía
+    WinError 206 (el límite de CreateProcess es 32.767 caracteres). Ahora ruff corre por lotes."""
+    seen = []
+    monkeypatch.setattr(
+        lint.subprocess,
+        'run',
+        lambda cmd, **kwargs: seen.append(cmd) or types.SimpleNamespace(returncode=0, stdout='', stderr=''),
+    )
+    folder = paths.ROOT / 'server' / 'src' / 'content_studio'
+    files = [folder / f'modulo_con_nombre_largo_{n:04d}.py' for n in range(2000)]
+
+    assert run(files)['status'] == 'pass'
+
+    assert all(len(subprocess_line(cmd)) < 32_000 for cmd in seen)
+    checked = [arg for cmd in seen if cmd[3] == 'check' for arg in cmd if arg.endswith('.py')]
+    assert len(checked) == 2000
+
+
+def subprocess_line(cmd):
+    import subprocess
+
+    return subprocess.list2cmdline(cmd)
