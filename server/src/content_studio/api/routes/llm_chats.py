@@ -104,7 +104,7 @@ def _context(context: dict[str, Any] | None) -> dict[str, Any] | None:
     key = CONTEXT_KEYS.get(str(context.get('kind')))
     value = context.get(key) if key else None
     valid = isinstance(value, str) and value.strip() if key == 'text' else isinstance(value, int)
-    if not valid:
+    if key is None or not valid:
         raise ApiError(422, 'invalid_chat_context')
     return {'kind': context['kind'], key: value}
 
