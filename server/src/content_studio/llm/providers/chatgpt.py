@@ -18,7 +18,7 @@ from pathlib import Path
 from content_studio import paths
 from content_studio.common import dpapi
 from content_studio.db import connection
-from content_studio.llm import schema
+from content_studio.llm import quota, schema
 from content_studio.llm.chatgpt import oauth, store
 from content_studio.llm.client import LlmError
 from content_studio.llm.providers.base import DEFAULT_SYSTEM, Provider
@@ -51,7 +51,8 @@ def _error(status: int, payload: dict) -> LlmError:
     """El código de la API según el error de OpenAI (`errors-and-recovery` de la preview)."""
     error = payload.get('error') if isinstance(payload.get('error'), dict) else payload
     code = str((error or {}).get('code') or (error or {}).get('type') or '')
-    if code == 'usage_limit_exceeded' or status == 429:
+    if code in ('usage_limit_exceeded', 'subscription_sharing_usage_limit_exceeded') or status == 429:
+        quota.remember('chatgpt', [quota.window('five_hour', 100, None, 'exhausted')])  # spec 058, D-3
         return LlmError('llm_quota_exceeded')
     if code == 'user_not_eligible':
         return LlmError('llm_not_eligible')
@@ -81,6 +82,7 @@ def stream(token: str, payload: dict) -> str:
             if kind == 'response.output_text.delta':
                 parts.append(event.get('delta', ''))
             elif kind == 'response.completed':
+                quota.remember('chatgpt', [])  # respondió: la cuota ya no está agotada
                 return ''.join(parts)
             elif kind in ('response.failed', 'error'):
                 failure = (event.get('response') or {}).get('error') or event.get('error') or event

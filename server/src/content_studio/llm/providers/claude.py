@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 
+from content_studio.llm import quota
 from content_studio.llm.client import LlmError
 from content_studio.llm.providers import cli
 from content_studio.llm.providers.base import Provider, fail, json_lines, missing, split
@@ -41,7 +42,7 @@ class ClaudeProvider(Provider):
 
     def command(self, system: str, rule: dict, model: str | None) -> list[str]:
         """Los argumentos de `claude` para un pedido (el prompt va por stdin)."""
-        args = ['-p', '--output-format', 'json', *ISOLATED, '--system-prompt', system]
+        args = ['-p', '--output-format', 'stream-json', '--verbose', *ISOLATED, '--system-prompt', system]
         args += ['--json-schema', json.dumps(rule)]
         return args + (['--model', model] if model else [])
 
@@ -53,7 +54,17 @@ class ClaudeProvider(Provider):
         system, prompt = split(messages)
         done = cli.run([*prefix, *self.command(system, rule, model)], prompt)
         bodies = json_lines(done.stdout)
-        body = bodies[-1] if bodies else None
+        results = [item for item in bodies if item.get('type') == 'result']
+        body = results[-1] if results else (bodies[-1] if bodies else None)
+        limits = [item.get('rate_limit_info') or {} for item in bodies if item.get('type') == 'rate_limit_event']
+        if limits:  # spec 058, D-2: la última ventana que informó el CLI
+            info = limits[-1]
+            utilization = info.get('utilization')
+            used = utilization * 100 if isinstance(utilization, (int, float)) else None
+            quota.remember(
+                'claude',
+                [quota.window(info.get('rateLimitType'), used, quota.iso(info.get('resetsAt')), info.get('status'))],
+            )
         if body is None or body.get('is_error') or done.returncode != 0:
             raise fail(f'{(body or {}).get("result", "")}\n{done.stdout}\n{done.stderr}')
         if body.get('structured_output') is not None:

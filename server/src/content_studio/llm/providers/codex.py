@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from content_studio.llm import schema
+from content_studio.llm import quota, schema
 from content_studio.llm.client import LlmError
 from content_studio.llm.providers import cli
 from content_studio.llm.providers.base import Provider, fail, json_lines, missing, split
@@ -78,6 +78,21 @@ def _write(proc: subprocess.Popen, message: dict) -> None:
     proc.stdin.flush()  # type: ignore[union-attr]
 
 
+def limits(found: dict) -> dict | None:
+    """La cuota de `account/rateLimits/read` (spec 058, D-1): la ventana principal y la semanal, si vinieron."""
+    snapshot = (found.get('account/rateLimits/read') or {}).get('rateLimits') or {}
+    windows = [
+        quota.window(
+            quota.window_name(item.get('windowDurationMins')),
+            item.get('usedPercent'),
+            quota.iso(item.get('resetsAt')),
+        )
+        for item in (snapshot.get(key) for key in ('primary', 'secondary'))
+        if isinstance(item, dict)
+    ]
+    return {'windows': windows, 'updated_at': quota.utc_now()} if windows else None
+
+
 class CodexProvider(Provider):
     """`codex exec --json` con `--output-schema` estricto; la sesión la inicia el usuario con `codex login`."""
 
@@ -133,9 +148,11 @@ class CodexProvider(Provider):
             return {'installed': True, 'logged_in': None, 'plan': None, 'models': []}
         if not logged:
             return {'installed': True, 'logged_in': False, 'plan': None, 'models': []}
-        found = _rpc(prefix, [('account/read', {'refreshToken': False}), ('model/list', {})])
+        calls = [('account/read', {'refreshToken': False}), ('model/list', {}), ('account/rateLimits/read', {})]
+        found = _rpc(prefix, calls)
         account = (found.get('account/read') or {}).get('account') or {}
         listed = (found.get('model/list') or {}).get('data') or []
         names = [item.get('id') or item.get('model') for item in listed if isinstance(item, dict)]
         plan = account.get('planType')
-        return {'installed': True, 'logged_in': True, 'plan': plan, 'models': [name for name in names if name]}
+        models = [name for name in names if name]
+        return {'installed': True, 'logged_in': True, 'plan': plan, 'models': models, 'quota': limits(found)}

@@ -2781,6 +2781,7 @@ export interface components {
             experimental: boolean;
             /** Plan Usage */
             plan_usage?: boolean | null;
+            quota?: components["schemas"]["Quota"] | null;
         };
         /**
          * LlmStatus
@@ -2981,6 +2982,30 @@ export interface components {
         QueueState: {
             /** Paused */
             paused: boolean;
+        };
+        /**
+         * Quota
+         * @description Lo último que se supo de la cuota y cuándo se supo.
+         */
+        Quota: {
+            /** Windows */
+            windows: components["schemas"]["QuotaWindow"][];
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * QuotaWindow
+         * @description Una ventana de uso de la suscripción (spec 058): su tipo, el porcentaje usado, cuándo se renueva y el estado.
+         */
+        QuotaWindow: {
+            /** Window */
+            window: string;
+            /** Used Percent */
+            used_percent?: number | null;
+            /** Resets At */
+            resets_at?: string | null;
+            /** Status */
+            status?: string | null;
         };
         /**
          * RecordingEvent

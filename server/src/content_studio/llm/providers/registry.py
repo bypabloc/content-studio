@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from content_studio.db import settings
-from content_studio.llm import models
+from content_studio.llm import models, quota
 from content_studio.llm.providers.agy import AgyProvider
 from content_studio.llm.providers.base import Provider
 from content_studio.llm.providers.chatgpt import ChatgptProvider
@@ -75,6 +75,8 @@ def status_all(conn: sqlite3.Connection, root: Path, refresh: bool = False) -> l
             provider = ChatgptProvider(conn)  # su estado es el registro de esta base, no un CLI
         else:
             provider = kind()  # type: ignore[call-arg]
-        found.append(provider.describe())
+        described = provider.describe()
+        described['quota'] = described.get('quota') or quota.load(conn, name)  # spec 058: Claude y ChatGPT, guardada
+        found.append(described)
     _cache = (time.monotonic(), found)
     return found

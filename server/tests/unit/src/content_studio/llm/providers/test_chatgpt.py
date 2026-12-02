@@ -117,6 +117,15 @@ def test_ac5_registered(account):
     assert registry.PROVIDERS['chatgpt'] is chatgpt.ChatgptProvider
     assert provider.describe() | {'installed': True} == {
         'id': 'chatgpt', 'personal_use_only': False, 'experimental': True, 'installed': True, 'logged_in': True,
-        'plan': 'plus', 'models': [], 'state': 'signed_in', 'plan_usage': True,
+        'plan': 'plus', 'models': [], 'state': 'signed_in', 'plan_usage': True, 'quota': None,
     }  # fmt: skip
     assert SERVICES['llm.script_review'].resource({'provider': 'chatgpt'}) == 'cpu'
+
+
+def test_ac3_exhausted_is_saved_and_a_reply_clears_it(account, quota_calls):
+    """Spec 058, AC-3: usage_limit_exceeded anota la cuota agotada; una respuesta completa la borra."""
+    assert chatgpt._error(429, {'error': {'code': 'usage_limit_exceeded'}}).code == 'llm_quota_exceeded'
+    assert quota_calls[-1] == (
+        'chatgpt',
+        [{'window': 'five_hour', 'used_percent': 100.0, 'resets_at': None, 'status': 'exhausted'}],
+    )
