@@ -32,8 +32,8 @@ Dos tareas nuevas del asistente: «Auditar con IA» da un informe del guion (gan
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | F1 | [server](fases/1-server/plan-tdd.md) | C1–C4 | AC-1, AC-2, AC-3, AC-6 | bf6b327b | IMP |
-| F2 | [client](fases/2-client/plan-tdd.md) | C5–C6 | AC-4, AC-5 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
+| F2 | [client](fases/2-client/plan-tdd.md) | C5–C6 | AC-4, AC-5 | 05506d78 | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos | cierre | IMP |
 
 ## Decisiones cerradas (no reabrir)
 
@@ -56,8 +56,8 @@ Dos tareas nuevas del asistente: «Auditar con IA» da un informe del guion (gan
 | AC-1 | F1 | C1 | `server/tests/unit/src/content_studio/llm/tasks/test_script_audit.py::test_ac1_*` | `studio llm script-audit` con un proveedor real |
 | AC-2 | F1 | C2 | `server/tests/unit/src/content_studio/llm/tasks/test_job_diagnose.py::test_ac2_*` | `studio llm diagnose` sobre un trabajo fallido real |
 | AC-3 | F1 | C3 | `server/tests/unit/src/content_studio/llm/providers/test_registry.py::test_ac3_*` | solo pytest |
-| AC-4 | F2 | C5 | `tests/e2e/narration/happy-script-audit.e2e.ts` | app-check |
-| AC-5 | F2 | C6 | `tests/e2e/queue/happy-job-diagnose.e2e.ts` | app-check |
+| AC-4 | F2 | C5 | `tests/e2e/narration/happy-script-audit.e2e.ts` | app-check en la spec 059 |
+| AC-5 | F2 | C6 | `tests/e2e/queue/happy-job-diagnose.e2e.ts` | app-check en la spec 059 |
 | AC-6 | F1 | C4 | `server/tests/unit/src/content_studio/cli/test_llm.py::test_ac6_*` | `--help` y un caso real |
 
 ## WARNING y PENDING
