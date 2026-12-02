@@ -9,6 +9,8 @@ EXPECTED = (
     'studio_transcribe',
     'studio_clean_silences',
     'studio_convert_media',
+    'studio_motion_compositions',
+    'studio_render_motion',
     'studio_submit_job',
     'studio_get_job',
     'studio_wait_job',
@@ -18,7 +20,7 @@ EXPECTED = (
 ADMIN_WORDS = ('engine', 'storage', 'setting', 'fs', 'trash', 'install', 'uninstall', 'delete', 'remove')
 
 
-def test_ac1_eleven_tools_with_schemas_and_no_admin():
+def test_ac1_tools_with_schemas_and_no_admin():
     assert catalog.TOOL_NAMES == EXPECTED
     for tool in catalog.TOOLS:
         assert tool.input_schema['type'] == 'object'
@@ -29,10 +31,34 @@ def test_ac1_eleven_tools_with_schemas_and_no_admin():
 def test_read_only_and_destructive_annotations_match_02():
     assert {tool.name for tool in catalog.TOOLS if tool.read_only} == {
         'studio_capabilities',
+        'studio_motion_compositions',
         'studio_get_job',
         'studio_wait_job',
     }
     assert {tool.name for tool in catalog.TOOLS if tool.destructive} == {'studio_cancel_job'}
+
+
+def test_ac1_motion_tools_spec_052():
+    """Spec 052, AC-1: la lista sin entrada y el render con la composición obligatoria y los medios de 050."""
+    tools = {tool.name: tool for tool in catalog.TOOLS}
+    compositions, render = tools['studio_motion_compositions'], tools['studio_render_motion']
+    assert compositions.input_schema['properties'] == {}
+    assert set(compositions.output_schema['properties']) == {'engine_ready', 'compositions'}
+    assert render.input_schema['required'] == ['composition']
+    assert set(render.input_schema['properties']) == {
+        'composition',
+        'format',
+        'props',
+        'narration_path',
+        'words_path',
+        'music_path',
+        'music_volume',
+    }
+    assert render.input_schema['properties']['props']['type'] == 'object'
+    assert render.output_schema is catalog.JOB
+    assert not render.read_only
+    for tool in (compositions, render):
+        assert tool.description.isascii()
 
 
 def _type_lists(node):

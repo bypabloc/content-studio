@@ -21,12 +21,13 @@ Videos de motion graphics hechos con código (Remotion): títulos que entran pal
 - Sección **Motion** de la app (grupo Generar): elige la composición y el formato, arma las props desde el esquema de `catalog.json` (texto, número, interruptor, opciones, lista de textos y JSON para lo anidado) y toma narración, palabras y música del historial o de un archivo. «Vista previa» encola `motion.still` (los cuadros 0, mitad y final −45 como PNG a la resolución final) y «Renderizar» encola `motion.render` y muestra el video. Sin Remotion, un aviso lleva a Motores, que pide aceptar su licencia antes de instalar.
 - `GET /motion/compositions` devuelve el catálogo y `engine_ready`, también sin el motor. `motion.still` (CPU) valida los cuadros contra la duración real (`invalid_still_frames`).
 - El bundle de webpack se guarda en `<motor>/motion/cache/bundle-<clave>/` (sha256 de `server/motion/src/` y del lock) y se reutiliza mientras no cambien: medido el 2026-12-02, el primer `motion.still` tardó 89,5 s y el segundo 16,8 s.
+- Por MCP: `studio_motion_compositions` (solo lectura) lista el catálogo y `studio_render_motion` encola `motion.render` con la composición, el formato, las props y los medios (`narration_path`, `words_path`, `music_path`, `music_volume`); se espera con `studio_wait_job`. `studio_submit_job` también acepta `motion.render`.
 - Las reglas del código de animación (sin `Math.random`, CSS animado, timers ni hex fuera de `tokens.ts`) las exige `tests/validators/test_motion_sources.py`.
 
 ## Dónde vive
 
 - Proyecto Remotion: `server/motion/` (`src/`, `scripts/render.mjs`, `scripts/catalog.mjs`, `catalog.json`).
-- Server: `server/src/content_studio/motion/` (`catalog`, `engine`, `sfx`, `track`, `bundle_cache`, `render_main`; y para el análisis `palette`, `cuts`, `audio_events`, `sheets`, `pick`, `compare`, `style_card`, `analyze_main`), `services/motion_render.py`, `services/motion_still.py`, `services/motion_analyze.py`, `api/routes/motion.py`, `cli/motion.py`, `cli/engines.py` y la receta `engines/recipes/remotion.json`.
+- Server: `server/src/content_studio/motion/` (`catalog`, `engine`, `sfx`, `track`, `bundle_cache`, `render_main`; y para el análisis `palette`, `cuts`, `audio_events`, `sheets`, `pick`, `compare`, `style_card`, `analyze_main`), `services/motion_render.py`, `services/motion_still.py`, `services/motion_analyze.py`, `api/routes/motion.py`, `mcp_server/catalog.py` y `tools.py`, `cli/motion.py`, `cli/engines.py` y la receta `engines/recipes/remotion.json`.
 - Client: `client/src/features/motion/` (`MotionPage`, `PropsForm`, `MediaInputs`, `StillPreview`, `schemaFields`, `useMotion`) y la licencia en `features/engines/EngineCard.tsx`.
 - Agentes: regla `.agents/rules/motion.md`, la skill oficial `.agents/skills/remotion/` y `estilo-a-tema` (con su espejo en `.claude/`).
 - Pruebas: `server/tests/unit/src/content_studio/motion/`, `services/test_motion_render.py`, `cli/test_motion.py`, `cli/test_engines.py`, `tests/validators/test_motion_sources.py`, `server/tests/integration/test_motion.py` (`-m local`), `client/tests/unit/src/features/motion/`, `tests/e2e/motion/` y `tests/e2e/app-check/051-motion.check.ts`.
@@ -38,3 +39,4 @@ Videos de motion graphics hechos con código (Remotion): títulos que entran pal
 - 2026-12-02: `studio motion analyze`, `pick` y `compare`, y la skill `estilo-a-tema` (spec 049).
 - 2026-12-02: composición `violet-night-narrated` con narración, música, subtítulos y beats por palabra, a -14 LUFS (spec 050).
 - 2026-12-02: sección Motion en la app, `motion.still` con el bundle en caché, `GET /motion/compositions` y la licencia de Remotion en Motores (spec 051).
+- 2026-12-02: herramientas MCP `studio_motion_compositions` y `studio_render_motion` (spec 052).

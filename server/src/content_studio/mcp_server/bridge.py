@@ -79,6 +79,8 @@ class Bridge:
         api = self._api()
         if name == 'studio_capabilities':
             return _ok(self._capabilities(api))
+        if name == 'studio_motion_compositions':
+            return _ok(api.get('/motion/compositions'))
         if name == 'studio_get_job':
             return self._get_jobs(api, args)
         if name == 'studio_cancel_job':
