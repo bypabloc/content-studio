@@ -60,3 +60,45 @@ def test_result_reads_the_render_document(tmp_path):
     assert motion_render.result(tmp_path) is None
     (tmp_path / 'result.json').write_text('{"path": "a.mp4"}', encoding='utf-8')
     assert json.loads(motion_render.result(tmp_path)) == {'path': 'a.mp4'}
+
+
+NARRATED = {'id': 'narrated', 'fps': 30, 'formats': ['9x16'], 'requires': ['narration', 'words']}
+ITEMS = [{'word': ' Hola', 'start': 0.1, 'end': 0.4}, {'word': ' motion', 'start': 0.5, 'end': 0.9}]
+WORDS = {'segments': [{'words': ITEMS}]}
+
+
+@pytest.fixture
+def narrated(monkeypatch, tmp_path):
+    monkeypatch.setattr(motion_render.engine, 'ready', lambda: True)
+    monkeypatch.setattr(motion_render.catalog, 'find', lambda name: NARRATED if name == 'narrated' else None)
+    voice = tmp_path / 'voz.wav'
+    voice.write_bytes(b'')
+    words = tmp_path / 'words.json'
+    words.write_text(json.dumps(WORDS), encoding='utf-8')
+    empty = tmp_path / 'empty.json'
+    empty.write_text('{"segments": []}', encoding='utf-8')
+    return {'narration': str(voice), 'words': str(words), 'empty': str(empty), 'missing': str(tmp_path / 'no.wav')}
+
+
+def _codes(params):
+    return [error['code'] for error in motion_render.validate({'composition': 'narrated', **params})]
+
+
+def test_ac3_audio_params(narrated, tmp_path):
+    """AC-3: sin narración o sin palabras, un archivo que no existe, palabras sin tiempos o un volumen fuera de 0-1."""
+    voice, words = narrated['narration'], narrated['words']
+
+    assert _codes({'words': words}) == ['missing_motion_audio']
+    assert _codes({'narration': voice}) == ['missing_motion_audio']
+    assert _codes({'narration': narrated['missing'], 'words': words}) == ['input_not_found']
+    assert _codes({'narration': voice, 'words': narrated['empty']}) == ['invalid_words_file']
+    assert _codes({'narration': voice, 'words': words, 'music': voice, 'music_volume': 1.5}) == ['invalid_music_volume']
+    beats = {'beats': [{'text': 'adiós', 'component': 'Stamp', 'props': {}}]}
+    assert _codes({'narration': voice, 'words': words, 'props': beats}) == ['beat_word_not_found']
+    params = {'composition': 'narrated', 'narration': voice, 'words': words, 'music': voice, 'music_volume': 0.2}
+    assert motion_render.validate(params) == []
+
+    command = motion_render.build_command(params, tmp_path)
+
+    for flag, value in (('--narration', voice), ('--words', words), ('--music', voice), ('--music-volume', '0.2')):
+        assert command[command.index(flag) + 1] == value

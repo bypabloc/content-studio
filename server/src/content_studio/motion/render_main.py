@@ -16,12 +16,14 @@ from fractions import Fraction
 from pathlib import Path
 
 from content_studio.common import ffmpeg, progress
-from content_studio.motion import catalog, engine, sfx
+from content_studio.media import normalize
+from content_studio.motion import catalog, engine, sfx, track
 
 SCRIPT = catalog.PROJECT / 'scripts' / 'render.mjs'
 ENTRY = catalog.PROJECT / 'src' / 'index.ts'
 THEME_SFX = 'violet-night'
 FAILED = 3
+TAIL_SECONDS = 1.5  # el video dura la narración y 1,5 s más para el cierre (spec 050, AC-4)
 
 
 def _public(out_dir: Path) -> Path:
@@ -56,14 +58,38 @@ def _relay(line: str) -> None:
         print(line.rstrip(), file=sys.stderr)
 
 
-def render(composition: str, fmt: str, props: dict, out_dir: Path) -> int:
+def audio_props(public: Path, media: dict, props: dict, fps: float) -> dict:
+    """Copia narración y música a `public/media/` y suma `audio`, `captions`, `beats` y `durationInFrames`."""
+    folder = public / 'media'
+    folder.mkdir(parents=True, exist_ok=True)
+    audio: dict = {'musicVolume': media['music_volume']}
+    for key in ('narration', 'music'):
+        if media.get(key):
+            source = Path(media[key])
+            shutil.copyfile(source, folder / f'{key}{source.suffix}')
+            audio[key] = f'media/{key}{source.suffix}'
+    frames = round((ffmpeg.probe_duration(media['narration']) + TAIL_SECONDS) * fps)
+    words = track.words(json.loads(Path(media['words']).read_text(encoding='utf-8')))
+    return {
+        **props,
+        'audio': audio,
+        'durationInFrames': frames,
+        'captions': track.captions(words, fps, props.get('keywords', [])),
+        'beats': track.beats(words, props.get('beats', []), fps, frames),
+    }
+
+
+def render(composition: str, fmt: str, props: dict, out_dir: Path, media: dict | None = None) -> int:
     """Corre el render y escribe `result.json`; 0 si salió bien, 3 si Node falló."""
     out_dir.mkdir(parents=True, exist_ok=True)
     progress.emit(0, 'preparing')
     public = _public(out_dir)
+    if media and media.get('narration'):
+        props = audio_props(public, media, props, (catalog.find(composition) or {}).get('fps', 30))
     props_file = out_dir / 'props.json'
     props_file.write_text(json.dumps({**props, 'format': fmt}, ensure_ascii=False), encoding='utf-8')
-    output = out_dir / f'{composition}-{fmt}.mp4'
+    final = out_dir / f'{composition}-{fmt}.mp4'
+    output = out_dir / 'render-raw.mp4' if media and media.get('narration') else final
     command = [
         str(engine.node()),
         str(SCRIPT),
@@ -78,7 +104,11 @@ def render(composition: str, fmt: str, props: dict, out_dir: Path) -> int:
     if proc.returncode != 0 or not output.is_file():
         print(f'Remotion render failed with exit {proc.returncode}. See the lines above.', file=sys.stderr)
         return FAILED
-    document = {'path': str(output), **_measure(output)}
+    if output != final:
+        progress.emit(0.99, 'normalizing')
+        normalize.normalize(output, final, target=normalize.target_lufs('youtube'))  # -14 LUFS, copia el video
+        output.unlink(missing_ok=True)
+    document = {'path': str(final), **_measure(final)}
     (out_dir / 'result.json').write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding='utf-8')
     progress.emit(1, 'done')
     return 0
@@ -91,8 +121,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--format', required=True, choices=sorted(catalog.FORMATS))
     ap.add_argument('--props', default='{}', help='JSON object with the composition props')
     ap.add_argument('--out-dir', required=True, type=Path)
+    ap.add_argument('--narration', type=Path)
+    ap.add_argument('--words', type=Path)
+    ap.add_argument('--music', type=Path)
+    ap.add_argument('--music-volume', type=float, default=0.18)
     args = ap.parse_args(argv)
-    return render(args.composition, args.format, json.loads(args.props), args.out_dir)
+    media = {'narration': args.narration, 'words': args.words, 'music': args.music, 'music_volume': args.music_volume}
+    return render(args.composition, args.format, json.loads(args.props), args.out_dir, media)
 
 
 if __name__ == '__main__':
