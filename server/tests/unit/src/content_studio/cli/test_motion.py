@@ -45,3 +45,33 @@ def test_render_with_unreadable_props_exits_2(sent, tmp_path, capsys):
 
     assert sent == []
     assert '--props' in capsys.readouterr().err
+
+
+def test_analyze_queues_motion_analyze(sent, tmp_path):
+    video = tmp_path / 'ref.mp4'
+
+    assert main(['motion', 'analyze', str(video), '--scene-threshold', '0.2']) == 0
+
+    assert sent == [('motion.analyze', {'input': str(video), 'scene_threshold': 0.2})]
+
+
+def test_pick_out_of_frame_exits_2(monkeypatch, capsys):
+    def out(video, t, points):
+        raise motion_cli.pick.OutOfFrame(2000, 5, 1080, 1920)
+
+    monkeypatch.setattr(motion_cli.pick, 'pick', out)
+
+    assert main(['motion', 'pick', 'ref.mp4', '--at', '1', '--xy', '2000,5']) == 2
+    assert '2000,5' in capsys.readouterr().err
+
+
+def test_pick_prints_one_json_per_point(monkeypatch, capsys):
+    monkeypatch.setattr(motion_cli.pick, 'pick', lambda video, t, points: [{'t': t, 'x': 1, 'y': 2, 'hex': '#000000'}])
+
+    assert main(['motion', 'pick', 'ref.mp4', '--at', '2.5', '--xy', '1,2']) == 0
+    assert json.loads(capsys.readouterr().out) == {'t': 2.5, 'x': 1, 'y': 2, 'hex': '#000000'}
+
+
+def test_compare_without_analysis_exits_2(tmp_path, capsys):
+    assert main(['motion', 'compare', str(tmp_path), str(tmp_path)]) == 2
+    assert str(tmp_path) in capsys.readouterr().err

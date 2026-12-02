@@ -87,7 +87,11 @@ overrides:
   # Proyecto Remotion (spec 048): comentarios y textos de relleno de los temas en español, como client/.
   # Filtros de ffmpeg y términos de medición del análisis de motion (spec 049).
   - filename: 'server/**/content_studio/motion/**'
-    words: [ametadata, asetnsamples, aspectralstats, astats, kmeans, luma, rawvideo]
+    words: [ametadata, asetnsamples, aspectralstats, astats, kmeans, luma, rawvideo, ficha]
+  # La ficha de estilo que deja `studio motion analyze` es un documento en español (spec 049, D-3).
+  - filename: ['server/src/content_studio/motion/style_card.py', 'server/tests/unit/src/content_studio/motion/test_style_card.py']
+    language: en,es
+    words: [interletrado]
   - filename: 'server/motion/**'
     language: en,es
     words: [muxing, paneo, paneos, antetítulo]
