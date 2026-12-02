@@ -8,6 +8,12 @@ Una tarea por archivo, `NN-<slug>.md`, con la prioridad en el número (01 es lo 
 | [02-publicar-en-redes](02-publicar-en-redes.md) | Conectar cuentas con OAuth y publicar, medir, importar y comentar en YouTube, TikTok, Meta, LinkedIn y X |
 | [03-llm-cuota-visible](03-llm-cuota-visible.md) | Mostrar cuánto queda de la cuota de Claude y Codex en Ajustes y en la cola |
 | [04-chatgpt-varias-cuentas](04-chatgpt-varias-cuentas.md) | Elegir entre varias cuentas de ChatGPT con Sign in with ChatGPT |
+| [05-musica-loop](05-musica-loop.md) | Cortar en compás entero y repetir sin salto |
+| [06-diffrhythm-instrumental](06-diffrhythm-instrumental.md) | Segundo motor instrumental medido |
+| [07-referencia-limpia-ab](07-referencia-limpia-ab.md) | Medir si limpiar la referencia ayuda |
+| [08-doblaje-en-pt](08-doblaje-en-pt.md) | Misma voz en otro idioma |
+| [09-motores-tts-nuevos](09-motores-tts-nuevos.md) | Medir dos motores TTS nuevos |
+| [10-worker-persistente](10-worker-persistente.md) | Proceso por motor que no recarga el modelo |
 
 ## Plantilla
 
