@@ -1596,6 +1596,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/llm/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chats
+         * @description Las conversaciones, la más reciente primero.
+         */
+        get: operations["list_chats_llm_chats_get"];
+        put?: never;
+        /**
+         * Create Chat
+         * @description Crea una conversación, con un trabajo, un ítem o un texto como contexto si se pide.
+         */
+        post: operations["create_chat_llm_chats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chats/{chat_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat
+         * @description La conversación con sus mensajes.
+         */
+        get: operations["get_chat_llm_chats__chat_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Chat
+         * @description Borra la conversación.
+         */
+        delete: operations["delete_chat_llm_chats__chat_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chats/{chat_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Message
+         * @description Guarda el mensaje del usuario y encola el turno del asistente.
+         */
+        post: operations["send_message_llm_chats__chat_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/llm/chats/{chat_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Action
+         * @description Encola una acción propuesta; 409 si ya se encoló, 422 si sus argumentos ya no sirven.
+         */
+        post: operations["run_action_llm_chats__chat_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/editor/projects": {
         parameters: {
             query?: never;
@@ -2223,6 +2311,79 @@ export interface components {
             version: string;
         };
         /**
+         * Chat
+         * @description Una conversación con su contexto y sus mensajes.
+         */
+        Chat: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Context */
+            context: {
+                [key: string]: unknown;
+            } | null;
+            /** Messages */
+            messages: components["schemas"]["ChatMessage"][];
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * ChatAction
+         * @description Una acción propuesta: la herramienta, sus argumentos y si ya se encoló.
+         */
+        ChatAction: {
+            /** Tool */
+            tool: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            /** Job Id */
+            job_id?: number | null;
+        };
+        /**
+         * ChatMessage
+         * @description Un mensaje del usuario o del asistente.
+         */
+        ChatMessage: {
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+            /** At */
+            at: string;
+            /**
+             * Actions
+             * @default []
+             */
+            actions: components["schemas"]["ChatAction"][];
+        };
+        /**
+         * ChatSummary
+         * @description Una conversación en la lista.
+         */
+        ChatSummary: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * ChatTurn
+         * @description La conversación y el trabajo que encoló el pedido.
+         */
+        ChatTurn: {
+            chat: components["schemas"]["Chat"];
+            job: components["schemas"]["Job"];
+        };
+        /**
          * ChatgptStatus
          * @description El estado de la cuenta, sin tokens.
          */
@@ -2700,6 +2861,21 @@ export interface components {
             name: string;
         };
         /**
+         * NewChat
+         * @description Título (opcional: sale del primer mensaje) y contexto: `{kind: text|job|item, ...}`.
+         */
+        NewChat: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Context */
+            context?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
          * NewFolder
          * @description Cuerpo de POST /inbox/folders: la carpeta, el tipo de trabajo que hace con cada archivo y sus parámetros.
          */
@@ -2732,6 +2908,14 @@ export interface components {
             params: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * NewMessage
+         * @description El texto del usuario.
+         */
+        NewMessage: {
+            /** Content */
+            content: string;
         };
         /**
          * PauseIn
@@ -2817,6 +3001,16 @@ export interface components {
         RenameIn: {
             /** Name */
             name: string;
+        };
+        /**
+         * RunAction
+         * @description Qué acción ejecutar: el índice del mensaje y el de la acción.
+         */
+        RunAction: {
+            /** Message */
+            message: number;
+            /** Action */
+            action: number;
         };
         /**
          * ScanIn
@@ -5793,6 +5987,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatgptStatus"];
+                };
+            };
+        };
+    };
+    list_chats_llm_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSummary"][];
+                };
+            };
+        };
+    };
+    create_chat_llm_chats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewChat"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chat"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_llm_chats__chat_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chat"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_chat_llm_chats__chat_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_message_llm_chats__chat_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatTurn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_action_llm_chats__chat_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatTurn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

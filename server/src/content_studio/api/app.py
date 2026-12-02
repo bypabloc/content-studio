@@ -36,6 +36,7 @@ from content_studio.api.routes import (
     library_organize,
     llm,
     llm_chatgpt,
+    llm_chats,
     media,
     mix,
     motion,
@@ -178,6 +179,7 @@ def create_app(
     app.include_router(library_actions.router, dependencies=header_only)  # después: /library/{id} no tapa las fijas
     app.include_router(llm.router, dependencies=header_only)
     app.include_router(llm_chatgpt.router, dependencies=header_only)
+    app.include_router(llm_chats.router, dependencies=header_only)
     app.include_router(editor.router, dependencies=header_only)
     app.include_router(fs.router, dependencies=header_only)
     app.include_router(motion.router, dependencies=header_only)

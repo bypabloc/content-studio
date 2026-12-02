@@ -12,7 +12,7 @@ from typing import Any
 from content_studio import paths
 from content_studio.cli import submit
 from content_studio.common.checkout import main_checkout
-from content_studio.db import connection, jobs, schema
+from content_studio.db import chats, connection, jobs, schema
 from content_studio.llm.providers import registry
 from content_studio.messages import t
 
@@ -46,6 +46,9 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
     motion.add_argument('--text', required=True, help='what the video is about')
     tag = cmds.add_parser('tags', parents=[db_flag, model], help='suggest tags and a title for a library item')
     tag.add_argument('item_id', type=int, help='id of the library item')
+    chat = cmds.add_parser('chat', parents=[db_flag, model], help='ask the assistant in a conversation (runs here)')
+    chat.add_argument('--text', required=True, help='your message')
+    chat.add_argument('--chat', type=int, help='id of an existing conversation (default: a new one)')
     caption = cmds.add_parser(
         'music-caption', parents=[db_flag, model], help='Spanish description to an ACE-Step caption (runs here)'
     )
@@ -81,6 +84,31 @@ def params(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     return kind, found
 
 
+def chat_turn(args: argparse.Namespace) -> int:
+    """Un turno del chat: guarda el mensaje (en una conversación nueva si no viene `--chat`) y corre la respuesta."""
+    with closing(connection.connect(args.db)) as conn:
+        schema.migrate(conn)
+        chat_id = args.chat or chats.create(conn)
+        try:
+            chats.append(conn, chat_id, {'role': 'user', 'content': args.text})
+        except LookupError:
+            print(t('error.chat_not_found', chat_id=chat_id), file=sys.stderr)
+            return 2
+    values = {
+        'chat_id': chat_id,
+        **{name: getattr(args, name) for name in ('provider', 'model') if getattr(args, name)},
+    }
+    result = submit.execute('llm.chat', values, args.db, main_checkout(paths.ROOT))
+    if result is None:
+        return 2
+    if result['status'] != 'done':
+        print(json.dumps({**result, 'chat_id': chat_id}, ensure_ascii=False))
+        return 1
+    answer = json.loads((Path(result['output_dir']) / 'result.json').read_text(encoding='utf-8'))
+    print(json.dumps({'chat_id': chat_id, **answer}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def providers(args: argparse.Namespace) -> int:
     """El estado de cada proveedor en JSON, en una línea."""
     with closing(connection.connect(args.db)) as conn:
@@ -94,6 +122,8 @@ def run(args: argparse.Namespace) -> int:
     """0 con el resultado JSON; 1 si el trabajo falló (el código y su texto a stderr); 2 si el pedido no es válido."""
     if args.llm_action == 'providers':
         return providers(args)
+    if args.llm_action == 'chat':
+        return chat_turn(args)
     kind, values = params(args)
     result = submit.execute(kind, values, args.db, main_checkout(paths.ROOT))
     if result is None:
