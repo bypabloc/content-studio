@@ -33,9 +33,9 @@ Que quien no usa el CLI arme un video de motion desde la app: elige composición
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [Server](fases/1-server/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | - | PEN |
-| F2 | [Client](fases/2-client/plan-tdd.md) | C4, C5, C6 | AC-4, AC-5, AC-6 | - | PEN |
-| F3 | [e2e y app-check](fases/3-e2e/plan-tdd.md) | - | AC-7, AC-8 | - | PEN |
+| F1 | [Server](fases/1-server/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | 7d01c9ae | IMP |
+| F2 | [Client](fases/2-client/plan-tdd.md) | C4, C5, C6 | AC-4, AC-5, AC-6 | e9529f43 | IMP |
+| F3 | [e2e y app-check](fases/3-e2e/plan-tdd.md) | - | AC-7, AC-8 | 708f0456 | IMP |
 | FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
 
 ## Decisiones cerradas (no reabrir)
