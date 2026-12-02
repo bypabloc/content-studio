@@ -289,7 +289,8 @@ class Worker:
 
     def _output_dir(self, job: dict) -> Path:
         """out/<tipo>/<AAAA-MM-DD>-<id>-<slug>/ con el params.json del trabajo (spec 004, D-3)."""
-        text = str(job['params'].get('text') or job['params'].get('style') or job['kind'])
+        params = job['params']
+        text = str(params.get('text') or params.get('style') or params.get('composition') or job['kind'])
         slug = re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')[:40] or 'run'
         folder = job['kind'].split('.')[0]  # narration.regenerate sale en out/narration/, junto a sus tomas
         out_root = self.out_root if self.out_root is not None else paths.outputs_dir(self.db_path)

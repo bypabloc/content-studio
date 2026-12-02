@@ -21,6 +21,7 @@ from content_studio.cli import llm as llm_cli
 from content_studio.cli import mcp as mcp_cli
 from content_studio.cli import media as media_cli
 from content_studio.cli import mix as mix_cli
+from content_studio.cli import motion as motion_cli
 from content_studio.cli import serve, submit
 from content_studio.common import process
 from content_studio.common.checkout import main_checkout
@@ -90,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
     clean_p.add_argument('--no-edges', action='store_true', help='keep the silence at the start and at the end')
     clean_p.add_argument('--auto', action='store_true', help='render every cut without reviewing them')
     mix_cli.add_subcommand(sub, _db_flag())
+    motion_cli.add_subcommand(sub, _db_flag())
     editor_cli.add_subcommand(sub, _db_flag())
     library_cli.add_subcommand(sub, _db_flag())
     inbox_cli.add_subcommand(sub, _db_flag())
@@ -228,6 +230,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _clean(args)
     if args.command == 'mix':
         return mix_cli.run(args)
+    if args.command == 'motion':
+        return motion_cli.run(args)
     if args.command == 'editor':
         return editor_cli.run(args)
     if args.command == 'inbox':
