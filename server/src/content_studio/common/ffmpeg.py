@@ -90,7 +90,7 @@ def video_size(path: Path | str) -> tuple[int, int]:
         text=True,
         check=True,
     ).stdout.strip()
-    width, height = size.split('x')
+    width, height = size.split('x')[:2]  # un MP4 con más datos del stream deja un campo vacío al final: 1080x1920x
     return int(width), int(height)
 
 

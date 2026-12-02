@@ -184,3 +184,15 @@ def test_spec047_imported_take_is_not_referenced_with_the_kit_script(tmp_path, m
     text = profiles.reference_for(slug, 'clear', '.txt').read_text(encoding='utf-8')
     assert text == 'hoy hablamos de cine'
     assert text != recording_kit.plain_text('clear')
+
+
+def test_spec048_video_size_tolerates_a_trailing_separator(monkeypatch):
+    """ffprobe imprime `1080x1920x` para el MP4 de Remotion (un campo vacío de más): el tamaño sale igual."""
+    import subprocess
+    from types import SimpleNamespace
+
+    from content_studio.common import ffmpeg
+
+    monkeypatch.setattr(subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout='1080x1920x\r\n'))
+
+    assert ffmpeg.video_size('remotion.mp4') == (1080, 1920)
