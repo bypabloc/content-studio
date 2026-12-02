@@ -14,15 +14,16 @@ def _tables(conn) -> set[str]:
     return {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
 
 
-def test_ac1_migrate_twice_sets_version_10_and_creates_tables(tmp_path):
-    """La 10 suma los dispositivos de la red local y sus subidas (032); la 9, las carpetas de entrada (030).
-    La 8 suma `publish_path` (021); la 7, la biblioteca (020); la 6, `mix_projects` (016); la 5,
-    `subtitle_projects` (014); la 4, la caché."""
+def test_ac1_migrate_twice_sets_version_11_and_creates_tables(tmp_path):
+    """La 11 suma las conversaciones del asistente (057); la 10, los dispositivos de la red local y sus subidas
+    (032); la 9, las carpetas de entrada (030). La 8 suma `publish_path` (021); la 7, la biblioteca (020); la 6,
+    `mix_projects` (016); la 5, `subtitle_projects` (014); la 4, la caché."""
     with closing(connection.connect(tmp_path / 'base.db')) as conn:
         schema.migrate(conn)
         schema.migrate(conn)
 
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 10
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 11
+        assert 'chats' in _tables(conn)
         assert {'api_clients', 'uploads'} <= _tables(conn)
         assert 'client_id' in {row[1] for row in conn.execute('PRAGMA table_info(jobs)')}
         assert 'publish_path' in {row[1] for row in conn.execute('PRAGMA table_info(library_items)')}

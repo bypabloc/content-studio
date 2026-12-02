@@ -418,6 +418,7 @@
   "error.bad_transition": "A transição não corresponde à sobreposição de dois clipes visuais na mesma faixa.",
   "error.beat_word_not_found": "“{text}” não aparece na narração.",
   "error.burn_needs_video": "Queimar legendas precisa de um vídeo: um projeto só de áudio só pode ser exportado.",
+  "error.chat_not_found": "A conversa {chat_id} não existe.",
   "error.chatgpt_login_pending": "Já há um login em andamento.",
   "error.chatgpt_unavailable": "O login com ChatGPT só funciona no Windows.",
   "error.chatgpt_unreachable": "Não foi possível contatar a OpenAI. Verifique sua conexão e tente de novo.",

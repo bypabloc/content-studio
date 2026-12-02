@@ -155,6 +155,17 @@ MIGRATIONS = [
     );
     ALTER TABLE jobs ADD COLUMN client_id INTEGER REFERENCES api_clients(id);
     """,
+    # 11 (spec 057): conversaciones del asistente, con los mensajes en JSON.
+    """
+    CREATE TABLE chats (
+      id INTEGER PRIMARY KEY,
+      title TEXT NOT NULL,
+      context TEXT,
+      messages TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    """,
 ]
 
 

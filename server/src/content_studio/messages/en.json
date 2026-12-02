@@ -418,6 +418,7 @@
   "error.bad_transition": "The transition does not match the overlap of two visual clips on the same track.",
   "error.beat_word_not_found": "“{text}” does not appear in the narration.",
   "error.burn_needs_video": "Burning subtitles needs a video: an audio-only project can only be exported.",
+  "error.chat_not_found": "Conversation {chat_id} does not exist.",
   "error.chatgpt_login_pending": "A sign-in is already in progress.",
   "error.chatgpt_unavailable": "Sign in with ChatGPT only works on Windows.",
   "error.chatgpt_unreachable": "Could not reach OpenAI. Check your connection and try again.",

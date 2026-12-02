@@ -18,6 +18,7 @@ from content_studio.common import progress
 from content_studio.llm import client, models
 from content_studio.llm.providers import registry
 from content_studio.llm.tasks import (
+    chat,
     job_diagnose,
     library_tags,
     motion_props,
@@ -43,6 +44,7 @@ TASKS = {
     'script_draft': script_draft,
     'motion_props': motion_props,
     'library_tags': library_tags,
+    'chat': chat,
 }
 EXIT_CODES = {
     'llm_invalid_output': 30,
