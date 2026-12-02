@@ -1,0 +1,8 @@
+# 058: la cuota sale de lo que informa cada CLI y ChatGPT guarda varias cuentas con una activa
+
+- **Contexto**: `02-next/03` y `04` pedían ver la cuota y usar varias cuentas de ChatGPT. Cada proveedor informa la cuota distinto y la preview de ChatGPT no la informa salvo al agotarse.
+- **Elegida**: `llm/quota.py` guarda ventanas `{window, used_percent, resets_at, status}` en `llm.quota.<proveedor>`. Codex la da en `status` con `account/rateLimits/read` del `app-server` que ya se lanzaba. Claude pasa a `--output-format stream-json --verbose` y guarda el último `rate_limit_event` (no trae porcentaje: solo estado y renovación). ChatGPT anota «agotada» con `usage_limit_exceeded` y lo borra con la siguiente respuesta. Varias cuentas: la activa sigue en `secret.chatgpt.account` y las demás en `secret.chatgpt.saved` (DPAPI); entrar con otra persona guarda la anterior; «Usar …» intercambia y «Quitar» borra una guardada. Una cuenta para todas las tareas.
+- **Descartadas**: `claude /usage` (interactivo); estimar la cuota de ChatGPT con tokens (no hay dato oficial); una cuenta por tarea (complica `resolve` sin un caso real); guardar las cuentas fuera de DPAPI.
+- **Cómo revertir**: volver `claude.command` a `--output-format json`, quitar `account/rateLimits/read` de `CodexProvider.status` y `QuotaLine`; las cuentas guardadas se borran con `DELETE /llm/chatgpt/accounts/<subject>`.
+- **Cómo comprobarla**: `uv run studio llm providers --refresh` trae `quota` en Codex (medido el 2026-12-02: 2 % de la ventana de 5 horas, 1 % de la semanal) y en Claude después de una tarea (ventana semanal, «allowed»).
+- **Pendiente**: [058-segunda-cuenta-real](../PENDING/058-segunda-cuenta-real.md).
