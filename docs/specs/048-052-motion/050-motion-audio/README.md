@@ -35,8 +35,8 @@ Que un video de motion lleve la narración y la música que genera content-studi
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | F1 | [Pista](fases/1-pista/plan-tdd.md) | C1, C2 | AC-1, AC-2 | 1b94ad6d | IMP |
 | F2 | [Servicio](fases/2-servicio/plan-tdd.md) | C3, C4 | AC-3, AC-4 | 379c3dd9 | IMP |
-| F3 | [Composición](fases/3-composicion/plan-tdd.md) | C5 | AC-5 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-6 aquí) | - | PEN |
+| F3 | [Composición](fases/3-composicion/plan-tdd.md) | C5 | AC-5 | 26fce221 | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-6 aquí) | 26fce221 | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

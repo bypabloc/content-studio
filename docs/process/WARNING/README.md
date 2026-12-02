@@ -27,3 +27,4 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [qwen-cuda-graphs](qwen-cuda-graphs.md) | Qwen3-TTS 13 veces más rápido con `faster-qwen3-tts`; cambia el stack del motor y hay que reinstalarlo | Decidir el cambio |
 | [048-motion-base](048-motion-base.md) | Node 24.23.0 y versiones fijadas para Remotion, `studio engines` en su módulo, licencia aceptada antes de instalar y la skill oficial copiada | `main` |
 | [049-estilo-a-tema](049-estilo-a-tema.md) | Los cortes por paneo se detectan como huecos vacíos (ffmpeg `scene` no los ve); paleta con píxeles reales y fondo de sonido a -70 dB | `main` |
+| [050-motion-audio](050-motion-audio.md) | Música a 0,18 con fundidos y sin ducking, reglas de los subtítulos y normalización solo con narración: el balance lo confirma la escucha | `main` |
