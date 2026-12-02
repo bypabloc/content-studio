@@ -19,6 +19,7 @@ import { navItems } from './nav';
 
 // La página de Música solo se carga al abrirla: así el JS de arranque queda bajo el presupuesto de client/budget.json.
 const MusicPage = lazy(() => import('@/features/music/MusicPage').then((module) => ({ default: module.MusicPage })));
+const MotionPage = lazy(() => import('@/features/motion/MotionPage').then((module) => ({ default: module.MotionPage })));
 const TranscriptionPage = lazy(() => import('@/features/transcription/TranscriptionPage').then((module) => ({ default: module.TranscriptionPage })));
 const SpeakersPage = lazy(() => import('@/features/speakers/SpeakersPage').then((module) => ({ default: module.SpeakersPage })));
 const CleanerPage = lazy(() => import('@/features/cleaner/CleanerPage').then((module) => ({ default: module.CleanerPage })));
@@ -73,6 +74,11 @@ export function Shell({ version }: { version: string }) {
         {section?.id === 'music' && (
           <Suspense fallback={<UISkeleton className="h-64 w-full rounded-xl" />}>
             <MusicPage />
+          </Suspense>
+        )}
+        {section?.id === 'motion' && (
+          <Suspense fallback={<UISkeleton className="h-64 w-full rounded-xl" />}>
+            <MotionPage />
           </Suspense>
         )}
         {section?.id === 'speakers' && (

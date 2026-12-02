@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EngineCard, type EngineAction } from '@/features/engines/EngineCard';
+import { t } from '@/shared/i18n/t';
 
 const qwen = {
   engine: 'qwen-0.6b',
@@ -156,5 +157,43 @@ describe('EngineCard', () => {
     expect(screen.getByText(/3\.2 \/ 8 GB/)).toBeTruthy();
     expect(screen.queryByText(/7\.99609375/)).toBeNull();
     expect(screen.getAllByText('Externo')).toHaveLength(1);
+  });
+
+  describe('accept_license (spec 051, AC-6)', () => {
+    const remotion = {
+      ...qwen,
+      engine: 'remotion',
+      family: 'motion',
+      license: 'Remotion License',
+      accept_license: true,
+      status: 'missing',
+      owner: null,
+      cpu: true,
+      size_bytes: 0,
+      verification: null,
+    };
+
+    it('WHEN install is pressed THEN the license dialog opens; cancel does not install', () => {
+      const onAction = vi.fn();
+      render(<EngineCard engine={remotion} gpu={gpu} onAction={onAction} />);
+
+      fireEvent.click(screen.getByRole('button', { name: t('engines.action.install') }));
+
+      expect(screen.getByRole('dialog', { name: t('license.title', { engine: 'remotion' }) })).toBeTruthy();
+      expect(screen.getByText(t('license.remotion'))).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t('license.cancel') }));
+      expect(onAction).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('WHEN the license is accepted THEN the install carries the acceptance', () => {
+      const onAction = vi.fn();
+      render(<EngineCard engine={remotion} gpu={gpu} onAction={onAction} />);
+
+      fireEvent.click(screen.getByRole('button', { name: t('engines.action.install') }));
+      fireEvent.click(screen.getByRole('button', { name: t('license.accept') }));
+
+      expect(onAction).toHaveBeenCalledWith({ type: 'install', engine: 'remotion', acceptLicense: true });
+    });
   });
 });

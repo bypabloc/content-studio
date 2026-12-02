@@ -28,3 +28,4 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [048-motion-base](048-motion-base.md) | Node 24.23.0 y versiones fijadas para Remotion, `studio engines` en su módulo, licencia aceptada antes de instalar y la skill oficial copiada | `main` |
 | [049-estilo-a-tema](049-estilo-a-tema.md) | Los cortes por paneo se detectan como huecos vacíos (ffmpeg `scene` no los ve); paleta con píxeles reales y fondo de sonido a -70 dB | `main` |
 | [050-motion-audio](050-motion-audio.md) | Música a 0,18 con fundidos y sin ducking, reglas de los subtítulos y normalización solo con narración: el balance lo confirma la escucha | `main` |
+| [051-motion-ui](051-motion-ui.md) | Bundle en caché sin medios y copiado por trabajo, licencia guardada desde Motores, grupo Motion en Motores y props con su nombre del catálogo | `main` |

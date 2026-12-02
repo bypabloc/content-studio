@@ -31,6 +31,7 @@ function server(settings: Record<string, unknown>) {
     if (url.endsWith('/library/folders') || url.endsWith('/projects') || url.endsWith('/tags')) return reply([])
     if (url.endsWith('/engines')) return reply(settings.mockEngines ?? [])
     if (url.endsWith('/voices/catalog')) return reply({ voices: [] })
+    if (url.endsWith('/motion/compositions')) return reply({ engine_ready: false, compositions: [] })
     if (url.endsWith('/system')) return reply(settings.mockSystem ?? { ffmpeg: { path: 'ffmpeg.exe', version: '9.1' }, git: null, gpu: null })
     if (url.endsWith('/storage')) return reply(settings.mockStorage ?? {
       engines: 'C:/Studio/engines', outputs: 'C:/Studio/outputs',
@@ -154,6 +155,13 @@ describe('Shell [AC-7]', () => {
     renderShell()
 
     expect(await screen.findByText(t('voices.empty'))).toBeTruthy()
+  })
+
+  it('spec 051: WHEN se abre Motion sin el motor THEN la sección muestra el aviso', async () => {
+    window.location.hash = '#/motion'
+    renderShell()
+
+    expect(await screen.findByText(t('motion.engine_missing'))).toBeTruthy()
   })
 
   it('spec 014: WHEN se abre Subtítulos THEN la sección muestra su lista de proyectos', async () => {
