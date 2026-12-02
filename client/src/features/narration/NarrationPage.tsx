@@ -12,6 +12,7 @@ import { useShortcut } from '@/shared/hooks/useShortcut';
 import { t } from '@/shared/i18n/t';
 import { NarrationOptions } from './NarrationOptions';
 import { ScriptEditor } from './ScriptEditor';
+import { ScriptAudit } from './ScriptAudit';
 import { ScriptReview } from './ScriptReview';
 import { narrationParams, useNarrationChoice } from './useNarrationChoice';
 import { useScriptLint } from './useScriptLint';
@@ -80,6 +81,7 @@ export function NarrationPage() {
       <UIStack gap="lg" className="min-w-0 lg:flex-1">
         <ScriptEditor value={text} narrationStyle={choice.style} onChange={setText} onImport={importFiles} />
         <ScriptReview text={text} onChange={setText} />
+        <ScriptAudit text={text} style={choice.style} />
         {take && (
           <Suspense fallback={null}>
             <NarrationResult job={take} />

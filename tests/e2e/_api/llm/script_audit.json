@@ -1,0 +1,15 @@
+{
+  "summary": "Un guion claro; el cierre es abrupto.",
+  "score": 7,
+  "hook": "La primera oración promete algo concreto.",
+  "findings": [
+    {
+      "index": 1,
+      "kind": "pacing",
+      "severity": "warn",
+      "text": "El segundo párrafo junta dos ideas: sepáralas."
+    }
+  ],
+  "estimated_seconds": 6.2,
+  "paragraphs": 2
+}

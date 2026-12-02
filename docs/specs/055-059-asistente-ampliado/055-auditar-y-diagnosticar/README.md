@@ -31,7 +31,7 @@ Dos tareas nuevas del asistente: «Auditar con IA» da un informe del guion (gan
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [server](fases/1-server/plan-tdd.md) | C1–C4 | AC-1, AC-2, AC-3, AC-6 | - | PEN |
+| F1 | [server](fases/1-server/plan-tdd.md) | C1–C4 | AC-1, AC-2, AC-3, AC-6 | bf6b327b | IMP |
 | F2 | [client](fases/2-client/plan-tdd.md) | C5–C6 | AC-4, AC-5 | - | PEN |
 | FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
 

@@ -9,7 +9,7 @@ export type LlmStatus = components['schemas']['LlmStatus'];
 export type LlmProvider = components['schemas']['LlmProvider'];
 
 /** Los grupos de tareas que eligen su proveedor (spec 042, D-8). */
-export const TASK_GROUPS = ['script', 'music', 'subtitles', 'publish'] as const;
+export const TASK_GROUPS = ['script', 'music', 'subtitles', 'publish', 'general'] as const;
 export type TaskGroup = (typeof TASK_GROUPS)[number];
 export const LOCAL = 'local';
 

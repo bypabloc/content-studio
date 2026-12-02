@@ -9,6 +9,8 @@ import { UIIconButton } from '@/shared/components/molecules/UIIconButton';
 import type { Job } from '@/shared/api/events';
 import { t } from '@/shared/i18n/t';
 
+import { JobDiagnosis } from './JobDiagnosis';
+
 const OpenJobOutputButton = lazy(() =>
   import('@/shared/navigation/OpenJobOutputButton').then((module) => ({ default: module.OpenJobOutputButton })),
 );
@@ -74,6 +76,7 @@ export function JobRow({ job, onCancel, onRetry }: Props) {
         {job.status === 'queued' || job.status === 'running' ? (
           <UIIconButton icon="cancel" label={t('action.cancel')} className="ml-auto size-9 px-0" onClick={() => onCancel(job.id)} />
         ) : null}
+        {job.status === 'error' ? <JobDiagnosis jobId={job.id} /> : null}
         {job.status === 'error' || job.status === 'cancelled' ? (
           <UIIconButton icon="retry" label={t('action.retry')} className="ml-auto size-9 px-0" onClick={() => onRetry(job.id)} />
         ) : null}
