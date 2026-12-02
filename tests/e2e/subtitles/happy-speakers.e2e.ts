@@ -27,12 +27,16 @@ test('con hablantes: se encola con la identificación, el editor muestra cada ha
   // AC-5: el hablante de un cue se cambia desde su selector
   await page.getByRole('combobox', { name: 'Hablante', exact: true }).first().click();
   await page.getByRole('option', { name: 'Hablante 2', exact: true }).click();
+  // El guardado automático del cambio vuelve a pintar la leyenda: se renombra después, no mientras se escribe.
+  await expect
+    .poll(() => (calls.filter((call) => call.method === 'PUT' && call.path === '/subtitles/7').at(-1)?.body as { cues?: { speaker: string }[] })?.cues?.[0]?.speaker)
+    .toBe('SPEAKER_01');
 
   // AC-5: renombrar en la leyenda cambia el nombre del chip
   const name = page.getByRole('textbox', { name: 'Nombre de Ana', exact: true });
   await name.fill('Ana M.');
   await name.press('Enter');
-  await expect(page.getByText('Ana M.', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Nombre de Ana M.', exact: true })).toHaveValue('Ana M.');
 
   // AC-4: el documento entero se guarda con el cambio de hablante y el nombre nuevo
   await expect
