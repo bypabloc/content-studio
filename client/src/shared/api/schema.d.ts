@@ -540,7 +540,7 @@ export interface paths {
         };
         /**
          * Job Outputs
-         * @description Los audios y videos de la carpeta del trabajo, por ruta: lo que «Del historial» de Mezcla puede elegir.
+         * @description Los audios, videos y `words.json` de la carpeta del trabajo, por ruta: lo que «Del historial» puede elegir.
          */
         get: operations["job_outputs_jobs__job_id__outputs_get"];
         put?: never;

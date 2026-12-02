@@ -18,8 +18,10 @@ from content_studio.common import progress
 from content_studio.llm import client, models
 from content_studio.llm.providers import registry
 from content_studio.llm.tasks import (
+    job_diagnose,
     music_caption,
     publish,
+    script_audit,
     script_review,
     subtitles_correct,
     subtitles_keywords,
@@ -33,6 +35,8 @@ TASKS = {
     'subtitles_correct': subtitles_correct,
     'subtitles_keywords': subtitles_keywords,
     'publish': publish,
+    'script_audit': script_audit,
+    'job_diagnose': job_diagnose,
 }
 EXIT_CODES = {
     'llm_invalid_output': 30,

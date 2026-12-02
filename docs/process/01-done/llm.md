@@ -1,6 +1,6 @@
 ---
 modulo: asistente
-actualizada: 2026-12-01
+actualizada: 2026-12-02
 ---
 
 # Asistente (LLM local)
@@ -12,16 +12,18 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 ## Qué hace hoy
 
 - Runtime: `llama-server` de llama.cpp (`b12676`, CUDA 12.4), con la receta `llama-cpp` y un GGUF Q4_K_M por modelo: `qwen3.5-9b` (★) y `gemma-4-e4b`, los dos Apache 2.0, con el thinking apagado (`enable_thinking: false`; Gemma 4 E4B piensa aunque el sistema no lleve `<|think|>`). Se instalan desde Motores (grupo «Asistente»).
-- Proveedores (spec 042): cada grupo de tareas (`script`, `music`, `subtitles`, `publish`) usa `llm.provider.<grupo>`: `local` (llama.cpp, por defecto), `claude` (`claude -p` aislado, suscripción Pro/Max), `codex` (`codex exec`, ChatGPT Plus/Pro, solo uso personal) o `agy` (Antigravity CLI, cuenta de Google), y `chatgpt` (Sign in with ChatGPT con la cuenta del usuario y la Responses API, experimental, spec 044). La app lanza el CLI oficial que el usuario instaló y con el que inició sesión; nunca lee sus credenciales. Para `chatgpt`, la app inicia sesión por OAuth con PKCE en el navegador y guarda los tokens cifrados con DPAPI en `secret.chatgpt.account` (no salen por `/settings`); el access se refresca solo, de a un proceso. El modelo de cada uno va en `llm.model.<proveedor>`; `studio llm providers` da su estado.
+- Proveedores (spec 042): cada grupo de tareas (`script`, `music`, `subtitles`, `publish`, `general`) usa `llm.provider.<grupo>`: `local` (llama.cpp, por defecto), `claude` (`claude -p` aislado, suscripción Pro/Max), `codex` (`codex exec`, ChatGPT Plus/Pro, solo uso personal) o `agy` (Antigravity CLI, cuenta de Google), y `chatgpt` (Sign in with ChatGPT con la cuenta del usuario y la Responses API, experimental, spec 044). La app lanza el CLI oficial que el usuario instaló y con el que inició sesión; nunca lee sus credenciales. Para `chatgpt`, la app inicia sesión por OAuth con PKCE en el navegador y guarda los tokens cifrados con DPAPI en `secret.chatgpt.account` (no salen por `/settings`); el access se refresca solo, de a un proceso. El modelo de cada uno va en `llm.model.<proveedor>`; `studio llm providers` da su estado.
 - Cola: trabajos `llm.<tarea>` con recurso `gpu` si el proveedor es `local` y `cpu` si es de suscripción (no toman el candado de la GPU). El worker arranca `llama-server` con la primera tarea y lo apaga antes de otro trabajo de GPU. Tras una tarea lo deja caliente, con el turno, hasta `llm.idle_seconds` (2 min).
 - Cliente HTTP con JSON schema y validación en código: un reintento con el error, y si no, `llm_invalid_output`, con lo que falló en el log del trabajo.
 - Tareas:
   - `script_review`: descarta lo que empeora el lint, deja cifras o cambia la idea.
   - `music_caption`: tonalidades del catálogo, 30–300 BPM y «no vocals».
   - `subtitles_translate` (la pista se exporta como `<id>-<nombre>.<idioma>.srt` y se elige en el selector «Pista»), `subtitles_correct` (glosario, conserva los tiempos) y `subtitles_keywords` (la palabra manda sobre el índice y debe tener contenido).
+  - `script_audit` (spec 055): nota de 1 a 10, gancho y hallazgos por párrafo (gancho, claridad, ritmo, estructura, afirmaciones, duración, tono); la duración la calcula `script_lint`.
+  - `job_diagnose` (spec 055, grupo `general`): causa, pasos y si reintentar sirve, con el error y las últimas 200 líneas del log del trabajo.
   - `publish`: límites por plataforma (la descripción se corta en una oración si se pasa) y capítulos de YouTube en `m:ss`, llevados al inicio de un segmento real.
 - UI: Ajustes > Asistente elige el proveedor de cada grupo de tareas y muestra una tarjeta por CLI (instalado, sesión, plan, modelo, comando para iniciar sesión y, en Codex, el aviso de uso personal); los botones de IA usan el proveedor de su tarea y, sin sesión, llevan a Ajustes (spec 043). La tarjeta «ChatGPT (con tu cuenta)» tiene «Continue with ChatGPT», el estado del login y «Cerrar sesión»; ChatGPT solo se ofrece por tarea con el uso del plan aprobado (spec 044). «Revisar con IA» (diff por párrafo), «Describir en español», herramientas del editor de subtítulos, «Publicar» en el detalle de la Biblioteca, Ajustes > Asistente e indicador en la cola. Con el asistente apagado no aparece ningún botón de IA.
-- CLI: `studio llm script-review|music-caption`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
+- CLI: `studio llm script-review|script-audit|music-caption|diagnose`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
 
 ## Dónde vive
 
@@ -42,6 +44,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tras 2 min sin uso el server se apaga y suelta el turno. Antes de un trabajo de GPU (narración o música), el worker lo apaga: nunca hay dos modelos a la vez.
 
 ## Historial
+
+- 2026-12-02: «Auditar con IA» en Narración y «Diagnosticar» en los trabajos con error de la cola (spec 055); medido: auditar un guion de tres párrafos con ChatGPT y Claude en paralelo, 26 s; diagnosticar con ChatGPT y Codex, 17 s.
 
 - 2026-12-01: primer login real con ChatGPT: seis tareas en 44 s con la cuenta Plus; la página del callback tiene el estilo de la app, éxito o error según el canje, y la tarjeta muestra la cuenta sin plan porque OpenAI no lo informa (spec 045).
 

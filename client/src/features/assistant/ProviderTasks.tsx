@@ -18,6 +18,7 @@ const GROUP_LABELS: Record<TaskGroup, () => string> = {
   music: () => t('llm.provider.group.music'),
   subtitles: () => t('llm.provider.group.subtitles'),
   publish: () => t('llm.provider.group.publish'),
+  general: () => t('llm.provider.group.general'),
 };
 
 /** El nombre visible de un proveedor (Modelo local, Claude, ChatGPT (Codex), Antigravity); uno nuevo, su id. */

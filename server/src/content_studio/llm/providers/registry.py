@@ -30,6 +30,8 @@ GROUPS = {
     'subtitles_correct': 'subtitles',
     'subtitles_keywords': 'subtitles',
     'publish': 'publish',
+    'script_audit': 'script',
+    'job_diagnose': 'general',
 }
 CACHE_SECONDS = 60.0
 _cache: tuple[float, list[dict]] | None = None

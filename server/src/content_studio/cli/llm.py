@@ -18,7 +18,7 @@ from content_studio.messages import t
 
 
 def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentParser) -> None:
-    """`llm script-review|music-caption|providers`."""
+    """`llm script-review|script-audit|music-caption|diagnose|providers`."""
     parser = sub.add_parser('llm', help='assistant (local llama.cpp or your subscription CLI): JSON suggestions')
     cmds = parser.add_subparsers(dest='llm_action', required=True, metavar='action')
     model = argparse.ArgumentParser(add_help=False)
@@ -29,6 +29,13 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
     source.add_argument('--text', help='script text')
     source.add_argument('--file', type=Path, help='UTF-8 text file with the script')
     review.add_argument('--all', action='store_true', help='review every paragraph, not only those with warnings')
+    audit = cmds.add_parser('script-audit', parents=[db_flag, model], help='audit a narration script (runs here)')
+    audit_source = audit.add_mutually_exclusive_group(required=True)
+    audit_source.add_argument('--text', help='script text')
+    audit_source.add_argument('--file', type=Path, help='UTF-8 text file with the script')
+    audit.add_argument('--style', help='narration style for the estimated duration (default: expert)')
+    diagnose = cmds.add_parser('diagnose', parents=[db_flag, model], help='explain why a job failed (runs here)')
+    diagnose.add_argument('job_id', type=int, help='id of a job with status error')
     caption = cmds.add_parser(
         'music-caption', parents=[db_flag, model], help='Spanish description to an ACE-Step caption (runs here)'
     )
@@ -39,10 +46,15 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
 
 def params(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     """El tipo de trabajo y sus parámetros a partir de los flags."""
-    if args.llm_action == 'script-review':
+    found: dict[str, Any]
+    if args.llm_action in ('script-review', 'script-audit'):
         text = args.text if args.text is not None else args.file.read_text(encoding='utf-8')
-        found: dict[str, Any] = {'text': text, 'all': args.all}
-        kind = 'llm.script_review'
+        if args.llm_action == 'script-review':
+            found, kind = {'text': text, 'all': args.all}, 'llm.script_review'
+        else:
+            found, kind = {'text': text, **({'style': args.style} if args.style else {})}, 'llm.script_audit'
+    elif args.llm_action == 'diagnose':
+        found, kind = {'job_id': args.job_id}, 'llm.job_diagnose'
     else:
         found, kind = {'description': args.description}, 'llm.music_caption'
     for name in ('provider', 'model'):

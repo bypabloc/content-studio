@@ -1,0 +1,9 @@
+{
+  "cause": "El motor de música se quedó sin memoria de video.",
+  "steps": [
+    "Cierra otras apps que usen la GPU.",
+    "Pide una duración más corta."
+  ],
+  "retry": false,
+  "job_id": 4
+}

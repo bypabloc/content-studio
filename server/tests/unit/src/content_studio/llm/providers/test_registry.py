@@ -63,3 +63,12 @@ def test_ac8_resolve_by_group(conn):
     assert registry.resolve(conn, 'subtitles_correct', {'provider': 'agy', 'model': 'm'}) == ('agy', 'm')
     settings.set_value(conn, 'llm.provider.subtitles', 'nope')
     assert registry.resolve(conn, 'subtitles_correct', {}) == ('local', None)
+
+
+def test_ac3_general_group_uses_its_provider(conn):
+    """Spec 055, AC-3: llm.provider.general decide el proveedor del diagnóstico; auditar sigue al grupo script."""
+    settings.set_value(conn, 'llm.provider.general', 'claude')
+    settings.set_value(conn, 'llm.provider.script', 'codex')
+
+    assert registry.resolve(conn, 'job_diagnose', {})[0] == 'claude'
+    assert registry.resolve(conn, 'script_audit', {})[0] == 'codex'
