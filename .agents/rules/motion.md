@@ -29,6 +29,8 @@ uv run studio motion render --composition violet-night-catalog --format 9x16 [--
 2. **Componentes** que solo leen tokens y reciben `at` (y `outAt`) en cuadros **locales** a su `<Sequence>`.
 3. **Reglas del tema** (en su ficha y en la spec): dónde va el acento, cómo se cambia de escena, cuántos SFX por minuto.
 
+Un tema nuevo desde un video de referencia: skill `estilo-a-tema` (`studio motion analyze`, `pick` y `compare`).
+
 Una composición nueva: su esquema zod en `src/catalog.ts`, su `<Composition>` en `Root.tsx` y `catalog.json` regenerado (`-m local` comprueba que esté al día).
 
 ## Prohibido (lo hace cumplir `tests/validators/test_motion_sources.py`)
