@@ -19,3 +19,4 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | [hooks-en-codex](hooks-en-codex.md) | Aprobar en `/hooks` de Codex los guards del proyecto y comprobar que bloquean (también en Antigravity) | Al usar Codex | Usuario |
 | [043-contraste-y-plural](043-contraste-y-plural.md) | Insignias verdes poco legibles en oscuro y «1 sugerencias» en la revisión del guion | Próximo pulido de la UI | Agente |
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
+| [047-bordes-del-tramo-sugerido](047-bordes-del-tramo-sugerido.md) | El tramo sugerido puede quedar con más silencio inicial que el que pide el chequeo | Si el aviso aparece seguido | Agente |
