@@ -21,3 +21,4 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
 | [e2e-hablantes-intermitente](e2e-hablantes-intermitente.md) | `subtitles/happy-speakers.e2e.ts` falló una vez en un pre-push; aislado pasa | Si vuelve a fallar | Agente |
 | [047-bordes-del-tramo-sugerido](047-bordes-del-tramo-sugerido.md) | El tramo sugerido puede quedar con más silencio inicial que el que pide el chequeo | Si el aviso aparece seguido | Agente |
+| [048-fuentes-sin-red](048-fuentes-sin-red.md) | Inter Tight se baja de Google Fonts en cada render: sin red, el render de motion falla | Antes de prometer motion sin conexión | Agente |

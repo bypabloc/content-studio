@@ -25,4 +25,4 @@ Nombre: `<spec>-<tema>.md` (sin spec, `<tema>.md`). Formato:
 | [044-sign-in-chatgpt-experimental](044-sign-in-chatgpt-experimental.md) | Sign in with ChatGPT es una preview de OpenAI; decisiones de la implementación | Quitarle «Experimental» |
 | [barrido-2026-12](barrido-2026-12.md) | Decisiones del agente al cerrar PENDING y WARNING: ondas con el tema, Mica y regresión visual descartadas, `geist` fuera, limitador en la mezcla | Revisar al publicar |
 | [qwen-cuda-graphs](qwen-cuda-graphs.md) | Qwen3-TTS 13 veces más rápido con `faster-qwen3-tts`; cambia el stack del motor y hay que reinstalarlo | Decidir el cambio |
-| [048-motion-base](048-motion-base.md) | Node 24.23.0 fijado para Remotion, `studio engines` en su módulo y licencia aceptada antes de instalar | `main` |
+| [048-motion-base](048-motion-base.md) | Node 24.23.0 y versiones fijadas para Remotion, `studio engines` en su módulo, licencia aceptada antes de instalar y la skill oficial copiada | `main` |
