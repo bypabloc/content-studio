@@ -11,6 +11,7 @@ dev = [
     "soundfile>=0.14.0",
     "pytest-cov>=7.1.0",
     "mypy>=2.4.1",
+    "pytest-xdist>=3.8.0",
 ]
 
 [tool.ruff]

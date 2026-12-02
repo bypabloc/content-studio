@@ -22,6 +22,8 @@ from .validators import matches
 BASELINE = 'tests/validators/mirror.baseline.json'
 COVERAGE_BASELINE = 'tests/validators/coverage.baseline.json'
 COVERAGE_JSON = 'tmp/test-runner/coverage.json'
+COVERAGE_RC = 'tmp/test-runner/coveragerc'
+WORKERS_ENV = 'CS_TEST_WORKERS'  # lo exporta devtools/mem_cap.py
 PYTEST_LOG = 'tmp/test-runner/pytest.log'
 COVERAGE_MIN = 80
 COVERAGE_OMIT = ['*/engines/*']
@@ -123,19 +125,36 @@ def check_coverage(report: dict, scope: list[str], baseline: list[str]) -> list[
     return problems
 
 
-def coverage_report(root: Path) -> tuple[int, dict]:
-    """Corre pytest con cobertura; el log va a tmp/test-runner/pytest.log. Devuelve (exit de pytest, informe)."""
+def workers() -> int:
+    """Workers de pytest: los de CS_TEST_WORKERS (los exporta mem_cap); sin la variable, 1 (en serie)."""
+    value = os.environ.get(WORKERS_ENV, '')
+    return int(value) if value.isdigit() and int(value) > 0 else 1
+
+
+def pytest_command(scope: list[str] | None, workers: int, rc: Path) -> list[str]:
+    """El pytest de la etapa (spec 046). `scope` None mide todo; [] corre sin cobertura; con archivos, escribe `rc`
+    con un `include` de solo esos archivos (sys.monitoring no instrumenta el resto)."""
+    command = ['uv', 'run', 'pytest', '-q']
+    if workers > 1:
+        command += ['-n', str(workers), '--dist', 'worksteal']
+    if scope is None:
+        return [*command, '--cov=server/src/content_studio', '--cov=devtools']
+    if not scope:
+        return command
+    rc.parent.mkdir(parents=True, exist_ok=True)
+    rc.write_text('[run]\ninclude =\n' + ''.join(f'    {rel}\n' for rel in scope), encoding='utf-8')
+    return [*command, '--cov', f'--cov-config={rc}']
+
+
+def coverage_report(root: Path, scope: list[str] | None = None) -> tuple[int, dict]:
+    """Corre pytest (con la cobertura de `scope`, ver pytest_command); el log va a tmp/test-runner/pytest.log.
+    Devuelve (exit de pytest, informe)."""
     out = root / COVERAGE_JSON
     out.parent.mkdir(parents=True, exist_ok=True)
-    command = [
-        'uv',
-        'run',
-        'pytest',
-        '-q',
-        '--cov=server/src/content_studio',
-        '--cov=devtools',
-        f'--cov-report=json:{out}',
-    ]
+    out.unlink(missing_ok=True)  # sin cobertura no se escribe: que no quede el informe de otra corrida
+    command = pytest_command(scope, workers(), root / COVERAGE_RC)
+    if scope is None or scope:
+        command.append(f'--cov-report=json:{out}')
     data = {**os.environ, 'COVERAGE_FILE': str(root / 'tmp/test-runner/.coverage')}  # fuera de la raíz
     done = subprocess.run(command, cwd=root, capture_output=True, encoding='utf-8', errors='replace', env=data)
     (root / PYTEST_LOG).write_text(done.stdout + done.stderr, encoding='utf-8')
@@ -146,11 +165,11 @@ def coverage_report(root: Path) -> tuple[int, dict]:
 def run(files: list[Path], root: Path = paths.ROOT) -> dict:
     """Auditoría del espejo sobre todo el repo, pytest completo y cobertura de los `files` del alcance."""
     problems, notes = audit(root)
-    code, report = coverage_report(root)
-    if code:
-        problems.append(f'pytest failed (exit {code}): see {PYTEST_LOG}')
     scope = [p.relative_to(root).as_posix() for p in files if p.is_relative_to(root)]
     scope = [rel for rel in scope if in_scope(rel)]
+    code, report = coverage_report(root, scope)
+    if code:
+        problems.append(f'pytest failed (exit {code}): see {PYTEST_LOG}')
     problems += check_coverage(report, scope, load(root, COVERAGE_BASELINE) or [])
     return {'stage': 'unit', 'status': 'fail' if problems else 'pass', 'detail': '\n'.join(problems + notes)}
 

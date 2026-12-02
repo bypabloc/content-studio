@@ -148,14 +148,15 @@ def test_in_scope_keeps_product_and_devtools_and_skips_engines_and_tests():
 
 def test_run_passes_when_pytest_and_coverage_are_clean(tmp_path, monkeypatch):
     root = tree(tmp_path, ['server/src/content_studio/a.py', 'server/tests/unit/src/content_studio/test_a.py'])
-    monkeypatch.setattr(unit, 'coverage_report', lambda _root: (0, report({'server/src/content_studio/a.py': 85.0})))
+    clean = report({'server/src/content_studio/a.py': 85.0})
+    monkeypatch.setattr(unit, 'coverage_report', lambda _root, _scope=None: (0, clean))
 
     assert unit.run([root / 'server/src/content_studio/a.py'], root=root)['status'] == 'pass'
 
 
 def test_run_fails_when_pytest_fails(tmp_path, monkeypatch):
     root = tree(tmp_path, ['server/src/content_studio/a.py', 'server/tests/unit/src/content_studio/test_a.py'])
-    monkeypatch.setattr(unit, 'coverage_report', lambda _root: (1, report({})))
+    monkeypatch.setattr(unit, 'coverage_report', lambda _root, _scope=None: (1, report({})))
 
     result = unit.run([], root=root)
 
@@ -175,3 +176,33 @@ def test_write_baseline_lists_only_modules_without_a_test(tmp_path):
 
     assert write_baseline(root) == 1
     assert unit.load(root)['untested'] == ['server/src/content_studio/b.py']
+
+
+def test_ac1_coverage_only_of_the_scope(tmp_path):
+    """AC-1 (spec 046): con archivos del alcance, --cov con un coveragerc que incluye solo esos archivos."""
+    rc = tmp_path / 'coveragerc'
+    command = unit.pytest_command(['devtools/paths.py'], workers=1, rc=rc)
+
+    assert '--cov' in command
+    assert f'--cov-config={rc}' in command
+    assert not any(part.startswith('--cov=') for part in command)
+    assert 'include =\n    devtools/paths.py' in rc.read_text(encoding='utf-8')
+
+
+def test_ac2_without_scope_no_coverage(tmp_path):
+    """AC-2 (spec 046): un changeset sin archivos del alcance corre sin cobertura; la línea base mide todo."""
+    assert not any(part.startswith('--cov') for part in unit.pytest_command([], workers=1, rc=tmp_path / 'rc'))
+    full = unit.pytest_command(None, workers=1, rc=tmp_path / 'rc')
+    assert '--cov=server/src/content_studio' in full
+    assert '--cov=devtools' in full
+
+
+def test_ac3_workers_from_the_environment(tmp_path, monkeypatch):
+    """AC-3 (spec 046): CS_TEST_WORKERS > 1 reparte pytest con xdist; sin la variable, en serie."""
+    monkeypatch.setenv('CS_TEST_WORKERS', '4')
+    command = unit.pytest_command([], workers=unit.workers(), rc=tmp_path / 'rc')
+    assert command[command.index('-n') + 1] == '4'
+    assert command[command.index('--dist') + 1] == 'worksteal'
+
+    monkeypatch.delenv('CS_TEST_WORKERS')
+    assert '-n' not in unit.pytest_command([], workers=unit.workers(), rc=tmp_path / 'rc')
