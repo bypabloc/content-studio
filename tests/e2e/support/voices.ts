@@ -50,6 +50,10 @@ export function voicesReplies(state: VoicesState): Replies {
       return { style: 'neutral', take: 1, job: 2 };
     }
     if (method === 'POST' && path === '/jobs' && (body as { kind?: string } | null)?.kind === 'voice.build') return { id: 9 };
+    // Sugerir tramos (spec 047): la transcripción del archivo termina enseguida y trae un tramo.
+    if (method === 'POST' && path === '/jobs' && (body as { kind?: string } | null)?.kind === 'transcribe') return { id: 12 };
+    if (method === 'GET' && path === '/jobs/12') return { id: 12, kind: 'transcribe', status: 'done' };
+    if (method === 'GET' && path === '/voices/import/suggest') return fixture('import-suggest');
     return media(call);
   };
 }

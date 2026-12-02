@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useApi } from '@/shared/api/context';
 
 // Todo lo de voces vive bajo esta clave: una toma nueva refresca la lista del estilo, su veredicto y el perfil.
@@ -97,4 +98,46 @@ export function useImportSpan(slug: string) {
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: VOICES }),
   });
+}
+
+/** Un tramo sugerido de 8 a 12 s con habla continua (`GET /voices/import/suggest`, spec 047). */
+export interface SuggestedSpan {
+  start: number;
+  end: number;
+  text: string;
+  score: number;
+}
+
+export type SuggestState = 'idle' | 'running' | 'done' | 'error';
+
+const FINISHED = ['done', 'error', 'cancelled'];
+
+/**
+ * Sugerir tramos para clonar una voz desde audio libre (spec 047, AC-6): transcribe el archivo en la cola (trabajo
+ * `transcribe`), espera que termine y pide los tramos. Cambiar de archivo vuelve a empezar.
+ */
+export function useSuggestSpans(path: string) {
+  const api = useApi();
+  const [job, setJob] = useState<{ path: string; id: number } | null>(null);
+  const enqueue = useMutation({
+    mutationFn: () =>
+      api.post<{ id: number }>('/jobs', { kind: 'transcribe', params: { input: path, model: 'large-v3-turbo', language: 'auto' } }),
+    onSuccess: (created) => setJob({ path, id: created.id }),
+  });
+  const current = job?.path === path ? job.id : null;
+  const status = useQuery({
+    queryKey: [...VOICES, 'suggest-job', current],
+    queryFn: () => api.get<{ status: string }>(`/jobs/${current}`),
+    enabled: current !== null,
+    refetchInterval: (query) => (query.state.data && FINISHED.includes(query.state.data.status) ? false : 1000),
+  });
+  const spans = useQuery({
+    queryKey: [...VOICES, 'suggest', current],
+    queryFn: () => api.get<{ spans: SuggestedSpan[] }>(`/voices/import/suggest?job=${current}`),
+    enabled: current !== null && status.data?.status === 'done',
+  });
+  const failed = enqueue.isError || spans.isError || ['error', 'cancelled'].includes(status.data?.status ?? '');
+  const running = enqueue.isPending || current !== null;
+  const state: SuggestState = failed ? 'error' : spans.data ? 'done' : running ? 'running' : 'idle';
+  return { suggest: () => enqueue.mutate(), state, spans: spans.data?.spans ?? [] };
 }

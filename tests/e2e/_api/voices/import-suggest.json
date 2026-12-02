@@ -1,0 +1,16 @@
+{
+  "spans": [
+    {
+      "start": 3.2,
+      "end": 13.4,
+      "text": "Hoy vamos a hablar de cómo se arma una buena historia.",
+      "score": 0.82
+    },
+    {
+      "start": 20,
+      "end": 29.5,
+      "text": "Primero, lo que quiere el personaje.",
+      "score": 0.74
+    }
+  ]
+}

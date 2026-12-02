@@ -10,7 +10,8 @@ import { UISelect } from '@/shared/components/molecules/UISelect';
 import { label, t } from '@/shared/i18n/t';
 import { SpanPicker } from './SpanPicker';
 import { MAX_SPAN, MIN_SPAN } from './span';
-import { useImportSpan, useSourcePeaks } from './useTakes';
+import { SuggestedSpans } from './SuggestedSpans';
+import { useImportSpan, useSourcePeaks, useSuggestSpans } from './useTakes';
 
 // cspell:ignore flac mkv webm
 // Lo que deja elegir el diálogo: audio y video comunes. Lo lee ffmpeg en el server; la lista solo filtra.
@@ -34,6 +35,7 @@ export function ImportReference({ slug, onDone }: { slug: string; onDone: () => 
   const [end, setEnd] = useState('');
   const [consent, setConsent] = useState(false);
   const peaks = useSourcePeaks(path ?? '');
+  const suggestion = useSuggestSpans(path ?? '');
   // Sin picos (todavía no llegan, o la respuesta no los trae) no hay onda que dibujar.
   const source = Array.isArray(peaks.data?.peaks) ? peaks.data : undefined;
   // El tramo que se ve: lo que el usuario escribió o, si todavía no escribió nada, el que propone la onda (0 a 10 s).
@@ -90,6 +92,15 @@ export function ImportReference({ slug, onDone }: { slug: string; onDone: () => 
           onChange={(from, to) => {
             setStart(seconds(from));
             setEnd(seconds(to));
+          }}
+        />
+      ) : null}
+      {path !== null ? (
+        <SuggestedSpans
+          {...suggestion}
+          onPick={(span) => {
+            setStart(seconds(span.start));
+            setEnd(seconds(span.end));
           }}
         />
       ) : null}
