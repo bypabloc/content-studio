@@ -10,6 +10,7 @@
       "1x1",
       "16x9"
     ],
+    "requires": [],
     "props": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -24,6 +25,92 @@
           "default": "content studio",
           "type": "string",
           "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    }
+  },
+  {
+    "id": "violet-night-narrated",
+    "theme": "violet-night",
+    "fps": 30,
+    "durationInFrames": 300,
+    "formats": [
+      "9x16",
+      "4x5",
+      "1x1"
+    ],
+    "requires": [
+      "narration",
+      "words"
+    ],
+    "props": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "kicker": {
+          "default": "Content Studio",
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "default": "Del audio al _video_",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "keywords": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "beats": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "component": {
+                "type": "string",
+                "enum": [
+                  "Headline",
+                  "Counter",
+                  "StatCard",
+                  "NoteCard",
+                  "LineIcon",
+                  "Stamp",
+                  "Phone"
+                ]
+              },
+              "props": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "component"
+            ]
+          }
+        },
+        "signature": {
+          "default": "",
+          "type": "string",
           "maxLength": 40
         }
       }

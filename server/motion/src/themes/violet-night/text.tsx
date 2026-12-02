@@ -26,7 +26,7 @@ const emphasis = (text: string) =>
     ),
   );
 
-export type CaptionChunk = {at: number; text: string};
+export type CaptionChunk = {at: number; text: string; until?: number};
 
 // Narración abajo: un trozo a la vez; cada uno entra con desenfoque y sale justo antes del siguiente.
 export const Caption: React.FC<{chunks: CaptionChunk[]; outAt?: number}> = ({chunks, outAt}) => {
@@ -34,7 +34,8 @@ export const Caption: React.FC<{chunks: CaptionChunk[]; outAt?: number}> = ({chu
   const index = chunks.findLastIndex((chunk) => chunk.at <= frame);
   if (index < 0) return null;
   const chunk = chunks[index];
-  const end = index + 1 < chunks.length ? chunks[index + 1].at - motion.captionOut.frames : outAt;
+  const next = index + 1 < chunks.length ? chunks[index + 1].at - motion.captionOut.frames : outAt;
+  const end = chunk.until !== undefined ? Math.min(chunk.until, next ?? chunk.until) : next;
   const enter = progress(frame, chunk.at, motion.captionIn.frames);
   const leave = end === undefined ? 0 : progress(frame, end, motion.captionOut.frames);
   return (
