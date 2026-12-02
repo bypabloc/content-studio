@@ -1,6 +1,6 @@
 ---
 modulo: narration
-actualizada: 2026-11-24
+actualizada: 2026-12-01
 ---
 
 # Narración
@@ -13,6 +13,7 @@ Voz en off para videos, en español neutro latinoamericano, clonando una voz de 
 
 - `uv run studio narration tts`: texto o guion → WAV en `out/narration/<AAAA-MM-DD>-<id>-<slug>/`, con estilo (12 estilos), motor y voz. Sin menú ni asistente: todos los flags van en la línea de comando. El comando encola el trabajo y lo corre en su proceso; `studio serve` corre los de la cola.
 - Motores: VoxCPM2, Qwen3-TTS (0.6B y 1.7B), Chatterbox, CosyVoice 3, OmniVoice e IndexTTS, cada uno en su venv (licencias en `AGENTS.md`).
+- Léxico de pronunciación (spec 054): Ajustes > «Pronunciación» guarda cómo se lee cada palabra (`narration.lexicon`). Cada trabajo lo copia en sus parámetros (`params.json`). El motor lee `spoken`, y el guion y los subtítulos conservan `text`. La evaluación acepta la palabra escrita o su lectura.
 - `uv run studio narration voices`: catálogo de voces libres (CC0 o dominio público) que se construyen con `--build`.
 - `uv run studio narration regenerate <job> <index>`: toma nueva con un párrafo rehecho; los demás bloques se copian byte a byte.
 - Evaluación con faster-whisper contra el guion (`--evaluate`), con el modelo de Ajustes (large-v3-turbo por defecto): por párrafo, lo que oyó distinto, los silencios y los ritmos.
@@ -53,3 +54,4 @@ Python y torch por motor, con su salida corta de verificación (duración, LUFS 
 - 2026-11-20: spec 010 (voces y grabación): perfiles de voz con tomas y referencia elegida, grabación guiada con prueba de sala y chequeo, importar tramos de audio o video y favoritas en el catálogo (PR #80).
 - 2026-11-19: CLI `studio` (004): `python cli.py narration tts` pasa a `uv run studio narration tts`; la salida va a `out/narration/<fecha>-<id>-<slug>/`. `grabar` se retiró en la 010.
 - 2026-11-19: spec 006: la sección Narración, el linter, las tomas en disco con `blocks/`, regenerar un párrafo y comparar tomas.
+- 2026-12-01: léxico de pronunciación en Ajustes y en cada narración (spec 054).
