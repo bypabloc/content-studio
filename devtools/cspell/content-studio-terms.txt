@@ -252,3 +252,6 @@ ephemeral
 dpapi
 linecap
 linejoin
+coveragerc
+worksteal
+xdist

@@ -127,3 +127,9 @@ def test_ac3_without_token_returns_409(api):
     assert queued.status_code == 201
     assert queued.json()['kind'] == 'engine.install'
     assert queued.json()['params']['engine'] == 'pyannote'
+
+
+def test_ac4_the_api_fixture_isolates_the_engine_folders(api):
+    """AC-4 (spec 046): la lista de motores no recorre los venvs reales del checkout (eran 25 s por test)."""
+    assert paths.NARRATION.is_relative_to(api.tmp)
+    assert paths.MUSIC.is_relative_to(api.tmp)
