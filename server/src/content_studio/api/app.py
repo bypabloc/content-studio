@@ -38,6 +38,7 @@ from content_studio.api.routes import (
     llm_chatgpt,
     media,
     mix,
+    motion,
     music,
     narration,
     queue,
@@ -179,6 +180,7 @@ def create_app(
     app.include_router(llm_chatgpt.router, dependencies=header_only)
     app.include_router(editor.router, dependencies=header_only)
     app.include_router(fs.router, dependencies=header_only)
+    app.include_router(motion.router, dependencies=header_only)
     app.include_router(music.router, dependencies=header_only)
     app.include_router(narration.router, dependencies=header_only)
     app.include_router(voices.router, dependencies=header_only)

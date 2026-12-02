@@ -1,4 +1,5 @@
 import {
+  Clapperboard,
   ListOrdered,
   Mic,
   PanelLeftClose,
@@ -233,6 +234,7 @@ const ICONS = {
   narration: AudioLines,
   queue: ListOrdered,
   music: Music,
+  motion: Clapperboard,
   mix: SlidersHorizontal,
   voices: Mic,
   editor: Film,

@@ -19,7 +19,8 @@ Nombre: `<spec>-<tema>.md`. Formato:
 | [hooks-en-codex](hooks-en-codex.md) | Aprobar en `/hooks` de Codex los guards del proyecto y comprobar que bloquean (también en Antigravity) | Al usar Codex | Usuario |
 | [043-contraste-y-plural](043-contraste-y-plural.md) | Insignias verdes poco legibles en oscuro y «1 sugerencias» en la revisión del guion | Próximo pulido de la UI | Agente |
 | [limpieza-carpetas-huerfanas](limpieza-carpetas-huerfanas.md) | Más de 150 carpetas huérfanas en `content-studio-worktrees/` que Synapse no deja borrar | Cuando quieras | Usuario |
-| [e2e-hablantes-intermitente](e2e-hablantes-intermitente.md) | `subtitles/happy-speakers.e2e.ts` falló una vez en un pre-push; aislado pasa | Si vuelve a fallar | Agente |
+| [e2e-hablantes-intermitente](e2e-hablantes-intermitente.md) | `shell/happy-deeplink` y `editor/happy-logo-keyframes-export` fallaron una vez con 6 workers; con 1 pasan (el de hablantes ya se corrigió) | Si vuelven a fallar | Agente |
 | [047-bordes-del-tramo-sugerido](047-bordes-del-tramo-sugerido.md) | El tramo sugerido puede quedar con más silencio inicial que el que pide el chequeo | Si el aviso aparece seguido | Agente |
 | [048-fuentes-sin-red](048-fuentes-sin-red.md) | Inter Tight se baja de Google Fonts en cada render: sin red, el render de motion falla | Antes de prometer motion sin conexión | Agente |
+| [051-etiquetas-de-props](051-etiquetas-de-props.md) | El formulario de Motion muestra el nombre de cada prop del catálogo, sin traducir | Próximo pulido de motion | Agente |
 | [uichart-carga-perezosa-intermitente](uichart-carga-perezosa-intermitente.md) | El test de carga perezosa de `UIChart` vence a los 5 s cuando la CPU está ocupada | Si vuelve a fallar | Agente |

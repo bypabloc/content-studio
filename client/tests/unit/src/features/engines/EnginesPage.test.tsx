@@ -3,8 +3,9 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EnginesPage } from '@/features/engines/EnginesPage';
+import { t } from '@/shared/i18n/t';
 
-const { api } = vi.hoisted(() => ({ api: { get: vi.fn(), post: vi.fn() } }));
+const { api } = vi.hoisted(() => ({ api: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 vi.mock('@/shared/api/context', () => ({ useApi: () => api }));
 
 const engines = [
@@ -129,5 +130,28 @@ describe('EnginesPage', () => {
     const card = await screen.findByRole('region', { name: 'pyannote' });
     expect((within(card).getByRole('button', { name: 'Instalar' }) as HTMLButtonElement).disabled).toBe(true);
     expect(within(card).getByLabelText('Token de Hugging Face')).toBeTruthy();
+  });
+
+  it('AC-6 (spec 051): el grupo Motion muestra Remotion y aceptar su licencia la guarda antes de instalar', async () => {
+    const remotion = {
+      ...engines[0], engine: 'remotion', family: 'motion', cpu: true, license: 'Remotion License', accept_license: true,
+    };
+    api.get.mockImplementation(async (path: string) => {
+      if (path === '/engines') return [remotion];
+      if (path === '/system') return { ffmpeg: null, git: null, gpu: null };
+      return { configured: false };
+    });
+    const calls: string[] = [];
+    api.put.mockImplementation(async (path: string) => { calls.push(`put ${path}`); return { key: path, value: true }; });
+    api.post.mockImplementation(async (path: string) => { calls.push(`post ${path}`); return { id: 9 }; });
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText(t('engines.group.motion'))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: t('engines.action.install') }));
+    await user.click(screen.getByRole('button', { name: t('license.accept') }));
+
+    await waitFor(() => expect(calls).toEqual(['put /settings/license.accepted.remotion', 'post /engines/remotion/install']));
+    expect(api.put).toHaveBeenCalledWith('/settings/license.accepted.remotion', { value: true });
   });
 });

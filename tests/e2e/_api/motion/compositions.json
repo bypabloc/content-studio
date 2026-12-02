@@ -1,0 +1,122 @@
+{
+  "engine_ready": true,
+  "compositions": [
+    {
+      "id": "violet-night-catalog",
+      "theme": "violet-night",
+      "formats": [
+        "9x16",
+        "4x5",
+        "1x1",
+        "16x9"
+      ],
+      "requires": [],
+      "fps": 30,
+      "duration_s": 30,
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "default": "Hecho con _código_",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "signature": {
+            "default": "content studio",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    {
+      "id": "violet-night-narrated",
+      "theme": "violet-night",
+      "formats": [
+        "9x16",
+        "4x5",
+        "1x1"
+      ],
+      "requires": [
+        "narration",
+        "words"
+      ],
+      "fps": 30,
+      "duration_s": 10,
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kicker": {
+            "default": "Content Studio",
+            "type": "string",
+            "maxLength": 40
+          },
+          "title": {
+            "default": "Del audio al _video_",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "keywords": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "beats": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "component": {
+                  "type": "string",
+                  "enum": [
+                    "Headline",
+                    "Counter",
+                    "StatCard",
+                    "NoteCard",
+                    "LineIcon",
+                    "Stamp",
+                    "Phone"
+                  ]
+                },
+                "props": {
+                  "default": {},
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "component"
+              ]
+            }
+          },
+          "signature": {
+            "default": "",
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    }
+  ]
+}

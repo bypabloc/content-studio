@@ -17,6 +17,7 @@ const GROUPS = [
   ['transcription', 'engines.group.transcription'],
   ['diarization', 'engines.group.diarization'],
   ['assistant', 'engines.group.assistant'],
+  ['motion', 'engines.group.motion'],
 ] as const;
 
 function requestedEngine(): string | null {
@@ -40,7 +41,11 @@ export function EnginesPage(): React.JSX.Element {
     queryFn: () => api.get<{ configured: boolean }>('/credentials/huggingface'),
   });
   const mutation = useMutation({
-    mutationFn: (action: EngineAction) => api.post(actionPath(action)),
+    mutationFn: async (action: EngineAction) => {
+      // La aceptación se guarda antes: sin ella, la API rechaza la instalación con 409 (spec 051, AC-6).
+      if (action.acceptLicense) await api.put(`/settings/license.accepted.${encodeURIComponent(action.engine)}`, { value: true });
+      return api.post(actionPath(action));
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['engines'] }),

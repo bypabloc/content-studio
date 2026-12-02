@@ -1,7 +1,8 @@
-# e2e intermitente: renombrar un hablante en Subtítulos
+# e2e intermitentes con 6 workers: enlace new/narration y keyframes del Editor
 
-- **Qué**: `tests/e2e/subtitles/happy-speakers.e2e.ts` falló una vez en el pre-push del 2026-12-01 (rama de la spec 047): tras elegir «Hablante 2» y renombrar a «Ana M.», el texto no apareció en 5 s. Aislado pasa 6 de 6 veces (`bunx playwright test subtitles/happy-speakers.e2e.ts --repeat-each=6` desde `tests/e2e/`).
-- **Por qué no se hizo**: no se reproduce solo. La hipótesis es que el guardado automático del cambio de hablante vuelve a pintar la leyenda y pisa el nombre que se está escribiendo.
-- **Cuándo**: si vuelve a fallar en un pre-push.
+- **Qué**: con 6 workers, `shell/happy-deeplink.e2e.ts` (AC-3: el «Guion» no apareció en 5 s) y `editor/happy-logo-keyframes-export.e2e.ts` fallaron una vez el 2026-12-02 (rama de la spec 051); con `--workers=1` pasan, y en el pre-push siguiente pasaron.
+- **Ya resuelto**: `subtitles/happy-speakers.e2e.ts` fallaba porque esperaba el texto «Ana M.» en la pantalla, que no siempre se pinta tras cambiar el hablante del único cue de Ana. Ahora espera el `PUT` del cambio y mira el campo de la leyenda («Nombre de Ana M.»): 24 de 24 con `--repeat-each=24 --workers=6` (spec 051).
+- **Por qué no se hizo**: no se reproduce solo; parece carga de la CPU.
+- **Cuándo**: si vuelven a fallar en un pre-push.
 - **Quién**: agente.
-- **Qué la cierra**: reproducirlo con carga (`--repeat-each=30 --workers=6`); si es el guardado, esperar el `PUT /subtitles/7` del cambio de hablante antes de renombrar, o que la leyenda no pise un campo con foco.
+- **Qué la cierra**: reproducirlos con `--repeat-each=30 --workers=6` desde `tests/e2e/` y esperar el estado que el test supone (la sección cargada) en vez de un tiempo fijo.

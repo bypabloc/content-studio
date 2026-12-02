@@ -7,11 +7,18 @@ import { UIStack } from '@/shared/components/atoms/UIStack';
 import { UIText } from '@/shared/components/atoms/UIText';
 import { UIField } from '@/shared/components/molecules/UIField';
 import { t } from '@/shared/i18n/t';
+import { LicenseDialog } from '@/features/narration/LicenseDialog';
 import { HfTokenField } from './HfTokenField';
 
 type EngineInfo = components['schemas']['EngineInfo'];
 type GpuInfo = components['schemas']['GpuInfo'];
-export type EngineAction = { type: 'install' | 'verify' | 'repair' | 'uninstall'; engine: string; force?: boolean };
+export type EngineAction = {
+  type: 'install' | 'verify' | 'repair' | 'uninstall';
+  engine: string;
+  force?: boolean;
+  /** La receta pide aceptar su licencia (`accept_license`) y el usuario la aceptó en el diálogo (spec 051, AC-6). */
+  acceptLicense?: boolean;
+};
 
 type Props = {
   engine: EngineInfo;
@@ -42,6 +49,12 @@ function vramLabel(required: number, gpu: GpuInfo | null): string {
   return t('engines.vram.fits');
 }
 
+/** Lo propio de cada licencia que se acepta al instalar, escrito entero para la etapa i18n. */
+function licenseNote(engine: string): string | undefined {
+  const notes: Record<string, string> = { remotion: t('license.remotion') };
+  return notes[engine];
+}
+
 function statusLabel(status: string): string {
   const labels: Record<string, string> = {
     missing: t('engines.status.missing'),
@@ -57,12 +70,18 @@ function statusLabel(status: string): string {
 export function EngineCard({ engine, gpu, onAction, busy = false, highlighted = false, tokenConfigured = true }: Props): React.JSX.Element {
   const [confirmExternal, setConfirmExternal] = useState(false);
   const [typedName, setTypedName] = useState('');
+  const [askLicense, setAskLicense] = useState(false);
   const external = engine.owner === 'external' || engine.status === 'external';
   const managed = engine.owner === 'app';
   const installed = ['installed', 'outdated', 'external'].includes(engine.status);
   const canInstall = Boolean(gpu) || engine.cpu;
   const blockedByToken = engine.gated && !tokenConfigured;
   const verification = engine.verification as { ok?: boolean } | null;
+
+  const install = () => {
+    if (engine.accept_license) setAskLicense(true);
+    else onAction({ type: 'install', engine: engine.engine });
+  };
 
   const uninstall = () => {
     if (external) {
@@ -107,7 +126,7 @@ export function EngineCard({ engine, gpu, onAction, busy = false, highlighted = 
 
         <UIStack direction="row" gap="sm" className="flex-wrap">
           {engine.status === 'missing' ? (
-            <UIButton disabled={!canInstall || busy || blockedByToken} onClick={() => onAction({ type: 'install', engine: engine.engine })}>
+            <UIButton disabled={!canInstall || busy || blockedByToken} onClick={install}>
               {t('engines.action.install')}
             </UIButton>
           ) : null}
@@ -156,6 +175,20 @@ export function EngineCard({ engine, gpu, onAction, busy = false, highlighted = 
               </UIButton>
             </UIStack>
           </UIStack>
+        ) : null}
+
+        {askLicense ? (
+          <LicenseDialog
+            engine={engine.engine}
+            license={engine.license}
+            commercial={engine.commercial}
+            note={licenseNote(engine.engine)}
+            onAccept={() => {
+              setAskLicense(false);
+              onAction({ type: 'install', engine: engine.engine, acceptLicense: true });
+            }}
+            onCancel={() => setAskLicense(false)}
+          />
         ) : null}
 
         {!gpu && !engine.cpu ? <UIText variant="caption">{t('engines.cpu.no_gpu')}</UIText> : null}
