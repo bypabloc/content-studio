@@ -18,7 +18,7 @@ from content_studio.messages import t
 
 
 def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentParser) -> None:
-    """`llm script-review|script-audit|music-caption|diagnose|providers`."""
+    """`llm script-review|script-audit|script-draft|music-caption|motion-props|tags|diagnose|providers`."""
     parser = sub.add_parser('llm', help='assistant (local llama.cpp or your subscription CLI): JSON suggestions')
     cmds = parser.add_subparsers(dest='llm_action', required=True, metavar='action')
     model = argparse.ArgumentParser(add_help=False)
@@ -36,6 +36,16 @@ def add_subcommand(sub: argparse._SubParsersAction, db_flag: argparse.ArgumentPa
     audit.add_argument('--style', help='narration style for the estimated duration (default: expert)')
     diagnose = cmds.add_parser('diagnose', parents=[db_flag, model], help='explain why a job failed (runs here)')
     diagnose.add_argument('job_id', type=int, help='id of a job with status error')
+    draft = cmds.add_parser('script-draft', parents=[db_flag, model], help='write a script from a topic (runs here)')
+    draft.add_argument('--topic', required=True, help='what the video is about')
+    draft.add_argument('--duration', type=int, default=60, help='seconds, from 15 to 600 (default: 60)')
+    draft.add_argument('--notes', help='extra instructions: audience, tone, what to include')
+    draft.add_argument('--style', help='narration style for the length (default: expert)')
+    motion = cmds.add_parser('motion-props', parents=[db_flag, model], help='fill the texts of a motion composition')
+    motion.add_argument('--composition', required=True, help='composition id (studio motion list)')
+    motion.add_argument('--text', required=True, help='what the video is about')
+    tag = cmds.add_parser('tags', parents=[db_flag, model], help='suggest tags and a title for a library item')
+    tag.add_argument('item_id', type=int, help='id of the library item')
     caption = cmds.add_parser(
         'music-caption', parents=[db_flag, model], help='Spanish description to an ACE-Step caption (runs here)'
     )
@@ -55,6 +65,14 @@ def params(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
             found, kind = {'text': text, **({'style': args.style} if args.style else {})}, 'llm.script_audit'
     elif args.llm_action == 'diagnose':
         found, kind = {'job_id': args.job_id}, 'llm.job_diagnose'
+    elif args.llm_action == 'script-draft':
+        found = {'topic': args.topic, 'duration': args.duration}
+        found.update({key: getattr(args, key) for key in ('notes', 'style') if getattr(args, key)})
+        kind = 'llm.script_draft'
+    elif args.llm_action == 'motion-props':
+        found, kind = {'composition': args.composition, 'text': args.text}, 'llm.motion_props'
+    elif args.llm_action == 'tags':
+        found, kind = {'item_id': args.item_id}, 'llm.library_tags'
     else:
         found, kind = {'description': args.description}, 'llm.music_caption'
     for name in ('provider', 'model'):

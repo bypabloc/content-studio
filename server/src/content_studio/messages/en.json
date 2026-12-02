@@ -459,6 +459,7 @@
   "error.input_not_found": "The file {path} does not exist.",
   "error.invalid_color": "The color must have the #rrggbb format.",
   "error.invalid_cut": "A cut needs a start before its end, within the duration.",
+  "error.invalid_draft_duration": "The script length goes from {min} to {max} seconds.",
   "error.invalid_duration": "The duration must be between 0 and {max} seconds.",
   "error.invalid_engine_action": "The requested engine action is not valid.",
   "error.invalid_folder": "The folder is not valid: choose a folder that exists.",

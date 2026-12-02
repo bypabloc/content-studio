@@ -459,6 +459,7 @@
   "error.input_not_found": "O arquivo {path} não existe.",
   "error.invalid_color": "A cor deve ter o formato #rrggbb.",
   "error.invalid_cut": "Um corte precisa de um início antes do fim, dentro da duração.",
+  "error.invalid_draft_duration": "A duração do roteiro vai de {min} a {max} segundos.",
   "error.invalid_duration": "A duração deve estar entre 0 e {max} segundos.",
   "error.invalid_engine_action": "A ação solicitada para o motor não é válida.",
   "error.invalid_folder": "A pasta não é válida: escolha uma pasta que exista.",

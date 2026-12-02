@@ -459,6 +459,7 @@
   "error.input_not_found": "No existe el archivo {path}.",
   "error.invalid_color": "El color debe tener el formato #rrggbb.",
   "error.invalid_cut": "Un corte necesita un inicio menor que su fin, dentro de la duración.",
+  "error.invalid_draft_duration": "La duración del guion va de {min} a {max} segundos.",
   "error.invalid_duration": "La duración debe estar entre 0 y {max} segundos.",
   "error.invalid_engine_action": "La acción solicitada para el motor no es válida.",
   "error.invalid_folder": "La carpeta no es válida: elige una carpeta que exista.",
