@@ -6,6 +6,5 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 
 | Spec | Tipo | Escala | Rama | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| [046-pre-push-rapido](046-pre-push-rapido/README.md) | chore | Micro | `chore/046-pre-push-rapido` | En curso |
 
 El próximo número libre es **047**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.

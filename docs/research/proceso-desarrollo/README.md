@@ -35,9 +35,9 @@ Investigación del 2026-12-01, con mediciones en este equipo (Windows 11, Python
 
 | Prioridad | Qué | Medición esperada | Estado |
 | :--- | :--- | :--- | :--- |
-| 1 | **Cobertura solo de los archivos del changeset** en la etapa `unit` (la línea base completa sigue con `--write-baseline`) | De 7 min a cerca de 2 min | Spec |
-| 2 | **`pytest-xdist` en la etapa `unit`** con los workers de `CS_TEST_WORKERS` y `--dist worksteal`, tras corregir los tests que fallan en paralelo | Hasta 1 min 37 s | Spec |
-| 3 | **`GET /engines` más rápido**: ubicar qué recorre o qué lanza (25 s en el test) y cachearlo o evitarlo | Segundos menos en cada test y en la app | Spec |
+| 1 | **Cobertura solo de los archivos del changeset** en la etapa `unit` (la línea base completa sigue con `--write-baseline`) | De 7 min a cerca de 2 min | Hecho en la spec 046: la etapa `unit` tarda ~58 s |
+| 2 | **`pytest-xdist` en la etapa `unit`** con los workers de `CS_TEST_WORKERS` y `--dist worksteal`, tras corregir los tests que fallan en paralelo | Hasta 1 min 37 s | Hecho en la spec 046 (con `tmp/spelling/` por corrida, que fallaba en paralelo) |
+| 3 | **`GET /engines` más rápido**: ubicar qué recorre o qué lanza (25 s en el test) y cachearlo o evitarlo | Segundos menos en cada test | Hecho en la spec 046 para los tests: el fixture `api` aísla los venvs externos. En la app, la primera lista mide los venvs externos (solo en desarrollo) |
 | 4 | Sello por árbol (no repetir en el pre-push lo que ya pasó) | — | Descartado por ahora: con 1 y 2 el pre-push debería quedar bajo el umbral del corte SSH |
 
 ## Fuentes
