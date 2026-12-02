@@ -65,3 +65,16 @@ def test_without_evaluation_the_voice_is_unknown(tmp_path):
 
     row = _rows(tmp_path)[0]
     assert (row['voice'], row['variant'], row['key']) == (None, 1, None)
+
+
+def test_ac3_a_track_without_its_voice_is_marked(tmp_path):
+    """AC-3 (spec 053): la pista a la que demucs le quitó la voz lo dice en tracks.json."""
+    stripped = _tone(tmp_path / 'heartmula-lofi-chill.wav', 2)
+    clean = _tone(tmp_path / 'heartmula-ambient.wav', 2)
+    tracks = [({'key': 'C Major', 'bpm': 80}, stripped), ({'key': 'D Major', 'bpm': 70}, clean)]
+
+    path = write_manifest(tmp_path, 'heartmula', 2, tracks, {stripped: False, clean: False}, removed={stripped})
+
+    rows = {row['style']: row for row in json.loads(path.read_text(encoding='utf-8'))['tracks']}
+    assert rows['lofi-chill']['vocals_removed'] is True
+    assert rows['ambient']['vocals_removed'] is False

@@ -1448,6 +1448,7 @@
   "voices.takes": "Tomadas: {count}",
   "voices.takes.empty": "Ainda não há tomadas deste estilo.",
   "warning.music_short": "A faixa saiu mais curta do que o pedido: {n} s.",
+  "warning.music_vocals_removed": "Dava para ouvir uma voz: o demucs a removeu e fica só a parte instrumental.",
   "welcome.back": "Voltar",
   "welcome.folder_queued": "A transferência de {folder} foi adicionada à fila.",
   "welcome.folders.title": "Pastas de armazenamento",

@@ -97,7 +97,7 @@ Para agregar un preset, suma una entrada a `NUEVOS` en [styles.py](../../src/con
 
 ## Evaluar que no haya voz (`--evaluate`)
 
-ACE-Step recibe `[Instrumental]`, pero a veces se le cuela una voz. `--evaluate` separa cada pista con **demucs** (`htdemucs`), mide el nivel del stem de voz respecto de la mezcla y marca como `VOZ` las que superan `VOZ_MAX_DB = -25` dB. Con `--retries N` regenera solo esas pistas (semilla nueva) hasta N rondas; si alguna sigue con voz, el script termina con error y las nombra.
+ACE-Step recibe `[Instrumental]`, pero a veces se le cuela una voz. `--evaluate` separa cada pista con **demucs** (`htdemucs`), mide el nivel del stem de voz respecto de la mezcla y marca como `VOZ` las que superan `VOZ_MAX_DB = -25` dB. Con `--retries N` regenera solo esas pistas (semilla nueva) hasta N rondas. Si alguna sigue con voz, demucs se la quita: la pista queda con la suma de sus stems sin voz (batería, bajo y otros), se vuelve a medir y `tracks.json` la marca con `vocals_removed` (spec 053). Solo si aun así se oye una voz, el trabajo termina con error y las nombra.
 
 ```bash
 uv run studio music --model acestep --duration 30 --variants 4 --evaluate --retries 2 \
@@ -111,7 +111,7 @@ uv run studio music --model acestep --duration 30 --variants 4 --evaluate --retr
 
 - **Por qué demucs y no whisper**: whisper alucina frases sobre música instrumental (`"Outro Music"`, `"Let me know what you think about this video…"`) y marcó como "con voz" pistas que no la tenían. Sus métricas (`no_speech_prob`, `avg_logprob`) no separan la alucinación de la letra real.
 - **Calibración del umbral**: pistas instrumentales de ACE-Step, entre −35 y −44 dB; una pista cantada a propósito (letra y `vocal_language='en'`), −4,9 dB. Medido sobre pocas pistas: si aparece un falso positivo o negativo, ajusta `VOZ_MAX_DB`.
-- demucs vive solo en `.venv-acestep` (instalado con `--no-deps` para no tocar torch), así que `--evaluate` no funciona con `--model heartmula`.
+- demucs está en `.venv-acestep` y en `.venv-heartmula` (instalado con `--no-deps` para no tocar torch). Una instalación de HeartMuLa anterior a la spec 053 sale como desactualizada en Motores: `uv run studio engines repair heartmula` le suma demucs.
 - Cada ronda recarga ACE-Step (~30 s) y carga demucs en la GPU tras liberar la VRAM del generador.
 
 ## Cómo funciona ACE-Step (y qué hace `--no-lm`)

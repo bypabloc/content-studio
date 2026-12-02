@@ -22,6 +22,7 @@ MODELS: dict[str, MusicSpec] = {
         _M + 'heartmula',
         'HeartMuLa',
         'slow · ~5 min per track',
+        evaluates=True,  # demucs en su receta: la red de voz (spec 053), porque canta con cualquier prompt
         max_seconds=240,
     ),
 }
