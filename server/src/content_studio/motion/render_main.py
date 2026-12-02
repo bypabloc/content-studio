@@ -111,9 +111,10 @@ def _run(command: list[str]) -> int:
 
 def _stills(composition: str, fmt: str, out_dir: Path, frames: list[int]) -> dict | None:
     """El documento de los cuadros fijos (spec 051, AC-2), o None si falta algún PNG."""
-    stills = [{'frame': frame, 'path': str(out_dir / f'{composition}-{fmt}-{frame}.png')} for frame in frames]
-    if not all(Path(still['path']).is_file() for still in stills):
+    images = {frame: out_dir / f'{composition}-{fmt}-{frame}.png' for frame in frames}
+    if not all(path.is_file() for path in images.values()):
         return None
+    stills = [{'frame': frame, 'path': str(path)} for frame, path in images.items()]
     width, height = catalog.FORMATS[fmt]
     return {'stills': stills, 'width': width, 'height': height}
 
