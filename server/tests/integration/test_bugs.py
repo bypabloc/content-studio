@@ -165,3 +165,22 @@ def test_studio_json_reaches_a_pipe_as_utf8():
     env['PYTHONPATH'] = str(ROOT / 'server' / 'src')
     out = subprocess.run([sys.executable, '-c', code], capture_output=True, env=env, check=True).stdout
     assert out.decode('utf-8').strip() == 'guía'
+
+
+def test_spec047_imported_take_is_not_referenced_with_the_kit_script(tmp_path, monkeypatch):
+    """AC-1 (spec 047): la toma importada de un podcast se elegía con el guion del kit como transcripción, y Qwen3-TTS y
+    VoxCPM2 clonaban con un texto que no coincidía con el audio."""
+    from content_studio import paths
+    from content_studio.narration import profile_takes, profiles, recording_kit
+
+    monkeypatch.setattr(paths, 'REFERENCE', tmp_path / 'reference')
+    (tmp_path / 'reference').mkdir()
+    slug = profiles.create('Spec 047')
+    take = profile_takes.save_take(slug, 'clear', b'PODCAST')
+    (profiles.takes_dir(slug, 'clear') / f'{take}.txt').write_text('hoy hablamos de cine', encoding='utf-8')
+
+    profile_takes.choose(slug, 'clear', take)
+
+    text = profiles.reference_for(slug, 'clear', '.txt').read_text(encoding='utf-8')
+    assert text == 'hoy hablamos de cine'
+    assert text != recording_kit.plain_text('clear')

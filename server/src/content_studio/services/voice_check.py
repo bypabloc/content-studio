@@ -14,7 +14,7 @@ from pathlib import Path
 
 from content_studio import messages, paths
 from content_studio.common import ffmpeg
-from content_studio.narration import profiles, recording_kit
+from content_studio.narration import profile_takes, profiles, recording_kit
 from content_studio.narration.evaluation.compare import compare, normalize
 from content_studio.transcription import models, transcribe_main
 
@@ -46,6 +46,8 @@ def build_command(params: dict, output_dir: Path) -> list[str]:
     args = ['--profile', params['profile'], '--style', params['style'], '--take', str(params['take'])]
     if params.get('source_rate'):
         args += ['--source-rate', str(params['source_rate'])]
+    if params.get('imported'):
+        args.append('--imported')
     return [sys.executable, '-m', 'content_studio.services.voice_check', *args]
 
 
@@ -87,10 +89,16 @@ def _texts(codes: list[str]) -> list[str]:
     return [catalog[code] for code in codes]
 
 
-def check_take(path: Path, style: str, expected: str, transcribe: Callable[[Path], str | None]) -> dict:
+def check_take(
+    path: Path, style: str, expected: str, transcribe: Callable[[Path], str | None], imported: bool = False
+) -> dict:
     """Mide la toma y devuelve {verdict, reasons, notes, messages, measures}. `transcribe` dice lo que oye whisper
-    (None si el comando no está instalado)."""
-    low, high = next(item['duration'] for item in recording_kit.kit() if item['style'] == style)
+    (None si el comando no está instalado). Una toma `imported` (spec 047, D-1 y D-4) no se compara con el guion
+    del kit: su duración va contra el rango de importar y lo que oye whisper sale en `transcript`."""
+    if imported:
+        low, high = profile_takes.IMPORT_SPAN
+    else:
+        low, high = next(item['duration'] for item in recording_kit.kit() if item['style'] == style)
     duration = ffmpeg.probe_duration(path)
     peak = ffmpeg.peak_dbfs(path)
     lead, trail, pauses = _silence_edges(ffmpeg.silences(path), duration)
@@ -114,9 +122,11 @@ def check_take(path: Path, style: str, expected: str, transcribe: Callable[[Path
     heard = transcribe(path)
     if heard is None:
         notes.append('whisper_missing')
-    elif _text_errors(expected, heard) > TEXT_ERRORS_MAX:
+    elif not imported and _text_errors(expected, heard) > TEXT_ERRORS_MAX:
         reasons.append('text')
+    extra = {'transcript': heard.strip()} if imported and heard is not None else {}
     return {
+        **extra,
         'verdict': 'retake' if reasons else 'ok',
         'reasons': reasons,
         'notes': notes,
@@ -146,9 +156,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--style', required=True)
     parser.add_argument('--take', type=int, required=True)
     parser.add_argument('--source-rate', type=int)
+    parser.add_argument('--imported', action='store_true')  # tramo importado: se transcribe, no se compara (spec 047)
     args = parser.parse_args(argv)
     take = profiles.takes_dir(args.profile, args.style) / f'{args.take}.wav'
-    result = check_take(take, args.style, recording_kit.plain_text(args.style), transcribe_text)
+    expected = recording_kit.plain_text(args.style)
+    result = check_take(take, args.style, expected, transcribe_text, imported=args.imported)
+    if 'transcript' in result:  # la referencia de una toma importada (spec 047, D-2)
+        take.with_suffix('.txt').write_text(result['transcript'], encoding='utf-8')
     if args.source_rate:  # la toma se remuestreó al subirla: el chequeo lo anota (spec 010, D-2)
         result['notes'].append('resampled')
         result['messages'].append(messages.t('voice.check.resampled'))

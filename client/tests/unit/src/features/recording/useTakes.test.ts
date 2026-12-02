@@ -7,6 +7,7 @@ import {
   useImportSpan,
   useSourcePeaks,
   useStyleTakes,
+  useSuggestSpans,
   useTakeDetail,
   useUploadTake,
 } from '@/features/recording/useTakes';
@@ -102,5 +103,35 @@ describe('useTakes (spec 010, D-3)', () => {
     renderHook(() => useSourcePeaks(''), { wrapper: wrapperWith(new QueryClient()) });
 
     expect(api.get).not.toHaveBeenCalled();
+  });
+});
+
+describe('useSuggestSpans (spec 047, AC-6)', () => {
+  it('transcribe el archivo en la cola, espera el trabajo y trae los tramos', async () => {
+    const spans = [{ start: 1, end: 11, text: 'hola', score: 0.9 }];
+    api.post.mockResolvedValue({ id: 5 });
+    api.get.mockImplementation(async (path: string) => (path === '/jobs/5' ? { status: 'done' } : { spans }));
+    const { result } = renderHook(() => useSuggestSpans('C:/podcast.mp3'), { wrapper: wrapperWith(new QueryClient()) });
+
+    expect(result.current.state).toBe('idle');
+    act(() => result.current.suggest());
+
+    await waitFor(() => expect(result.current.state).toBe('done'));
+    expect(api.post).toHaveBeenCalledWith('/jobs', {
+      kind: 'transcribe',
+      params: { input: 'C:/podcast.mp3', model: 'large-v3-turbo', language: 'auto' },
+    });
+    expect(api.get).toHaveBeenCalledWith('/voices/import/suggest?job=5');
+    expect(result.current.spans).toEqual(spans);
+  });
+
+  it('un trabajo que termina con error deja el estado en error', async () => {
+    api.post.mockResolvedValue({ id: 6 });
+    api.get.mockResolvedValue({ status: 'error' });
+    const { result } = renderHook(() => useSuggestSpans('C:/roto.mp3'), { wrapper: wrapperWith(new QueryClient()) });
+
+    act(() => result.current.suggest());
+
+    await waitFor(() => expect(result.current.state).toBe('error'));
   });
 });

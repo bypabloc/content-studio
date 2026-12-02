@@ -131,3 +131,54 @@ def test_d4_a_media_file_that_ffmpeg_cannot_read_is_422_unreadable_media(api):
     response = _peaks(api, broken)
 
     assert response.status_code == 422 and response.json()['code'] == 'unreadable_media'
+
+
+def test_ac2_the_import_enqueues_the_check_as_imported(api, refs, video):
+    """AC-2 (spec 047): la toma importada se chequea con `imported`: se transcribe en vez de compararla con el kit."""
+    _create(api)
+
+    job = _import(api, video).json()['job']
+
+    params = api.client.get(f'/jobs/{job}', headers=api.headers).json()['params']
+    assert params['imported'] is True
+
+
+def _done_transcription(api, segments):
+    from content_studio.db import jobs as jobs_store
+    from content_studio.db.connection import connect
+
+    queued = api.client.post(
+        '/jobs',
+        json={'kind': 'transcribe', 'params': {'input': 'podcast.wav', 'model': 'large-v3-turbo', 'language': 'es'}},
+        headers=api.headers,
+    ).json()
+    folder = api.tmp / 'out' / 'transcribe-podcast'
+    folder.mkdir(parents=True)
+    (folder / 'words.json').write_text(json.dumps({'segments': segments}), encoding='utf-8')
+    jobs_store.update(connect(api.tmp / 'base.db'), queued['id'], status='done', output_dir=str(folder))
+    return queued['id']
+
+
+def test_ac5_suggest_returns_spans_of_a_done_transcription(api):
+    """AC-5 (spec 047): los tramos salen del words.json de un transcribe terminado."""
+    talk = [{'start': 0.5 + i * 0.5, 'end': 0.9 + i * 0.5, 'word': 'palabra', 'probability': 0.9} for i in range(20)]
+    job = _done_transcription(api, [{'words': talk}])
+
+    response = api.client.get('/voices/import/suggest', params={'job': job}, headers=api.headers)
+
+    assert response.status_code == 200
+    spans = response.json()['spans']
+    assert spans and set(spans[0]) == {'start', 'end', 'text', 'score'}
+
+
+def test_ac5_suggest_of_a_missing_job_is_404_and_of_an_unfinished_one_is_409(api):
+    missing = api.client.get('/voices/import/suggest', params={'job': 999}, headers=api.headers)
+    queued = api.client.post(
+        '/jobs',
+        json={'kind': 'transcribe', 'params': {'input': 'a.wav', 'model': 'large-v3-turbo', 'language': 'es'}},
+        headers=api.headers,
+    ).json()
+    pending = api.client.get('/voices/import/suggest', params={'job': queued['id']}, headers=api.headers)
+
+    assert missing.status_code == 404 and missing.json()['code'] == 'job_not_found'
+    assert pending.status_code == 409 and pending.json()['code'] == 'source_not_done'

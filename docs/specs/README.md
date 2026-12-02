@@ -12,4 +12,4 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 | [051-motion-ui](048-052-motion/051-motion-ui/README.md) | feature | Large | `feature/051-motion-ui` | PEN |
 | [052-motion-mcp](048-052-motion/052-motion-mcp/README.md) | feature | Small | `feature/052-motion-mcp` | PEN |
 
-El próximo número libre es **053** (la 047 está en curso en otra rama). Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
+El próximo número libre es **053**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
