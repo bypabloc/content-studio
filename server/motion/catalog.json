@@ -1,0 +1,32 @@
+[
+  {
+    "id": "violet-night-catalog",
+    "theme": "violet-night",
+    "fps": 30,
+    "durationInFrames": 900,
+    "formats": [
+      "9x16",
+      "4x5",
+      "1x1",
+      "16x9"
+    ],
+    "props": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "title": {
+          "default": "Hecho con _código_",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "signature": {
+          "default": "content studio",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    }
+  }
+]

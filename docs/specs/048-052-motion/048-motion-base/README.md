@@ -37,7 +37,7 @@ Estados: `PEN` (pendiente) o `IMP` (implementada, con su commit). El estado va e
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [Receta y licencia](fases/1-receta/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | - | PEN |
+| F1 | [Receta y licencia](fases/1-receta/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | 008f0bfa | IMP |
 | F2 | [Proyecto y tema](fases/2-proyecto-y-tema/plan-tdd.md) | C4, C5 | AC-4, AC-5 | - | PEN |
 | F3 | [SFX](fases/3-sfx/plan-tdd.md) | C6 | AC-6 | - | PEN |
 | F4 | [Servicio y CLI](fases/4-servicio-y-cli/plan-tdd.md) | C7, C8 | AC-7, AC-8 | - | PEN |
