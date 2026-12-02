@@ -49,6 +49,17 @@ def test_ac2_stills(fake_node, tmp_path):
     assert all(Path(still['path']).is_file() for still in document['stills'])
 
 
+def test_relative_out_dir_is_resolved(fake_node, monkeypatch, tmp_path):
+    """Una --out-dir relativa se resuelve desde el CWD, no desde server/motion/ (donde corre Node)."""
+    monkeypatch.chdir(tmp_path)
+
+    code = render_main.main(['--composition', 'violet-night-catalog', '--format', '9x16', '--out-dir', 'job'])
+
+    assert code == 0
+    document = json.loads((tmp_path / 'job' / 'result.json').read_text(encoding='utf-8'))
+    assert document['path'] == str(tmp_path / 'job' / 'violet-night-catalog-9x16.mp4')
+
+
 def test_ac8_node_failure(fake_node, monkeypatch, tmp_path):
     """AC-8: si Node sale con error, sale con 3 y no hay result.json."""
     out = tmp_path / 'job'

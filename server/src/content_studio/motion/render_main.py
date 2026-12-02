@@ -122,6 +122,7 @@ def render(
     composition: str, fmt: str, props: dict, out_dir: Path, media: dict | None = None, frames: list[int] | None = None
 ) -> int:
     """Corre el render (o los cuadros de `frames`) y escribe `result.json`; 0 si salió bien, 3 si Node falló."""
+    out_dir = out_dir.resolve()  # Node corre con cwd en server/motion/: una ruta relativa apuntaría ahí
     out_dir.mkdir(parents=True, exist_ok=True)
     progress.emit(0, 'preparing')
     public = _public(out_dir)
