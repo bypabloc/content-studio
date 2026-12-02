@@ -14,6 +14,10 @@ Una tarea por archivo, `NN-<slug>.md`, con la prioridad en el número (01 es lo 
 | [08-doblaje-en-pt](08-doblaje-en-pt.md) | Misma voz en otro idioma |
 | [09-motores-tts-nuevos](09-motores-tts-nuevos.md) | Medir dos motores TTS nuevos |
 | [10-worker-persistente](10-worker-persistente.md) | Proceso por motor que no recarga el modelo |
+| [11-motion-mas-temas](11-motion-mas-temas.md) | Las otras siete familias de motion y el resto de componentes de violet-night |
+| [12-motion-storyboard-llm](12-motion-storyboard-llm.md) | El LLM local propone los beats de un video de motion |
+| [13-motion-overlays-editor](13-motion-overlays-editor.md) | Piezas de motion con alfa como capa del Editor |
+| [14-motion-player](14-motion-player.md) | Vista previa en movimiento de motion en la app |
 
 ## Plantilla
 
