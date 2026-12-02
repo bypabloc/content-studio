@@ -475,6 +475,7 @@
   "error.invalid_speaker_name": "O nome deve ter entre 1 e 40 caracteres.",
   "error.invalid_speakers": "O número de falantes deve estar entre 1 e 20, e o mínimo não pode ser maior que o máximo.",
   "error.invalid_split": "Divida a cada N segundos ou em marcas crescentes dentro da duração.",
+  "error.invalid_still_frames": "Os quadros da pré-visualização devem estar entre 0 e {last}.",
   "error.invalid_storage_destination": "Selecione uma pasta com um caminho absoluto.",
   "error.invalid_storage_target": "Selecione o armazenamento dos motores ou das saídas.",
   "error.invalid_text": "O texto está vazio ou é longo demais.",

@@ -475,6 +475,7 @@
   "error.invalid_speaker_name": "The name must have between 1 and 40 characters.",
   "error.invalid_speakers": "The number of speakers must be between 1 and 20, and the minimum cannot be greater than the maximum.",
   "error.invalid_split": "Split every N seconds or at increasing marks inside the duration.",
+  "error.invalid_still_frames": "Preview frames must be between 0 and {last}.",
   "error.invalid_storage_destination": "Select a folder with an absolute path.",
   "error.invalid_storage_target": "Select engine storage or output storage.",
   "error.invalid_text": "The text is empty or too long.",

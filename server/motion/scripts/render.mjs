@@ -1,7 +1,9 @@
-// Render de una composición con la API de Node de Remotion (D-5, D-6).
+// Render de una composición con la API de Node de Remotion (D-5, D-6; spec 051, D-1 y D-2).
 // Imprime el avance como JSON por línea: {"progress": 0.42, "stage": "rendering"} y al final {"done": "<ruta>"}.
 // Uso: node scripts/render.mjs --entry src/index.ts --composition ID --props props.json --public-dir DIR
-//      --modules <motor>/app/node_modules --out salida.mp4 [--still N]
+//      --modules <motor>/app/node_modules --out salida.mp4 [--bundle DIR | --bundle-out DIR] [--still 0,150,600]
+// --bundle reutiliza un bundle ya hecho; --bundle-out lo arma ahí (sin los medios del trabajo) para la próxima vez.
+// Con --still, --out lleva {frame} y sale un PNG por cuadro.
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -14,6 +16,8 @@ const options = {
   'public-dir': {type: 'string'},
   modules: {type: 'string'},
   out: {type: 'string'},
+  bundle: {type: 'string'},
+  'bundle-out': {type: 'string'},
   still: {type: 'string'},
 };
 const {values} = parseArgs({options});
@@ -41,18 +45,50 @@ const withModules = (config) => ({
   resolveLoader: {...config.resolveLoader, modules: [modules, 'node_modules']},
 });
 
-try {
-  const inputProps = JSON.parse(fs.readFileSync(values.props, 'utf8'));
-  emit(0, 'bundling');
-  const serveUrl = await bundle({
+// El bundle en caché no lleva medios: se copia junto al trabajo y su public/ es el del trabajo.
+const cachedBundle = async () => {
+  if (values.bundle) return path.resolve(values.bundle);
+  const outDir = path.resolve(values['bundle-out']);
+  const empty = path.join(path.dirname(path.resolve(values.out)), 'bundle-public');
+  fs.mkdirSync(empty, {recursive: true});
+  await bundle({
     entryPoint: path.resolve(values.entry),
-    publicDir: path.resolve(values['public-dir']),
+    publicDir: empty,
+    outDir,
     webpackOverride: withModules,
     onProgress: (percent) => emit((percent / 100) * 0.1, 'bundling'),
   });
+  fs.rmSync(empty, {recursive: true, force: true});
+  return outDir;
+};
+
+const jobBundle = path.join(path.dirname(path.resolve(values.out)), 'bundle');
+try {
+  const inputProps = JSON.parse(fs.readFileSync(values.props, 'utf8'));
+  emit(0, 'bundling');
+  let serveUrl;
+  if (values.bundle || values['bundle-out']) {
+    const cached = await cachedBundle();
+    fs.rmSync(jobBundle, {recursive: true, force: true});
+    fs.cpSync(cached, jobBundle, {recursive: true, filter: (src) => src !== path.join(cached, 'public')});
+    fs.cpSync(path.resolve(values['public-dir']), path.join(jobBundle, 'public'), {recursive: true});
+    serveUrl = jobBundle;
+  } else {
+    serveUrl = await bundle({
+      entryPoint: path.resolve(values.entry),
+      publicDir: path.resolve(values['public-dir']),
+      webpackOverride: withModules,
+      onProgress: (percent) => emit((percent / 100) * 0.1, 'bundling'),
+    });
+  }
   const composition = await selectComposition({serveUrl, id: values.composition, inputProps});
   if (values.still !== undefined) {
-    await renderStill({composition, serveUrl, inputProps, output: values.out, frame: Number(values.still)});
+    const frames = values.still.split(',').map(Number);
+    for (const [index, frame] of frames.entries()) {
+      const output = values.out.replace('{frame}', String(frame));
+      await renderStill({composition, serveUrl, inputProps, output, frame});
+      emit(0.1 + ((index + 1) / frames.length) * 0.9, 'rendering');
+    }
   } else {
     await renderMedia({
       composition,
@@ -70,5 +106,8 @@ try {
   process.stdout.write(JSON.stringify({done: path.resolve(values.out)}) + '\n');
 } catch (error) {
   console.error(error?.stack ?? String(error));
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  fs.rmSync(jobBundle, {recursive: true, force: true});
 }
+if (process.exitCode) process.exit(process.exitCode);
