@@ -6,6 +6,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -14,6 +15,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from content_studio import paths
 from content_studio.common import process, progress
 from content_studio.engines.recipes import Recipe
 
@@ -91,6 +93,20 @@ def _git(step: dict, home: Path, env: dict[str, str]) -> None:
         _run([*git, 'submodule', 'update', '--init', '--recursive', '--depth', '1'], env, home)
 
 
+def _npm(step: dict, home: Path, env: dict[str, str]) -> None:
+    """Copia el package.json y su lock a la carpeta del motor, corre npm ci y baja el navegador de Remotion."""
+    app = home / step['into']
+    app.mkdir(parents=True, exist_ok=True)
+    project = paths.ROOT / 'server' / step['project']
+    for name in ('package.json', 'package-lock.json'):
+        shutil.copyfile(project / name, app / name)
+    node = home / step['node']
+    npm_cli = node.parent / 'node_modules' / 'npm' / 'bin' / 'npm-cli.js'
+    _run([str(node), str(npm_cli), 'ci', '--no-audit', '--no-fund'], env, app)
+    remotion = app / 'node_modules' / '@remotion' / 'cli' / 'remotion-cli.js'
+    _run([str(node), str(remotion), 'browser', 'ensure'], env, app)
+
+
 def execute_step(
     step: dict[str, Any],
     recipe: Recipe,
@@ -129,6 +145,8 @@ def execute_step(
         _pip(step, home, python, env)
     elif kind == 'git':
         _git(step, home, env)
+    elif kind == 'npm':
+        _npm(step, home, env)
     elif kind == 'verify':
         imports = os.pathsep.join(str(home / path) for path in step.get('paths', []))
         if imports:

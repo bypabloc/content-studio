@@ -597,3 +597,19 @@ def test_ac3_gated_step_exit_25_ends_as_engine_gated(tmp_path, monkeypatch):
         installer.install(_gated_recipe(), tmp_path, token='hf_secreto_1234567890abcdef')
 
     assert error.value.code == 'engine_gated'
+
+
+def test_ac3_remotion_requires_license(monkeypatch, tmp_path):
+    """Spec 048 AC-3: una receta con accept_license exige el setting aunque sea comercial; list_engines lo informa."""
+    monkeypatch.setattr(installer.settings, 'get', lambda conn, key: None)
+    with pytest.raises(installer.InstallError, match='engine_license_required'):
+        installer.check_license(None, 'remotion')
+    accepted = []
+    monkeypatch.setattr(installer.settings, 'get', lambda conn, key: accepted.append(key) or True)
+    installer.check_license(None, 'remotion')
+    assert accepted == ['license.accepted.remotion']
+    monkeypatch.setattr(installer.settings, 'get', lambda conn, key: None)
+    monkeypatch.setattr(installer.jobs, 'list_jobs', lambda conn, kind: [])
+    entries = {entry['engine']: entry for entry in installer.list_engines(None, tmp_path)}
+    assert entries['remotion']['accept_license'] is True
+    assert entries['qwen-0.6b']['accept_license'] is False

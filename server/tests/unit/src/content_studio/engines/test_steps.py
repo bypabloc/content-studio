@@ -339,3 +339,34 @@ def test_ac3_gated_repo_exits_25(monkeypatch, capsys):
         assert code == 25
         assert 'Access denied to pyannote/speaker-diarization-community-1' in err
         assert 'hf_secreto_1234567890abcdef' not in err
+
+
+def test_ac2_npm_step_runs_ci_and_browser(monkeypatch, tmp_path):
+    """Spec 048 AC-2: el paso npm copia el proyecto a app/ y corre npm ci y remotion browser ensure, sin HF_TOKEN."""
+    root = tmp_path / 'checkout'
+    project = root / 'server' / 'motion'
+    project.mkdir(parents=True)
+    (project / 'package.json').write_text('{"name": "motion"}', encoding='utf-8')
+    (project / 'package-lock.json').write_text('{"lockfileVersion": 3}', encoding='utf-8')
+    home = tmp_path / 'engine' / 'motion'
+    calls = []
+    monkeypatch.setattr(steps.paths, 'ROOT', root)
+    monkeypatch.setattr(steps.process, 'python_de', lambda venv: venv / 'python.exe')
+    monkeypatch.setattr(steps, '_run', lambda command, env, cwd: calls.append((command, env, cwd)))
+    monkeypatch.setenv('HF_TOKEN', 'hf_heredado_que_no_debe_viajar')
+    step = {'kind': 'npm', 'project': 'motion', 'into': 'app', 'node': 'node/node-v24/node.exe'}
+
+    steps.execute_step(step, _recipe(), home, tmp_path / 'cache', (0, 1))
+
+    app = home / 'app'
+    assert (app / 'package.json').read_text(encoding='utf-8') == '{"name": "motion"}'
+    assert (app / 'package-lock.json').is_file()
+    node = str(home / 'node' / 'node-v24' / 'node.exe')
+    npm_cli = str(home / 'node' / 'node-v24' / 'node_modules' / 'npm' / 'bin' / 'npm-cli.js')
+    remotion = str(app / 'node_modules' / '@remotion' / 'cli' / 'remotion-cli.js')
+    assert [command for command, _, _ in calls] == [
+        [node, npm_cli, 'ci', '--no-audit', '--no-fund'],
+        [node, remotion, 'browser', 'ensure'],
+    ]
+    assert all(cwd == app for _, _, cwd in calls)
+    assert all('HF_TOKEN' not in env for _, env, _ in calls)

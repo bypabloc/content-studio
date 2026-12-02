@@ -10,6 +10,7 @@ const qwen = {
   cpu: false,
   license: 'Apache-2.0',
   commercial: true,
+  accept_license: false,
   status: 'installed',
   owner: 'app',
   gated: false,

@@ -1,0 +1,39 @@
+{
+  "engine": "remotion",
+  "family": "motion",
+  "size_gb": 0.6,
+  "vram_gb": 0,
+  "cpu": true,
+  "license": "Remotion License (free for individuals and companies of up to 3 people)",
+  "accept_license": true,
+  "steps": [
+    {
+      "kind": "python",
+      "version": "3.15"
+    },
+    {
+      "kind": "venv",
+      "path": ".venv-motion"
+    },
+    {
+      "kind": "download",
+      "url": "https://nodejs.org/dist/v24.23.0/node-v24.23.0-win-x64.zip",
+      "sha256": "7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772",
+      "extract": "node"
+    },
+    {
+      "kind": "npm",
+      "project": "motion",
+      "into": "app",
+      "node": "node/node-v24.23.0-win-x64/node.exe"
+    },
+    {
+      "kind": "verify",
+      "import": "json",
+      "run": [
+        "node/node-v24.23.0-win-x64/node.exe",
+        "--version"
+      ]
+    }
+  ]
+}
