@@ -5,4 +5,5 @@
 - **Descartadas**: aceptar cualquier texto (las cifras rompen la narración); pasar el esquema completo de motion (`schema.strict` no admite objetos libres como `beats[].props`); crear siempre etiquetas nuevas (duplicaría «Tutorial» y «tutorial»).
 - **Cómo revertir**: quitar `script_draft`, `motion_props` y `library_tags` de `TASKS` y `GROUPS`, y los componentes `ScriptDraft`, `MotionFill` y `TagSuggestions`.
 - **Cómo comprobarla**: `uv run studio llm script-draft --provider chatgpt --topic "ordenar el escritorio" --duration 60` y `uv run studio llm motion-props --provider claude --composition violet-night-catalog --text "Un video sobre café"`.
+- **Verificación**: corridas reales con ChatGPT (guion), Claude (motion y etiquetas, estas sobre una base temporal porque la biblioteca del equipo está vacía) y los e2e; el `app-check` va en la spec 059.
 - **Pendiente**: ninguno.
