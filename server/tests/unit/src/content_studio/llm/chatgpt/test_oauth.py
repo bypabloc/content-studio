@@ -60,14 +60,15 @@ def _login(conn, fake) -> tuple[dict | None, Exception | None]:
     done = threading.Event()
     attempt_box: list = []
 
-    def on_query(query: dict) -> None:
+    def respond(query: dict) -> str:
         try:
             result['record'] = oauth.complete(conn, attempt_box[0], query)
         except Exception as error:  # noqa: BLE001 - el test mira cuál
             result['error'] = error
         done.set()
+        return '<p>ok</p>'
 
-    listener = oauth.Listener(0, '<p>ok</p>', on_query)
+    listener = oauth.Listener(0, respond)
     attempt = oauth.new_attempt(listener.port, store.load(conn))
     attempt_box.append(attempt)
     try:

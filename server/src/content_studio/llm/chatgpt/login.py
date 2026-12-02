@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 
 from content_studio.db import connection
-from content_studio.llm.chatgpt import oauth, store
+from content_studio.llm.chatgpt import oauth, page, store
 
 _lock = threading.Lock()
 _current: dict = {}  # attempt, listener, done (Event), error (código del último intento fallido)
@@ -40,8 +40,11 @@ def _close() -> None:
         listener.close()
 
 
-def start(db: Path, page: str, on_change: object = None) -> str:
-    """Empieza un intento y devuelve la URL de autorización; `LoginPending` si ya hay uno vivo."""
+def start(db: Path, locale: str, on_change: object = None) -> str:
+    """Empieza un intento y devuelve la URL de autorización; `LoginPending` si ya hay uno vivo.
+
+    El navegador recibe la página de éxito o la de error (spec 045) en el idioma `locale`.
+    """
     with _lock:
         if _pending():
             raise LoginPending
@@ -50,7 +53,7 @@ def start(db: Path, page: str, on_change: object = None) -> str:
             account, host = store.load(conn), store.host_id(conn)
         done = threading.Event()
 
-        def on_query(query: dict) -> None:
+        def respond(query: dict) -> str:
             conn = connection.connect(db)
             try:
                 oauth.complete(conn, _current['attempt'], query)
@@ -62,11 +65,12 @@ def start(db: Path, page: str, on_change: object = None) -> str:
                 done.set()
                 if callable(on_change):
                     on_change()
+            return page.render(locale, _current['error'])
 
         try:
-            listener = oauth.Listener(oauth.PORT, page, on_query)
+            listener = oauth.Listener(oauth.PORT, respond)
         except OSError:
-            listener = oauth.Listener(0, page, on_query)
+            listener = oauth.Listener(0, respond)
         attempt = oauth.new_attempt(listener.port, account)
         _current.update(attempt=attempt, listener=listener, done=done, error=None)
         try:

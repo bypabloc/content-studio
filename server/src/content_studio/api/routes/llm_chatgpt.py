@@ -14,7 +14,7 @@ from content_studio.api.errors import ApiError
 from content_studio.common import dpapi
 from content_studio.llm.chatgpt import login, oauth, store
 from content_studio.llm.providers import registry
-from content_studio.messages import negotiate, t
+from content_studio.messages import negotiate
 
 router = APIRouter()
 Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
@@ -46,10 +46,8 @@ def start_login(request: Request) -> dict:
     """Abre el listener del callback y devuelve la URL de autorización."""
     if not dpapi.available():
         raise ApiError(503, 'chatgpt_unavailable')
-    page = t('llm.chatgpt.callback_done', negotiate(request.headers.get('accept-language')))
-    html = f'<!doctype html><meta charset="utf-8"><title>Content Studio</title><p>{page}</p>'  # i18n-ignore: HTML
     try:
-        url = login.start(request.app.state.db_path, html, _forget_status)
+        url = login.start(request.app.state.db_path, negotiate(request.headers.get('accept-language')), _forget_status)
     except login.LoginPending as error:
         raise ApiError(409, 'chatgpt_login_pending') from error
     except (urllib.error.URLError, OSError, ValueError) as error:

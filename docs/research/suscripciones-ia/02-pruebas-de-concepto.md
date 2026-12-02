@@ -37,7 +37,7 @@ El reporte queda en `tmp/suscripciones-poc/report.json` y el proceso sale con 1 
 | `agy -p`, modelo por defecto | 18,0 | 2 068 | Sí | 3/3 | |
 | `agy -p`, `gemini-4-neon-low`, effort low | 12,6 | 2 060 | Sí | 3/3 | |
 | `agy -p` con `--json-schema` | 14,4 | 13 946 | Sí | 3/3 | El schema suma ~12k tokens de entrada |
-| Sign in with ChatGPT, Responses API | — | — | — | — | Pendiente del login interactivo ([ficha](../../process/PENDING/suscripciones-siwc-login.md)) |
+| Sign in with ChatGPT, Responses API | — | — | — | — | Probado en la app (2026-12-01, spec 044): login real, seis tareas en 44 s; el ID token no trae el plan |
 
 Las cinco vías corrigieron los tres términos y devolvieron los cinco id. La calidad no las distingue en esta tarea; la latencia y la cuota sí.
 
@@ -78,7 +78,7 @@ Las cinco vías corrigieron los tres términos y devolvieron los cinco id. La ca
 | `siwc.authorize_reachable` | PASS | Con `client_id=dynamic_agent_client`, `agent_name_hint` y `ext_agent_host_id` (`urn:uuid:…`), 302 a `auth.openai.com/log-in` |
 | `siwc.short_state_rejected` | PASS | Un `state` de 5 caracteres da 400 `invalid_authorize_request` sin decir qué falla. Sin `agent_name_hint` o sin `scope`, lo mismo |
 | `siwc.api_without_token` | PASS | `api.openai.com/v1/models` sin token: 401 |
-| `siwc.models_with_token`, `responses_plain`, `responses_json_schema`, `refresh_rotates` | Pendiente | Necesitan `siwc_login.py` (no se completó el 2026-12-01). Quedan saltados, no fallidos |
+| `siwc.models_with_token`, `responses_plain`, `responses_json_schema`, `refresh_rotates` | Pendiente | Saltados en la PoC; cubiertos por la corrida real del proveedor `chatgpt` de la app (spec 044) |
 
 ## Qué decide esto para la implementación
 

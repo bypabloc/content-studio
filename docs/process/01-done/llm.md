@@ -43,6 +43,8 @@ Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tra
 
 ## Historial
 
+- 2026-12-01: primer login real con ChatGPT: seis tareas en 44 s con la cuenta Plus; la página del callback tiene el estilo de la app, éxito o error según el canje, y la tarjeta muestra la cuenta sin plan porque OpenAI no lo informa (spec 045).
+
 - 2026-12-01: Sign in with ChatGPT experimental (spec 044) y verificación integral del lote 042–044: las seis tareas reales terminaron con Claude (44 s en total), Codex (53 s) y Antigravity (177 s); el modelo local revisó el guion en 17 s y describió la música en 8 s; `chatgpt` sin login responde `llm_not_logged_in` al instante (login real pendiente).
 
 - 2026-12-01: proveedor por tarea en Ajustes y en los botones de IA (spec 043); `app-check` real con «Revisar con IA» por Claude en 28 s.
