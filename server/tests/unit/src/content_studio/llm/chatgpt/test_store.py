@@ -32,3 +32,46 @@ def test_clear_tokens_keeps_identity(conn):
     store.clear_tokens(conn, 'expired')
 
     assert store.load(conn) == {'client_id': 'c', 'subject': 's', 'email': 'e', 'plan': 'plus', 'state': 'expired'}
+
+
+def _account(subject, email):
+    return {
+        'client_id': f'c-{subject}',
+        'subject': subject,
+        'email': email,
+        'access_token': f'tok-{subject}',
+        'state': 'signed_in',
+    }
+
+
+def test_ac4_login_keeps_the_previous(conn):
+    """Spec 058, AC-4: la cuenta de otra persona pasa a guardadas; volver a entrar con la misma no duplica."""
+    store.save(conn, _account('a', 'a@example.com'))
+    store.keep_previous(conn, 'b')
+    store.save(conn, _account('b', 'b@example.com'))
+    store.keep_previous(conn, 'b')
+
+    assert [item['subject'] for item in store.saved(conn)] == ['a']
+    assert store.accounts(conn) == [
+        {'subject': 'b', 'email': 'b@example.com', 'plan': None, 'state': 'signed_in', 'active': True},
+        {'subject': 'a', 'email': 'a@example.com', 'plan': None, 'state': 'signed_in', 'active': False},
+    ]
+    assert 'tok-a' not in str(settings.get(conn, store.SAVED_KEY))
+
+
+def test_ac4_switch_and_forget(conn):
+    """switch intercambia la activa; forget borra una guardada; una que no está es LookupError o False."""
+    store.save(conn, _account('a', 'a@example.com'))
+    store.keep_previous(conn, 'b')
+    store.save(conn, _account('b', 'b@example.com'))
+
+    store.switch(conn, 'a')
+
+    assert store.load(conn)['access_token'] == 'tok-a'
+    assert [item['subject'] for item in store.saved(conn)] == ['b']
+    with pytest.raises(LookupError):
+        store.switch(conn, 'z')
+    assert store.forget(conn, 'b') is True and store.forget(conn, 'b') is False
+    assert store.accounts(conn) == [
+        {'subject': 'a', 'email': 'a@example.com', 'plan': None, 'state': 'signed_in', 'active': True}
+    ]

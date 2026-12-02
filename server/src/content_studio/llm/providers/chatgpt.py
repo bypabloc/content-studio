@@ -1,7 +1,7 @@
 """ChatGPT con la cuenta del usuario por Sign in with ChatGPT y la Responses API (spec 044, D-7 y D-8).
 
-Experimental: la preview para apps open source no está probada con un login real. Cada pedido toma el access vigente
-(`oauth.access_token` refresca si hace falta), manda `store: false` y `stream: true` y junta los
+Experimental: es una preview de OpenAI para apps open source (login real probado el 2026-12-01). Cada pedido toma el
+access vigente (`oauth.access_token` refresca si hace falta), manda `store: false` y `stream: true` y junta los
 `response.output_text.delta`. Si la preview rechaza `text.format`, reintenta sin él: la validación de `client.ask`
 sigue igual.
 """

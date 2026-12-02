@@ -40,8 +40,11 @@ def _close() -> None:
         listener.close()
 
 
-def start(db: Path, locale: str, on_change: object = None) -> str:
+def start(db: Path, locale: str, on_change: object = None, new_account: bool = False) -> str:
     """Empieza un intento y devuelve la URL de autorización; `LoginPending` si ya hay uno vivo.
+
+    Con `new_account` (spec 058) no reusa el registro activo: el registro dinámico emite un client_id para la
+    otra cuenta.
 
     El navegador recibe la página de éxito o la de error (spec 045) en el idioma `locale`.
     """
@@ -50,7 +53,7 @@ def start(db: Path, locale: str, on_change: object = None) -> str:
             raise LoginPending
         _close()
         with closing(connection.connect(db)) as conn:
-            account, host = store.load(conn), store.host_id(conn)
+            account, host = (None if new_account else store.load(conn)), store.host_id(conn)
         done = threading.Event()
 
         def respond(query: dict) -> str:
