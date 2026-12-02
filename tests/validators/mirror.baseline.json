@@ -8,7 +8,6 @@
     "server/src/content_studio/__main__.py",
     "server/src/content_studio/common/files.py",
     "server/src/content_studio/common/process.py",
-    "server/src/content_studio/music/evaluation.py",
     "server/src/content_studio/music/parser.py",
     "server/src/content_studio/narration/audio.py",
     "server/src/content_studio/narration/blocks.py",

@@ -3,6 +3,7 @@ import { AssistantSettings } from '@/features/assistant/AssistantSettings';
 import { MicrophonePicker } from '@/features/recording/MicrophonePicker';
 import { AboutSettings } from './AboutSettings';
 import { IntegrationsPanel } from './IntegrationsPanel';
+import { LexiconSettings } from './LexiconSettings';
 import { StartAtLogin } from './StartAtLogin';
 import { StorageSettings } from './StorageSettings';
 import { MICROPHONE_SETTING } from '@/features/recording/microphones';
@@ -106,6 +107,7 @@ export function SettingsPage() {
         </UIButton>
       </UIStack>
 
+      <LexiconSettings />
       <AssistantSettings />
 
       <StorageSettings />
