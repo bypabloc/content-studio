@@ -19,7 +19,7 @@ class OutOfFrame(ValueError):
 
 def command(video: Path | str, t: float, x: int, y: int) -> list[str]:
     """ffmpeg que escribe el píxel (x, y) del cuadro en `t` como RGB de 24 bits."""
-    crop = f'crop=1:1:{x}:{y}'
+    crop = f'format=rgb24,crop=1:1:{x}:{y}'  # en yuv420p el croma no deja recortar un solo píxel
     return ['ffmpeg', '-v', 'error', '-ss', str(t), '-i', str(video), '-frames:v', '1', '-vf', crop]
 
 
