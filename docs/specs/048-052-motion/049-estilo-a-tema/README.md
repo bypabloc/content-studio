@@ -33,10 +33,10 @@ Que imitar un estilo sea medir y no adivinar: `uv run studio motion analyze ref.
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [Medición](fases/1-medicion/plan-tdd.md) | C1, C2, C3, C4 | AC-1, AC-2, AC-3, AC-4 | - | PEN |
-| F2 | [Servicio y CLI](fases/2-servicio-y-cli/plan-tdd.md) | C5, C6, C7 | AC-5, AC-6, AC-7 | - | PEN |
-| F3 | [Skill](fases/3-skill/plan-tdd.md) | - | AC-8 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-9 aquí) | - | PEN |
+| F1 | [Medición](fases/1-medicion/plan-tdd.md) | C1, C2, C3, C4 | AC-1, AC-2, AC-3, AC-4 | b20da154 | IMP |
+| F2 | [Servicio y CLI](fases/2-servicio-y-cli/plan-tdd.md) | C5, C6, C7 | AC-5, AC-6, AC-7 | 963ef951 | IMP |
+| F3 | [Skill](fases/3-skill/plan-tdd.md) | - | AC-8 | 68397ee6 | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-9 aquí) | 68374cb5 | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

@@ -196,3 +196,19 @@ def test_spec048_video_size_tolerates_a_trailing_separator(monkeypatch):
     monkeypatch.setattr(subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout='1080x1920x\r\n'))
 
     assert ffmpeg.video_size('remotion.mp4') == (1080, 1920)
+
+
+def test_spec049_pick_reads_a_yuv420p_video(tmp_path):
+    """`crop=1:1` sobre un video yuv420p (el de Remotion) falla en ffmpeg: pick pasa a RGB antes de recortar."""
+    import subprocess
+
+    from content_studio.motion import compare, pick
+
+    video = tmp_path / 'yuv.mp4'
+    source = 'color=c=#0E0E10:s=64x64:r=4:d=1'
+    command = ['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', source, '-pix_fmt', 'yuv420p', str(video)]
+    subprocess.run(command, check=True)
+
+    found = pick.pick(video, 0.5, [(5, 5)])
+
+    assert compare.delta_e(found[0]['hex'], '#0E0E10') < 3

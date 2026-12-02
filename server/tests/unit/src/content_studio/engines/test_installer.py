@@ -609,7 +609,7 @@ def test_ac3_remotion_requires_license(monkeypatch, tmp_path):
     installer.check_license(None, 'remotion')
     assert accepted == ['license.accepted.remotion']
     monkeypatch.setattr(installer.settings, 'get', lambda conn, key: None)
-    monkeypatch.setattr(installer.jobs, 'list_jobs', lambda conn, kind: [])
+    monkeypatch.setattr(installer.jobs, 'list_jobs', lambda conn, **filters: [])
     entries = {entry['engine']: entry for entry in installer.list_engines(None, tmp_path)}
     assert entries['remotion']['accept_license'] is True
     assert entries['qwen-0.6b']['accept_license'] is False
