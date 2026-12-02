@@ -35,8 +35,8 @@ Una sección «Asistente» con conversaciones guardadas: el usuario pregunta en 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | F1 | [datos y tarea](fases/1-datos-y-tarea/plan-tdd.md) | C1–C3 | AC-1, AC-2, AC-3 | 9f9b48bb | IMP |
 | F2 | [API y CLI](fases/2-api-y-cli/plan-tdd.md) | C4–C5 | AC-4, AC-5 | 040645cf | IMP |
-| F3 | [client](fases/3-client/plan-tdd.md) | C6–C7 | AC-6, AC-7 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos | - | PEN |
+| F3 | [client](fases/3-client/plan-tdd.md) | C6–C7 | AC-6, AC-7 | eac74aea | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos | cierre | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

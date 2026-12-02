@@ -1,0 +1,9 @@
+# 057: el chat del asistente propone acciones en su JSON y el usuario las ejecuta
+
+- **Contexto**: un chat libre necesitaba historial (la preview de ChatGPT no guarda conversaciones: `store: false` y sin `previous_response_id`) y una forma de pedirle a la app que haga algo.
+- **Elegida**: cada turno es un trabajo `llm.chat` de la cola con el proveedor del grupo `general`. La conversación vive en la tabla `chats` (migración 11, mensajes en JSON) y se mandan los últimos 20 mensajes, 24 000 caracteres como máximo. Las acciones van en la respuesta JSON (`actions[]` con `tool` y `arguments` como texto JSON), limitadas a las herramientas de contenido del MCP, y `check` las prueba con `mcp_server.tools.build_job` (una ruta que no existe o una música sin estilo hace reintentar). Nada se encola sin «Ejecutar» (`POST /llm/chats/{id}/actions`, 409 si ya se encoló). El contexto (un trabajo, un ítem o un texto) se resuelve en cada turno con `job_diagnose.context` y `library_tags.item_context`.
+- **Descartadas**: function calling nativo (solo existe en la Responses API y no se probó en la preview; con JSON sirven los cinco proveedores); una ruta síncrona (el modelo local necesita el worker y el candado de la GPU); una tabla por mensaje (no se consulta por mensaje); encadenar acciones sin el usuario.
+- **Cómo revertir**: quitar `chat` de `TASKS` y `GROUPS`, `llm_chats.router` de `api/app.py`, la línea `assistant` de `client/src/app/nav.ts` y `client/src/features/chat/`; la tabla `chats` puede quedar (no la usa nadie más).
+- **Cómo comprobarla**: `uv run studio llm chat --provider claude --text "Convierte el archivo <ruta> a mp3"` propone `studio_convert_media`; `--chat <id>` sigue la conversación.
+- **Verificación**: turnos reales con Claude (con una acción), ChatGPT y Codex (segundo turno con el historial); el `app-check` va en la spec 059.
+- **Pendiente**: ninguno.

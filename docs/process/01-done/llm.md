@@ -26,12 +26,13 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
   - `library_tags` (spec 056, grupo `general`): de 1 a 6 etiquetas y un título para un ítem, con la grafía de las etiquetas existentes.
   - `publish`: límites por plataforma (la descripción se corta en una oración si se pasa) y capítulos de YouTube en `m:ss`, llevados al inicio de un segmento real.
 - UI: Ajustes > Asistente elige el proveedor de cada grupo de tareas y muestra una tarjeta por CLI (instalado, sesión, plan, modelo, comando para iniciar sesión y, en Codex, el aviso de uso personal); los botones de IA usan el proveedor de su tarea y, sin sesión, llevan a Ajustes (spec 043). La tarjeta «ChatGPT (con tu cuenta)» tiene «Continue with ChatGPT», el estado del login y «Cerrar sesión»; ChatGPT solo se ofrece por tarea con el uso del plan aprobado (spec 044). «Revisar con IA» (diff por párrafo), «Describir en español», herramientas del editor de subtítulos, «Publicar» en el detalle de la Biblioteca, Ajustes > Asistente e indicador en la cola. Con el asistente apagado no aparece ningún botón de IA.
-- CLI: `studio llm script-review|script-audit|script-draft|music-caption|motion-props|tags|diagnose`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
+- Chat (spec 057): la sección «Asistente» guarda conversaciones (`chats`, migración 11) con un trabajo, un ítem o un texto como contexto; cada turno es un trabajo `llm.chat` del grupo `general` que manda los últimos 20 mensajes (24 000 caracteres como máximo). La respuesta puede proponer hasta tres acciones con las herramientas de contenido del MCP (narrar, música, transcribir, limpiar, convertir, motion), validadas con `build_job`; cada una se encola solo con «Ejecutar». «Seguir en el chat» abre una conversación desde el diagnóstico de un trabajo.
+- CLI: `studio llm script-review|script-audit|script-draft|music-caption|motion-props|tags|diagnose|chat`. Comparar modelos: `python -m devtools llm-eval`, sobre 50 casos en español.
 
 ## Dónde vive
 
-- `server/src/content_studio/llm/` (`models`, `client`, `schema`, `runtime`, `prompts/`, `tasks/`, `task_main`, `providers/`, `chatgpt/`), `common/dpapi.py`, `jobs/llm_warm.py`, `api/routes/llm.py`, `api/routes/llm_chatgpt.py` y `services/llm_task.py`.
-- `client/src/features/assistant/` (`ProviderTasks`, `ProviderCard`, `ChatgptCard`) y los componentes de cada sección; `GET /llm/providers`; `devtools/llm_eval.py` y `tests/llm_eval/cases.jsonl`.
+- `server/src/content_studio/llm/` (`models`, `client`, `schema`, `runtime`, `prompts/`, `tasks/`, `task_main`, `providers/`, `chatgpt/`), `common/dpapi.py`, `jobs/llm_warm.py`, `api/routes/llm.py`, `api/routes/llm_chatgpt.py`, `api/routes/llm_chats.py`, `db/chats.py` y `services/llm_task.py`.
+- `client/src/features/assistant/` (`ProviderTasks`, `ProviderCard`, `ChatgptCard`), `client/src/features/chat/` y los componentes de cada sección; `GET /llm/providers`; `devtools/llm_eval.py` y `tests/llm_eval/cases.jsonl`.
 
 ## Rendimiento medido (24/11/2026, RTX 4060 Laptop de 8 GB, ★ Qwen3.5 9B)
 
@@ -47,6 +48,8 @@ Sugerencias con un LLM local que el usuario acepta o descarta: revisar el guion,
 Cargar el modelo tarda unos 2 s. VRAM pico 7,8 GB con el escritorio abierto; tras 2 min sin uso el server se apaga y suelta el turno. Antes de un trabajo de GPU (narración o música), el worker lo apaga: nunca hay dos modelos a la vez.
 
 ## Historial
+
+- 2026-12-02: chat del asistente con conversaciones, contexto y acciones (spec 057); medido: un turno con Claude que propuso convertir un archivo a MP3, 10 s; un turno con ChatGPT, 9 s; el segundo turno con Codex usó el historial de la conversación.
 
 - 2026-12-02: «Escribir con IA» en Narración, «Llenar con IA» en Motion y «Sugerir etiquetas» en la Biblioteca (spec 056); medido en paralelo con ChatGPT, Claude y Codex: 11 s (un guion de 45 s pedidos salió de 50 s, sin avisos del linter).
 
