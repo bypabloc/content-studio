@@ -90,3 +90,32 @@ def test_a_take_already_at_48k_is_kept_as_it_is():
     data = _wav(48000)
 
     assert profile_takes.to_48k(data) == (data, None)
+
+
+def test_ac3_choose_writes_the_take_transcript(refs):
+    """AC-3 (spec 047): con <n>.txt, la referencia dice lo que se oye; sin él, el guion del kit. La referencia que se
+    reemplaza vuelve a takes/ con su .txt."""
+    slug = profiles.create('Spec 047')
+    profile_takes.save_take(slug, 'expert', b'GRABADA')
+    profile_takes.save_take(slug, 'expert', b'IMPORTADA')
+    (refs / slug / 'takes/expert/2.txt').write_text('lo que dijo en el podcast', encoding='utf-8')
+
+    profile_takes.choose(slug, 'expert', 1)
+    assert (refs / slug / 'expert.txt').read_text(encoding='utf-8') == recording_kit.plain_text('expert')
+
+    profile_takes.choose(slug, 'expert', 2)
+    assert (refs / slug / 'expert.txt').read_text(encoding='utf-8') == 'lo que dijo en el podcast'
+    moved = refs / slug / 'takes/expert/3'
+    assert moved.with_suffix('.wav').read_bytes() == b'GRABADA'
+    assert moved.with_suffix('.txt').read_text(encoding='utf-8') == recording_kit.plain_text('expert')
+
+
+def test_spec047_trash_takes_the_transcript_along(refs):
+    slug = profiles.create('Spec 047')
+    profile_takes.save_take(slug, 'expert', b'IMPORTADA')
+    (refs / slug / 'takes/expert/1.txt').write_text('texto', encoding='utf-8')
+
+    profile_takes.trash(slug, 'expert', 1)
+
+    assert not (refs / slug / 'takes/expert/1.txt').exists()
+    assert [p.name for p in refs.rglob('1.txt')] == ['1.txt']

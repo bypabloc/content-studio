@@ -150,3 +150,23 @@ describe('ImportReference: el tramo sobre la onda del origen (spec 010, D-4)', (
     expect((screen.getByRole('spinbutton', { name: t('voices.import.end') }) as HTMLInputElement).value).toBe('12');
   });
 });
+
+describe('ImportReference: tramos sugeridos (spec 047, AC-6)', () => {
+  it('sugerir tramos transcribe el archivo y elegir uno fija el inicio y el fin', async () => {
+    api.post.mockResolvedValue({ id: 5 });
+    api.get.mockImplementation(async (path: string) => {
+      if (path === '/voices/kit') return KIT;
+      if (path === '/jobs/5') return { status: 'done' };
+      if (path.startsWith('/voices/import/suggest')) return { spans: [{ start: 4, end: 14.5, text: 'hoy hablamos de cine', score: 0.9 }] };
+      return {};
+    });
+    renderImport();
+
+    fireEvent.click(await screen.findByRole('button', { name: t('voices.import.choose') }));
+    fireEvent.click(await screen.findByRole('button', { name: t('voices.import.suggest') }));
+    fireEvent.click(await screen.findByRole('button', { name: t('voices.import.span_label', { start: '4', end: '14.5' }) }));
+
+    expect((screen.getByRole('spinbutton', { name: t('voices.import.start') }) as HTMLInputElement).value).toBe('4');
+    expect((screen.getByRole('spinbutton', { name: t('voices.import.end') }) as HTMLInputElement).value).toBe('14.5');
+  });
+});

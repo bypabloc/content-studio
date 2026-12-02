@@ -7,4 +7,4 @@ El estado del proyecto y lo ya implementado viven en [`docs/process/`](../proces
 | Spec | Tipo | Escala | Rama | Estado |
 | :--- | :--- | :--- | :--- | :--- |
 
-El próximo número libre es **047**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
+El próximo número libre es **048**. Los números no se reutilizan: una spec cerrada deja su número en el historial de git.
