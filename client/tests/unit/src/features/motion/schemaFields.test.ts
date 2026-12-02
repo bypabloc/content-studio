@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { initialValues, schemaFields, toProps } from '@/features/motion/schemaFields';
+import { fromProps, initialValues, schemaFields, toProps } from '@/features/motion/schemaFields';
 
 const schema = {
   type: 'object',
@@ -61,5 +61,16 @@ describe('schemaFields (spec 051, AC-4)', () => {
 
   it('WHEN there are no properties THEN there are no fields', () => {
     expect(schemaFields({ type: 'object' })).toEqual([]);
+  });
+});
+
+
+describe('fromProps (spec 056, AC-5)', () => {
+  it('escribe textos y listas propuestos como los muestra el formulario; ignora lo demás', () => {
+    const fields = schemaFields({
+      properties: { title: { type: 'string' }, keywords: { type: 'array', items: { type: 'string' } }, n: { type: 'number' } },
+    });
+    expect(fromProps(fields, { title: 'Hola', keywords: ['a', 'b'], n: 3, extra: 'x' })).toEqual({ title: 'Hola', keywords: 'a, b' });
+    expect(fromProps(fields, { title: 5 })).toEqual({});
   });
 });

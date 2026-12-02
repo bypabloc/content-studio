@@ -13,6 +13,7 @@ import { t } from '@/shared/i18n/t';
 import { NarrationOptions } from './NarrationOptions';
 import { ScriptEditor } from './ScriptEditor';
 import { ScriptAudit } from './ScriptAudit';
+import { ScriptDraft } from './ScriptDraft';
 import { ScriptReview } from './ScriptReview';
 import { narrationParams, useNarrationChoice } from './useNarrationChoice';
 import { useScriptLint } from './useScriptLint';
@@ -82,6 +83,7 @@ export function NarrationPage() {
         <ScriptEditor value={text} narrationStyle={choice.style} onChange={setText} onImport={importFiles} />
         <ScriptReview text={text} onChange={setText} />
         <ScriptAudit text={text} style={choice.style} />
+        <ScriptDraft text={text} style={choice.style} onChange={setText} />
         {take && (
           <Suspense fallback={null}>
             <NarrationResult job={take} />

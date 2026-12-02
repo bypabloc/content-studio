@@ -75,6 +75,17 @@ export function initialValues(fields: Field[]): FormValues {
   return values;
 }
 
+/** Las props que propone el asistente (spec 056) escritas como las muestra el formulario: textos y listas. */
+export function fromProps(fields: Field[], props: Record<string, unknown>): FormValues {
+  const values: FormValues = {};
+  for (const field of fields) {
+    const value = props[field.name];
+    if (field.kind === 'string' && typeof value === 'string') values[field.name] = value;
+    else if (field.kind === 'list' && Array.isArray(value)) values[field.name] = value.map(String).join(', ');
+  }
+  return values;
+}
+
 /**
  * Las props con su tipo para el trabajo y los campos inválidos (un JSON que no se lee o un texto obligatorio vacío). Un
  * número, una lista o un JSON vacíos no se envían: la composición usa su valor por defecto.

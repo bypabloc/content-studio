@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useApi } from '@/shared/api/context';
 import { UIButton } from '@/shared/components/atoms/UIButton';
@@ -13,8 +13,9 @@ import { UISelect } from '@/shared/components/molecules/UISelect';
 import { t } from '@/shared/i18n/t';
 
 import { type Media, MediaInputs } from './MediaInputs';
+import { MotionFill } from './MotionFill';
 import { PropsForm } from './PropsForm';
-import { type FormValues, initialValues, schemaFields, toProps } from './schemaFields';
+import { type FormValues, fromProps, initialValues, schemaFields, toProps } from './schemaFields';
 import { StillPreview } from './StillPreview';
 import { type Composition, stillFrames, useCompositions, useMotionJob } from './useMotion';
 
@@ -37,6 +38,10 @@ function CompositionForm({ composition }: { composition: Composition }): React.J
   const [values, setValues] = useState<FormValues>(() => initialValues(fields));
   const [media, setMedia] = useState<Media>({});
   const render = useMotionJob('motion.render');
+  const fill = useCallback(
+    (proposed: Record<string, unknown>) => setValues((current) => ({ ...current, ...fromProps(schemaFields(composition.props), proposed) })),
+    [composition.props],
+  );
 
   const { props, invalid } = toProps(fields, values);
   const needsMedia = composition.requires.length > 0;
@@ -52,6 +57,7 @@ function CompositionForm({ composition }: { composition: Composition }): React.J
         options={composition.formats.map((value) => ({ value, label: formatLabel(value) }))}
         onChange={setFormat}
       />
+      <MotionFill composition={composition.id} onFill={fill} />
       <PropsForm fields={fields} values={values} onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))} />
       {needsMedia ? <MediaInputs value={media} onChange={setMedia} /> : null}
       <StillPreview params={params} frames={stillFrames(composition)} />
