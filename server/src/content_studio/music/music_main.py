@@ -14,7 +14,7 @@ from pathlib import Path
 from content_studio.common import process, progress
 from content_studio.music.duration import TOLERANCE_S, length, write_result
 from content_studio.music.engines.base import Jobs, MusicEngine
-from content_studio.music.evaluation import free_gpu, with_voice
+from content_studio.music.evaluation import free_gpu, guard, remove_voice, with_voice
 from content_studio.music.manifest import write_manifest
 from content_studio.music.parser import MODELS, STYLES, build_parser
 
@@ -103,7 +103,7 @@ def main() -> None:
     if a.retries and not a.evaluate:
         ap.error('--retries needs --evaluate')
     if a.evaluate and not spec.evaluates:
-        ap.error('--evaluate only works in the acestep venv (demucs lives there)')
+        ap.error(f'--evaluate needs demucs, which is not in the {a.model} venv')
     if a.variants < 1:
         ap.error('--variants must be 1 or more')
 
@@ -132,17 +132,17 @@ def main() -> None:
         write_manifest(a.folder, a.model, a.duration, jobs, {})
         return
 
-    free_gpu()
-    pending = with_voice([t[1] for t in jobs])
-    for _ in range(a.retries):
-        if not pending:
-            break
-        print(f'Regenerating {len(pending)} track(s) with voice...', flush=True)
-        generate([t for t in jobs if t[1] in pending])
-        free_gpu()
-        pending = with_voice(pending)
-    print(f'{len(jobs) - len(pending)}/{len(jobs)} tracks without voice')
-    write_manifest(a.folder, a.model, a.duration, jobs, {output: output in pending for _, output in jobs})
+    def regenerate(paths: list[Path]) -> None:
+        generate([t for t in jobs if t[1] in paths])
+
+    def measure(paths: list[Path]) -> list[Path]:
+        free_gpu()  # demucs necesita la VRAM que dejó el modelo de música
+        return with_voice(paths)
+
+    pending, removed = guard([t[1] for t in jobs], regenerate, a.retries, measure, remove_voice)
+    print(f'{len(jobs) - len(pending)}/{len(jobs)} tracks without voice ({len(removed)} with the voice removed)')
+    voices = {output: output in pending for _, output in jobs}
+    write_manifest(a.folder, a.model, a.duration, jobs, voices, removed=set(removed))
     if pending:
         sys.exit(f'Still with voice after retries: {", ".join(p.name for p in pending)}')
 

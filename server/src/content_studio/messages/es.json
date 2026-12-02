@@ -1448,6 +1448,7 @@
   "voices.takes": "Tomas: {count}",
   "voices.takes.empty": "Todavía no hay tomas de este estilo.",
   "warning.music_short": "La pista salió más corta que lo pedido: {n} s.",
+  "warning.music_vocals_removed": "Se oía una voz: demucs la quitó y queda solo la parte instrumental.",
   "welcome.back": "Atrás",
   "welcome.folder_queued": "Traslado de {folder} agregado a la cola.",
   "welcome.folders.title": "Carpetas de almacenamiento",

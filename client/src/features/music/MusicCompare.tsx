@@ -22,6 +22,8 @@ export interface Track {
   duration: number;
   warning: string | null;
   voice: boolean | null;
+  /** demucs le quitó la voz (spec 053); falta en los trabajos anteriores. */
+  vocals_removed?: boolean;
   lufs: number;
   key: string | null;
   bpm: number | null;
@@ -98,6 +100,7 @@ export function MusicCompare({ groupKey }: { groupKey: string }): React.JSX.Elem
               <UIText variant="caption">{t('warning.music_short', { n: row.track.duration.toFixed(1) })}</UIText>
             ) : null}
             <UIText variant="caption">{voiceText(row.track.voice)}</UIText>
+            {row.track.vocals_removed ? <UIText variant="caption">{t('warning.music_vocals_removed')}</UIText> : null}
             <UIText variant="caption">{t('music.compare.lufsValue', { n: row.track.lufs.toFixed(1) })}</UIText>
             <UIText variant="caption">{t('music.style.meta', { key: row.track.key ?? '', bpm: row.track.bpm ?? '' })}</UIText>
             <UIButton

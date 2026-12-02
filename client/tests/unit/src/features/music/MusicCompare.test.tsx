@@ -113,3 +113,18 @@ describe('MusicCompare (spec 011, D-6, AC-8)', () => {
     expect(screen.getByRole('button', { name: t('mix.send') })).toHaveProperty('disabled', true);
   });
 });
+
+describe('MusicCompare: voz quitada (spec 053, AC-3)', () => {
+  it('una pista a la que demucs le quitó la voz lo avisa', async () => {
+    const stripped = { ...manifest.tracks[0], file: 'heartmula-lofi-chill.wav', vocals_removed: true };
+    api.get.mockImplementation(async (path: string) => {
+      if (path.startsWith('/jobs?group_key=')) return [job];
+      if (path.includes('tracks.json')) return { chosen: null, tracks: [stripped, manifest.tracks[3]] };
+      return { peaks: [] };
+    });
+
+    renderCompare();
+
+    expect(await screen.findAllByText(t('warning.music_vocals_removed'))).toHaveLength(1);
+  });
+});

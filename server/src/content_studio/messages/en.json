@@ -1448,6 +1448,7 @@
   "voices.takes": "Takes: {count}",
   "voices.takes.empty": "There are no takes for this style yet.",
   "warning.music_short": "The track came out shorter than requested: {n} s.",
+  "warning.music_vocals_removed": "A voice could be heard: demucs removed it and only the instrumental part remains.",
   "welcome.back": "Back",
   "welcome.folder_queued": "Move of {folder} added to the queue.",
   "welcome.folders.title": "Storage folders",

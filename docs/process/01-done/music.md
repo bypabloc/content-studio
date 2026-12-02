@@ -1,6 +1,6 @@
 ---
 modulo: music
-actualizada: 2026-11-24
+actualizada: 2026-12-01
 ---
 
 # Música
@@ -14,6 +14,7 @@ Música de fondo instrumental para videos, en local, sin voz ni letra.
 - `uv run studio music --model <m> --style <e…> --duration <s>`: una pista por estilo, cada una en `out/music/<AAAA-MM-DD>-<id>-<slug>/` con `params.json`. El comando encola el trabajo y lo corre en su proceso; `studio serve` corre los de la cola.
 - 126 estilos con tonalidad, BPM y compás definidos; el texto libre exige `--key` y `--bpm`.
 - Motores: ACE-Step 1.5 (recomendado, ~30 s por pista) y HeartMuLa (~5 min por pista), cada uno en su venv.
+- Red de voz (spec 053): demucs mide la voz de cada pista en los dos motores; lo que canta se regenera con `--retries` y, si sigue cantando, se entrega con sus stems sin voz, el aviso «Se oía una voz…» en «Comparar» y `vocals_removed` en `tracks.json`.
 - Duración exacta: la pista sale con los segundos pedidos (±10 ms); si queda corta, regenera hasta 2 veces y avisa `music_short`.
 - `studio music samples`: una muestra de 10 s por preset para el buscador. Cada trabajo deja `tracks.json` con sus pistas.
 - Sección Música en la app: motor, duración con «Igualar a…», buscador de estilos (categoría, modo, BPM, favoritos) o texto libre, «Avanzado» con variantes, y comparar con «Elegir».
@@ -46,4 +47,4 @@ HeartMuLa genera voz con el prompt instrumental: [WARNING/heartmula-canta](../WA
 - Espectrograma (revisión visual y `astats`): en `corporate-minimal` v2 la energía por encima de 6 kHz cae unos 25 dB desde ~19,5 s.
 - Pruebas: servidor 830 en verde; client con sus 8 etapas en verde; e2e 27/27 en desktop-chromium (cuatro de Música).
 - Muestras de los 126 presets: pendientes (`docs/process/02-next/01-pulido-tras-la-auditoria.md`).
-
+- 2026-12-01: red de voz con demucs en ACE-Step y HeartMuLa; la pista que canta se entrega sin la voz (spec 053).
