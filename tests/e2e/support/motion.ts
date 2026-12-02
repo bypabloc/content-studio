@@ -48,5 +48,5 @@ export function motionReplies(options: { engineReady: boolean }): Replies {
 /** Lleva a la sección Motion desde la barra lateral. */
 export async function goToMotion(page: Page): Promise<void> {
   await page.getByRole('navigation').getByRole('link', { name: 'Motion' }).click();
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Motion', level: 2 })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Motion', level: 2, exact: true })).toBeVisible();
 }
