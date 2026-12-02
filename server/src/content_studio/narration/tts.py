@@ -75,7 +75,19 @@ def main() -> None:
         )
 
     results = [
-        narrate(engine, text, style, ref, output, batch, seed, language=a.language, master=a.master, lufs=a.lufs)
+        narrate(
+            engine,
+            text,
+            style,
+            ref,
+            output,
+            batch,
+            seed,
+            language=a.language,
+            master=a.master,
+            lufs=a.lufs,
+            lexicon=a.lexicon,
+        )
         for text, style, output in jobs
     ]
 

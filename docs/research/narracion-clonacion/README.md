@@ -60,7 +60,7 @@ Para elegir el tramo de forma automática: VAD (silencios de ffmpeg o el VAD de 
 | Prioridad | Qué | Estado |
 | :--- | :--- | :--- |
 | 1 | **Voz desde audio libre**: la toma importada se transcribe con whisper como referencia, y la app sugiere los mejores tramos de 8 a 12 s del archivo | Hecho en la spec 047 |
-| 2 | **Léxico de pronunciación** del usuario, aplicado antes del motor | Spec |
+| 2 | **Léxico de pronunciación** del usuario, aplicado antes del motor | Hecho en la spec 054 |
 | 3 | **Puntuación de tomas**: parecido (WavLM-SV) y calidad (DNSMOS) junto al WER en «Comparar» | Spec |
 | 4 | A/B de DeepFilterNet3 en la referencia | [02-next](../../process/02-next/README.md) |
 | 5 | Doblaje a en/pt con la misma voz | [02-next](../../process/02-next/README.md) |
