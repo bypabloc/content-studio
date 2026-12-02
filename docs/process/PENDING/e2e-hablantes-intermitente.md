@@ -5,3 +5,4 @@
 - **Cuándo**: si vuelve a fallar en un pre-push.
 - **Quién**: agente.
 - **Qué la cierra**: reproducirlo con carga (`--repeat-each=30 --workers=6`); si es el guardado, esperar el `PUT /subtitles/7` del cambio de hablante antes de renombrar, o que la leyenda no pise un campo con foco.
+- **2026-12-02 (spec 051)**: volvió a fallar con 6 workers junto con `shell/happy-deeplink.e2e.ts` (AC-3, el «Guion» no apareció en 5 s) y `editor/happy-logo-keyframes-export.e2e.ts`; los tres pasan con `--workers=1`. Parece carga de la CPU más que el guardado: la corrida del pre-push decide si hace falta subir esos tiempos de espera.
