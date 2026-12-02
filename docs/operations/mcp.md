@@ -34,6 +34,8 @@ El comando que el cliente lanza es el `studio` de la instalación (`studio.exe m
 | `studio_transcribe` | Transcribir audio o video |
 | `studio_clean_silences` | Analizar silencios para proponer cortes |
 | `studio_convert_media` | Convertir a otro formato o a un preset |
+| `studio_motion_compositions` | Composiciones de motion (Remotion): formatos, medios que piden y el esquema de sus props |
+| `studio_render_motion` | Renderizar un video de motion con la narración, el `words.json` de una transcripción y la música |
 | `studio_submit_job` | Encolar cualquier tipo de trabajo con sus `params` |
 | `studio_get_job` | Estado de un trabajo, o de los últimos 10 |
 | `studio_wait_job` | Esperar hasta 300 s, con progreso; devuelve las rutas de salida |
@@ -46,7 +48,7 @@ sesión muestra `waiting_gpu` y dice quién tiene la GPU.
 
 Instalar o desinstalar motores, mover almacenamiento, ajustes, el explorador de archivos (`/fs`), la papelera y borrar
 ítems de la biblioteca. `studio_submit_job` pide solo tipos de contenido (narración, música, transcripción, limpieza,
-conversión, subtítulos, mezcla y editor): `studio_capabilities` los lista y los demás responden `kind_not_allowed`. Un guion o un subtítulo puede traer instrucciones escritas para el asistente, así que no hay
+conversión, subtítulos, mezcla, editor y motion): `studio_capabilities` los lista y los demás responden `kind_not_allowed`. Un guion o un subtítulo puede traer instrucciones escritas para el asistente, así que no hay
 herramientas administrativas a las que esas instrucciones puedan llegar.
 
 ## Entradas

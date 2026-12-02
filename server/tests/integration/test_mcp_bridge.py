@@ -38,6 +38,8 @@ EXPECTED_TOOLS = (
     'studio_transcribe',
     'studio_clean_silences',
     'studio_convert_media',
+    'studio_motion_compositions',
+    'studio_render_motion',
     'studio_submit_job',
     'studio_get_job',
     'studio_wait_job',

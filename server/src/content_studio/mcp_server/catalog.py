@@ -75,6 +75,18 @@ CAPABILITIES = _object(
     }
 )
 
+COMPOSITIONS = _object(
+    {
+        'engine_ready': {'type': 'boolean', 'description': 'False until the remotion engine is installed.'},
+        'compositions': {
+            'type': 'array',
+            'items': {'type': 'object'},
+            'description': 'Each with id, theme, formats, requires, fps, duration_s and props (a JSON Schema).',
+        },
+    }
+)
+MOTION_PATH = _text('Path of an existing file on this computer, usually an output of another studio_* job.')
+
 TOOLS: tuple[ToolDef, ...] = (
     ToolDef(
         'studio_capabilities',
@@ -148,6 +160,40 @@ TOOLS: tuple[ToolDef, ...] = (
                 'target': _text('Format or preset from studio_capabilities, such as mp3 or wav.'),
             },
             ('input_path', 'target'),
+        ),
+        JOB,
+    ),
+    ToolDef(
+        'studio_motion_compositions',
+        'Motion compositions',
+        'List the motion graphics compositions (Remotion) with their formats, the media each one requires and the '
+        'JSON Schema of its props, and whether the remotion engine is installed.',
+        _object({}),
+        COMPOSITIONS,
+        read_only=True,
+    ),
+    ToolDef(
+        'studio_render_motion',
+        'Render a motion video',
+        'Render a motion graphics video from a composition, locally. A narrated composition takes the narration '
+        'audio, the words.json of a studio_transcribe job on that audio and optional music. Queues a job; wait '
+        'with studio_wait_job to get the MP4.',
+        _object(
+            {
+                'composition': _text('Composition id from studio_motion_compositions.'),
+                'format': _text('9x16, 4x5, 1x1 or 16x9. Default: the first format of the composition.'),
+                'props': {'type': 'object', 'description': 'Props that match the props schema of the composition.'},
+                'narration_path': MOTION_PATH,
+                'words_path': MOTION_PATH,
+                'music_path': MOTION_PATH,
+                'music_volume': {
+                    'type': 'number',
+                    'minimum': 0,
+                    'maximum': 1,
+                    'description': 'Music gain under the voice, from 0 to 1. Default 0.18.',
+                },
+            },
+            ('composition',),
         ),
         JOB,
     ),

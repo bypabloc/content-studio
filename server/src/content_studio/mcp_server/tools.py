@@ -35,6 +35,7 @@ MCP_KINDS = frozenset(
         'subtitles.burn',
         'mix.render',
         'editor.render',
+        'motion.render',
     }
 )
 
@@ -77,6 +78,7 @@ def build_job(name: str, args: dict[str, Any], remote: bool = False) -> tuple[st
         'studio_transcribe': _transcribe,
         'studio_clean_silences': _clean,
         'studio_convert_media': _convert,
+        'studio_render_motion': _motion,
         'studio_submit_job': _submit,
     }
     if name not in builders:
@@ -137,6 +139,18 @@ def _clean(args: dict[str, Any], resolve: Resolve) -> tuple[str, dict[str, Any]]
 def _convert(args: dict[str, Any], resolve: Resolve) -> tuple[str, dict[str, Any]]:
     params = {'input': str(resolve(args['input_path'])), 'target': args['target'], 'options': {}}
     return 'media.convert', params
+
+
+def _motion(args: dict[str, Any], resolve: Resolve) -> tuple[str, dict[str, Any]]:
+    """`motion.render` (spec 052, AC-2): los medios se resuelven como las demás entradas; lo que no vino no va."""
+    params: dict[str, Any] = {'composition': str(args.get('composition') or '')}
+    for key in ('format', 'props', 'music_volume'):
+        if args.get(key) is not None:
+            params[key] = args[key]
+    for key in ('narration', 'words', 'music'):
+        if args.get(f'{key}_path'):
+            params[key] = str(resolve(args[f'{key}_path']))
+    return 'motion.render', params
 
 
 def _submit(args: dict[str, Any], resolve: Resolve) -> tuple[str, dict[str, Any]]:  # noqa: ARG001

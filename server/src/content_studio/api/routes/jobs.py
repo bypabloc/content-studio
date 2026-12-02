@@ -69,15 +69,18 @@ def get_job(job_id: JobId, conn: Annotated[sqlite3.Connection, Depends(get_conn)
 
 
 OUTPUT_SUFFIXES = ('.wav', '.mp3', '.m4a', '.flac', '.ogg', '.aac', '.mp4', '.mov', '.mkv', '.webm')
+OUTPUT_NAMES = ('words.json',)  # las palabras con tiempos de una transcripción: las usan Motion y el MCP (spec 052)
 
 
 @router.get('/jobs/{job_id}/outputs')
 def job_outputs(job_id: JobId, conn: Annotated[sqlite3.Connection, Depends(get_conn)]) -> list[str]:
-    """Los audios y videos de la carpeta del trabajo, por ruta: lo que «Del historial» de Mezcla puede elegir."""
+    """Los audios, videos y `words.json` de la carpeta del trabajo, por ruta: lo que «Del historial» puede elegir."""
     folder = FsPath(_found(conn, job_id)['output_dir'] or '')
     if not folder.is_dir():
         return []
-    return sorted(str(path) for path in folder.iterdir() if path.suffix.lower() in OUTPUT_SUFFIXES)
+    return sorted(
+        str(path) for path in folder.iterdir() if path.suffix.lower() in OUTPUT_SUFFIXES or path.name in OUTPUT_NAMES
+    )
 
 
 @router.post('/jobs/{job_id}/cancel')
