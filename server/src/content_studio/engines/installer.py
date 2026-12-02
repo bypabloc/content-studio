@@ -219,9 +219,14 @@ def commercial(engine: str) -> bool:
     return engine not in ENGINES or ENGINES[engine].commercial
 
 
+def needs_acceptance(engine: str) -> bool:
+    """True si el motor no es comercial o su receta pide aceptar la licencia antes de instalar (spec 048)."""
+    return not commercial(engine) or recipes.load(engine).accept_license
+
+
 def check_license(conn: sqlite3.Connection, engine: str) -> None:
     """Hace cumplir la aceptación también para los trabajos encolados desde el CLI."""
-    if not commercial(engine) and settings.get(conn, f'license.accepted.{engine}') is not True:
+    if needs_acceptance(engine) and settings.get(conn, f'license.accepted.{engine}') is not True:
         raise InstallError('engine_license_required')
 
 
@@ -267,6 +272,7 @@ def list_engines(conn: sqlite3.Connection, root: Path) -> list[dict]:
                 'cpu': recipe.cpu,
                 'license': recipe.license,
                 'commercial': commercial(recipe.engine),
+                'accept_license': recipe.accept_license,
                 'status': state,
                 'owner': owner,
                 'size_bytes': size,

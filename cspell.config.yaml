@@ -84,6 +84,10 @@ overrides:
   - filename: 'client/**'
     language: en,es
     words: [masterización, renderiza, renderizar, replanifican, arrastrable, reusa, vorbis, youtube, playhead, spacebar, multipista]
+  # Proyecto Remotion (spec 048): comentarios y textos de relleno de los temas en español, como client/.
+  - filename: 'server/motion/**'
+    language: en,es
+    words: [muxing, paneo, paneos, antetítulo]
   # Los e2e (spec 005, D-6) llevan comentarios en español, como client/: sin el locale es, sus palabras fallan.
   - filename: 'tests/e2e/**'
     language: en,es

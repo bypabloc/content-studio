@@ -13,6 +13,7 @@ Los venvs y modelos se instalan bajo demanda en la carpeta de motores elegida en
 | — (`studio editor render`) | Editor no destructivo: títulos, velocidad, color/LUT, chroma, fusión, subtítulos, keyframes y exportación | `server/src/content_studio/editor/` · `client/src/features/editor/` | [editor.md](docs/process/01-done/editor.md) |
 | — (`studio llm`) | Asistente con un LLM local (llama.cpp con Gemma 4 E4B o Qwen3.5-9B): sugerencias para el guion, los subtítulos, la música y la publicación | `server/src/content_studio/llm/` | [llm.md](docs/process/01-done/llm.md) |
 | — (`studio diarize`) | Quién habla y cuándo: turnos por hablante con pyannote, audio por hablante y transcripción con el hablante de cada palabra | `server/src/content_studio/diarization/` | [diarization.md](docs/process/01-done/diarization.md) |
+| — (`studio motion`) | Motion graphics con Remotion (motor bajo demanda, tema violet-night): `motion list` y `motion render` | `server/motion/` · `server/src/content_studio/motion/` | [motion.md](docs/process/01-done/motion.md) |
 
 **Antes de usar cualquiera de las dos, lee su README**: ahí están el uso, los flags, el rendimiento medido, los tips y los problemas conocidos.
 
@@ -94,6 +95,7 @@ Dos capas: los `parser.py`, los catálogos y `cli/` solo importan stdlib; torch,
 | Buscar código | [graphify](.agents/rules/graphify.md); skills `graphify-query`, `graphify-ops` |
 | devtools del flujo de agentes (`devtools/`, en la raíz) | [devtools](.agents/rules/devtools.md) |
 | Idioma del código, del CLI y de la narración | [textos-e-idioma](.agents/rules/textos-e-idioma.md) |
+| Motion graphics con Remotion (`server/motion/`) | [motion](.agents/rules/motion.md); skill `remotion` |
 | Cambiar reglas, skills o hooks de agentes | [agent-config-testing](.agents/rules/agent-config-testing.md) |
 
 ## Pruebas

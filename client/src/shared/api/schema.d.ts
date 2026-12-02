@@ -2327,6 +2327,11 @@ export interface components {
             license: string;
             /** Commercial */
             commercial: boolean;
+            /**
+             * Accept License
+             * @default false
+             */
+            accept_license: boolean;
             /** Status */
             status: string;
             /** Owner */

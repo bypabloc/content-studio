@@ -130,6 +130,7 @@ LOCALAPPDATA
 localport
 lofi
 loudnorm
+lowpass
 lufs
 luts
 macroend

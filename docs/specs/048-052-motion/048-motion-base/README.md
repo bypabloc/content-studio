@@ -37,12 +37,12 @@ Estados: `PEN` (pendiente) o `IMP` (implementada, con su commit). El estado va e
 
 | Fase | Qué | Ciclos | AC | Commit | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | [Receta y licencia](fases/1-receta/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | - | PEN |
-| F2 | [Proyecto y tema](fases/2-proyecto-y-tema/plan-tdd.md) | C4, C5 | AC-4, AC-5 | - | PEN |
-| F3 | [SFX](fases/3-sfx/plan-tdd.md) | C6 | AC-6 | - | PEN |
-| F4 | [Servicio y CLI](fases/4-servicio-y-cli/plan-tdd.md) | C7, C8 | AC-7, AC-8 | - | PEN |
-| F5 | [Reglas de agentes](fases/5-reglas-de-agentes/plan-tdd.md) | - | AC-10 | - | PEN |
-| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-9 aquí) | - | PEN |
+| F1 | [Receta y licencia](fases/1-receta/plan-tdd.md) | C1, C2, C3 | AC-1, AC-2, AC-3 | 008f0bfa | IMP |
+| F2 | [Proyecto y tema](fases/2-proyecto-y-tema/plan-tdd.md) | C4, C5 | AC-4, AC-5 | e6418697 | IMP |
+| F3 | [SFX](fases/3-sfx/plan-tdd.md) | C6 | AC-6 | 0e2fa258 | IMP |
+| F4 | [Servicio y CLI](fases/4-servicio-y-cli/plan-tdd.md) | C7, C8 | AC-7, AC-8 | 0ecadf48 | IMP |
+| F5 | [Reglas de agentes](fases/5-reglas-de-agentes/plan-tdd.md) | - | AC-10 | b2cc5461 | IMP |
+| FV | [Verificación final](03-verificacion-final.md) | - | todos (AC-9 aquí) | 6fbe4020 | IMP |
 
 ## Decisiones cerradas (no reabrir)
 

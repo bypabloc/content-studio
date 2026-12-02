@@ -41,6 +41,7 @@ class EngineInfo(BaseModel):
     cpu: bool
     license: str
     commercial: bool
+    accept_license: bool = False
     status: str
     owner: str | None
     size_bytes: int

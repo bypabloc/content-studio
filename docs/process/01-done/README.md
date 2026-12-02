@@ -18,6 +18,7 @@ Una ficha por módulo funcional, de hasta 40 líneas, con front-matter `modulo` 
 | Mezcla | Música bajo la voz con ducking, LUFS final y video opcional | [mix.md](mix.md) |
 | Editor | Edición no destructiva de audio con proyectos, pistas, marcadores, grabación y exportación | [editor.md](editor.md) |
 | Biblioteca | Salidas y carpetas vigiladas con búsqueda, etiquetas, proyectos, acciones y espacio | [library.md](library.md) |
+| Motion graphics | Videos de motion graphics con Remotion y el tema violet-night, en 9:16, 4:5, 1:1 y 16:9 | [motion.md](motion.md) |
 | Asistente | Sugerencias con un LLM local para el guion, los subtítulos, la música y la publicación | [llm.md](llm.md) |
 | Instalador | Instalador NSIS por usuario, primer arranque con uv y actualizaciones desde Releases | [installer.md](installer.md) |
 

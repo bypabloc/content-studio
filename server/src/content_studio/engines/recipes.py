@@ -35,6 +35,7 @@ class Recipe:
     steps: tuple[dict[str, Any], ...]
     version: int = 1
     sha256: str = ''
+    accept_license: bool = False
 
     @property
     def venv(self) -> str:
@@ -80,6 +81,7 @@ STEP_FIELDS: dict[str, dict[str, Callable[[object], bool]]] = {
     'git': {'url': _https, 'commit': _matches(COMMIT), 'into': _relative},
     'hf': {'repo': _matches(HF_REPO), 'revision': _matches(COMMIT), 'into': _relative},
     'download': {'url': _https, 'sha256': _matches(SHA256), 'extract': _relative},
+    'npm': {'project': _relative, 'into': _relative, 'node': _relative},
     'verify': {'import': _matches(MODULE)},
 }
 OPTIONAL: dict[str, dict[str, Callable[[object], bool]]] = {
@@ -136,7 +138,7 @@ def validate(document: object) -> Recipe:
     engine, family = document.get('engine'), document.get('family')
     if not isinstance(engine, str) or not ENGINE.fullmatch(engine):
         raise ValueError('Invalid engine name')
-    if family not in ('narration', 'music', 'system', 'transcription', 'vision', 'assistant', 'diarization'):
+    if family not in ('narration', 'music', 'system', 'transcription', 'vision', 'assistant', 'diarization', 'motion'):
         raise ValueError('Invalid engine family')
     cpu, license_name = document.get('cpu'), document.get('license')
     if not isinstance(cpu, bool) or not isinstance(license_name, str) or not _text(license_name):
@@ -151,6 +153,9 @@ def validate(document: object) -> Recipe:
     version = document.get('version', 1)
     if isinstance(version, bool) or not isinstance(version, int) or version < 1:
         raise ValueError('Invalid recipe version')
+    accept_license = document.get('accept_license', False)
+    if not isinstance(accept_license, bool):
+        raise ValueError('Invalid recipe field: accept_license')
     return Recipe(
         engine,
         family,
@@ -160,6 +165,7 @@ def validate(document: object) -> Recipe:
         license_name,
         steps,
         version,
+        accept_license=accept_license,
     )
 
 

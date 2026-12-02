@@ -207,3 +207,27 @@ def test_ac2_pyannote_vram_measured():
     recipe = recipes.load('pyannote')
     assert recipe.vram_gb == 1.5
     assert recipe.size_gb == 5
+
+
+def test_ac1_motion_family_and_npm_step():
+    """Spec 048 AC-1: remotion es familia motion, pide aceptar su licencia, baja Node fijado y corre npm."""
+    recipe = recipes.load('remotion')
+    kinds = [step['kind'] for step in recipe.steps]
+    assert recipe.family == 'motion'
+    assert recipe.accept_license is True
+    assert 'Remotion' in recipe.license
+    node = next(step for step in recipe.steps if step['kind'] == 'download')
+    assert node['url'].startswith('https://nodejs.org/dist/v24.')
+    assert re.fullmatch(r'[0-9a-f]{64}', node['sha256'])
+    assert kinds.index('download') < kinds.index('npm') < kinds.index('verify')
+    npm = {'kind': 'npm', 'project': 'motion', 'into': 'app', 'node': 'node/node.exe'}
+    for bad, message in (({**npm, 'extra': 1}, 'extra'), ({**npm, 'into': '../x'}, 'into')):
+        document = _valid_recipe()
+        document['steps'].insert(2, bad)
+        with pytest.raises(ValueError, match=message):
+            recipes.validate(document)
+    document = _valid_recipe()
+    document['accept_license'] = 'yes'
+    with pytest.raises(ValueError, match='accept_license'):
+        recipes.validate(document)
+    assert recipes.validate(_valid_recipe()).accept_license is False
