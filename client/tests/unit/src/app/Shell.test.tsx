@@ -38,6 +38,7 @@ function server(settings: Record<string, unknown>) {
       engines_used_bytes: 0, engines_free_bytes: 10, outputs_used_bytes: 0, outputs_free_bytes: 10,
     })
     if (url.endsWith('/jobs')) return reply([])
+    if (url.endsWith('/llm/chats')) return reply([])
     if (url.endsWith('/subtitles')) return reply([])
     if (url.endsWith('/editor/projects/recent')) return reply({ paths: [] })
     if (url.includes('/catalog/media')) return reply({ formats: [{ id: 'mp3', kind: 'audio' }], presets: [] })
@@ -162,6 +163,13 @@ describe('Shell [AC-7]', () => {
     renderShell()
 
     expect(await screen.findByText(t('motion.engine_missing'))).toBeTruthy()
+  })
+
+  it('spec 057: WHEN se abre Asistente con el asistente apagado THEN la sección lo dice', async () => {
+    window.location.hash = '#/assistant'
+    renderShell()
+
+    expect(await screen.findByText(t('chat.disabled'))).toBeTruthy()
   })
 
   it('spec 014: WHEN se abre Subtítulos THEN la sección muestra su lista de proyectos', async () => {

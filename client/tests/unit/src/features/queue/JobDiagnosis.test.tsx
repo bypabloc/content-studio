@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { JobDiagnosis } from '@/features/queue/JobDiagnosis';
@@ -27,6 +27,17 @@ describe('JobDiagnosis (spec 055, AC-5)', () => {
     expect(await screen.findByText('Faltó VRAM.')).toBeTruthy();
     expect(screen.getByText('1. Cierra otras apps.')).toBeTruthy();
     expect(screen.getByText(t('queue.diagnose.retry_yes'))).toBeTruthy();
+  });
+
+  it('«Seguir en el chat» crea una conversación con el trabajo y abre la sección Asistente', async () => {
+    const fetchMock = api({ '/llm/status': STATUS, 'POST /llm/chats': { id: 12 } });
+    renderWith(<JobDiagnosis jobId={4} />, fetchMock);
+
+    fireEvent.click(await screen.findByRole('button', { name: t('queue.diagnose') }));
+    fireEvent.click(await screen.findByRole('button', { name: t('queue.diagnose.chat') }));
+
+    await waitFor(() => expect(window.location.hash).toBe('#/assistant?chat=12'));
+    window.location.hash = '';
   });
 
   it('con el asistente apagado no aparece', async () => {
